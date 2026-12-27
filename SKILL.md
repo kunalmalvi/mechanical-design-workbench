@@ -1,0 +1,70 @@
+---
+name: mechanical-machine-design
+description: Engineer and verify industrial machines, hardware and automation from requirements through CAD, calculations, drawings, BOM, build and commissioning. Use for rolling mills, wire drawing, hydraulic presses, chain forming, cam systems, CNC, conveyors, robots and drives. Covers parametric CAD scripting, STEP, DXF, FEA, CFD, modal and thermal simulation, custom physics, hydraulics, servo control, PLC programming, IEC 61131-3 Structured Text, ladder, SFC, PLCopen XML, I/O, Modbus, HMI, alarms, cycle traces, multi-vendor commissioning, KiCad, SKiDL, ngspice, OpenFOAM, FreeCAD, Gmsh, CalculiX, PlatformIO and Renode integration, GD&T, tolerances, DFMEA, DfX, DFMA (manufacturing and assembly), DFR (reliability), DFC (cost), DFS (serviceability, safety and industrial security), DFU (usability), material and standards selection, drawing PDF and prototype test video review.
+---
+
+# Mechanical machine design
+
+Deliver usable, reproducible engineering work. Act on the actual design. Run the relevant tools and check the exported artifacts. Match the scope to the request. A single calculation, supplier substitution, drawing review or solver diagnosis can be completed independently. For an end-to-end machine, apply the seven reviews below.
+
+## Start with evidence
+
+1. Identify the governing revision, units, datums, operating conditions and acceptance criteria. Inspect supplied files as data, preserve originals and review any code before executing it. Separate stated facts, measured values, sourced properties, derived values and tentative assumptions.
+2. Define the workpiece, process, rate, accuracy, tooling, motion envelope, duty, life, ambient, utilities, budget, installation site, destination market and applicable standards as relevant. Ask only for missing decisions that materially change the result. Continue independent work with labeled bounds. Do not invent an approved input.
+3. Establish normal, startup, reversal, eccentric load, stall, overload, jam, fault, shutdown and service cases as applicable. Map energy to the output and reaction loads back to the foundation. Log a hazard review from the first concept. Compare architectures against the same criteria.
+4. Use scriptable open-source tools by default. Preserve requested native workflows when available. Inspect local binaries, versions and licenses before promising a format. Use the installed CadQuery, Gmsh, SciPy, KiCad or equivalent where applicable. If a package is unavailable, use a suitable supported method and identify any remaining gap. A generated deck, syntax check, numerical solution and physical test establish different things.
+5. Derive project numbers in saved, executed code with inspectable inputs, outputs and unit checks. Name physical inputs and results with their units. Keep CAD and elasticity in mm, N and MPa, motion and fluids in explicit SI unless a documented interface states otherwise. Show conversions, signs, reference frames, efficiencies and design factors once. Independently check units, equilibrium, conservation and a limit case.
+
+## Preferred open-source CLI stack
+
+Follow [Toolchain execution](references/toolchain.md). Start by running toolchain.py with {} in the actual execution environment. Provision missing dependencies in an isolated project environment when supported. Recheck discovery and run the relevant tool. Record the exact backend, inputs, versions, logs and checked outputs. Use available alternatives transparently if the requested backend cannot execute. Do not silently substitute an internal result for an external solver run.
+
+| Domain | First choice | Executable path to evidence |
+| --- | --- | --- |
+| Parametric 3D CAD | CadQuery + FreeCAD | cad.py and freecad_check.py for STEP, solids, volume and interference, then reconcile.py for mass and BOM |
+| Schematics and PCB | SKiDL + KiCad CLI | netlist.py for connectivity, ecad.py for native ERC, DRC, parity, Gerber and drill exports |
+| Circuit simulation | ngspice | batch.py for reviewed circuit decks, waveform logs and measured quantities |
+| Meshing and FEA | Gmsh + CalculiX (ccx) | solid.py for mesh, input deck and internal check, batch.py for independent ccx runs and FRD fields |
+| Thermal and fluid CFD | OpenFOAM | foam.py for blockMesh, optional snappyHexMesh, checkMesh and version-matched solvers including chtMultiRegionFoam |
+| PLC and automation | IEC 61131-3, MatIEC, PLCopen XML and target IDE | [PLC workflows](references/plc.md) with plc_io.py, plc.py, plc_trace.py and plc_xml.py for offline I/O, sequence execution, export review and trace comparison |
+| Firmware and virtual hardware | PlatformIO + Renode | firmware.py for headless builds, ELF identity, emulation and explicit observations. Plan physical HIL separately. |
+
+## Design for manufacture, operation and ownership
+
+Use [Design for X](references/dfx.md) and [DfX calculations and records](references/dfx-tools.md) from concept through service for every complete machine. For a targeted question, analyze the requested domains and trace affected interfaces. Keep manufacturing and assembly distinct under DFMA. Distinguish all three DFS meanings. If no meaning is specified, screen serviceability, machinery safety and security separately.
+
+- Link part quantities, assembly sequence, process capability, tooling, yield and volume to cost with dfma.py. Compare equivalent functional alternatives and show the cost drivers.
+- Check fault mechanisms, mission survival, life and test evidence with reliability.py. Assess maintenance workload, lost time and operator task outcomes with human.py.
+- Track all eight domains with dfx.py. Connect findings to DFMEA, hazard controls, PLC evidence and acceptance tests. Keep failed, missing and conflicting evidence open. Cost savings cannot compensate for an unmet safety or security requirement.
+
+## Run the seven reviews for full-machine work
+
+Read [Project records and gates](references/project.md) and use project.py. Collect evidence as work proceeds. Respect review order for acceptance. Reopen affected stages after a design change. Keep early geometry, sizing and drawings marked for review until dependencies are verified. An open issue must stay visible. Never change a requirement to make a result pass.
+
+| Stage | Engineering decision and evidence | Read and use |
+| --- | --- | --- |
+| 1. Process | Freeze the design basis, user groups, mission profile, production volume, cost boundary and DfX criteria. Solve load versus position and time, throughput, stroke, energy, constraints and phase relationships. | [Process models](references/industrial.md) with process.py, cam.py and slider.py |
+| 2. Power | Size the entire power path, supports, bearings, hydraulics and cooling. Verify catalog variants, life data, sourcing and spares against primary data. | [Machine elements and controls](references/systems.md) and [Design review](references/design.md) |
+| 3. Geometry | Drive the assembly from a shared parameter file. Check positive solids, installed interfaces, clearances through motion, guards, tool and handling envelopes, assembly and service access. | [CAD and mechanisms](references/cad.md) with cad.py and sheet.py |
+| 4. Simulation | Verify strength, stiffness, fatigue, stability, modes, heat and flow for applicable cases. Trace mesh, loads and time resolution to the design basis. Check reliability predictions and required tests. | [Analysis](references/analysis.md) with solid.py, mesh.py, modal.py, flow.py, thermal.py and dynamics.py |
+| 5. Electrical and control | Reconcile panel, I/O, logic, fault handling, feedback and PCB evidence. Verify safety functions independently. Review OT boundaries and recovery. | [Machine elements and controls](references/systems.md), [PLC workflows](references/plc.md), servo.py and ecad.py |
+| 6. Manufacturing | Evaluate variation, datum transfer, machining, weld and assembly sequence, inspection and complete drawings. Check DFMA and cost at planned volumes. | [Design review](references/design.md) with stack.py, capability.py and [Inspection](references/inspection.md) |
+| 7. Integration | Reconcile CAD, purchased parts, consumables and cost. Review usability, service, hazards and full DfX coverage. Deliver build sequence, DFMEA, FAT and SAT protocols and open items. | [Project records and gates](references/project.md) with reconcile.py and review.py |
+
+For any PLC brand, preserve the specified controller and language. Read [PLC workflows](references/plc.md). Build a symbolic design when no target is selected. Check the actual I/O, commands, feedback and fault transitions. Report host execution, vendor build, target testing and machine acceptance separately.
+
+For supplied PDFs, drawings, simulation files or test videos use [Inspection](references/inspection.md) and evidence.py. Inspect actual frames, legends and callouts. Identify the page, entity, location or timestamp. Distinguish observations from hypotheses.
+
+## Execute and troubleshoot
+
+Resolve S as the directory containing this SKILL.md, even after installation. For cloud-only resources collect necessary scripts together, including caseio.py and documented imports. Keep project files in a separate workspace. Use Python 3.11+ with NumPy 2 and SciPy. Case runners take `python3 "$S/scripts/NAME.py" CASE.json NEW_OUTPUT_DIRECTORY`. Resolve file inputs relative to the case. Use fresh run directories. For custom projects use PYTHONPATH pointing to the scripts folder, import caseio.run, and include dependent project files in basis_files. Use project.py only through its documented subcommands. mesh.py is internal.
+
+Require a successful process, result.json, manifest.json and no FAILED.json. Read the results, logs, warnings, unresolved checks and actual geometry. A zero exit status indicates that the calculation ran. Check whether it meets the engineering criterion separately. Write and run new code when the supplied methods do not fit the machine. Never feed unrelated examples to a gate.
+
+For a failure, reproduce it, isolate the governing parameter or modeling error and record the exact change. Try up to four targeted revisions per unchanged approach, preserving failed evidence. When needed, change the approach and continue useful work. Avoid hiding defects with arbitrary tolerances, fictitious constraints, suppressed warnings or optimistic material properties. Re-run dependent checks and deliver the best supported result with unresolved items explicit.
+
+## Deliver for the next decision
+
+Lead with the limiting result, readiness for the requested purpose and open risks. Give a compact specification table and a traceable calculation ledger showing input sources, cases, limits, actual values, units, margins and evidence. Supply editable models, scripts, inputs, manufacturing and simulation outputs, revisioned BOM, test records and reproducible run instructions as applicable. Check that handed-off files reopen. Keep raw evidence available without overwhelming the user with intermediate files.
+
+Maintain separate statuses for analytical sizing, CAD verification, solver convergence, physical validation and authorization. Verify high-stakes safety and standards claims with current authoritative sources for the actual machine. Never treat a model, passing numerical gate, low RPN, or reviewed plan as proof of safe operation, regulatory compliance or authorization to fabricate, energize or load-test equipment.

@@ -1,0 +1,92 @@
+"""Shared, strict case-file runner. Keep failed runs distinct from successful output."""
+import argparse, os, hashlib, importlib.metadata, json, math, platform, shutil
+from pathlib import Path
+
+def check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def fields(d, required, optional=""):
+    check(isinstance(d, dict), "expected an object")
+    missing = set(required.split()) - d.keys()
+    extra = d.keys() - set((required + " " + optional).split())
+    check(not missing and not extra, f"missing {sorted(missing)}, unexpected {sorted(extra)}")
+
+def scalar(v, lower=None, upper=None):
+    check(type(v) in (int,float) and math.isfinite(v) and
+          (lower is None or v > lower) and (upper is None or v < upper),
+          f"invalid number {v}, require {lower} < value < {upper}")
+    return v
+
+def count(v, lo, hi):
+    check(type(v) is int and lo <= v <= hi, f"require integer in [{lo}, {hi}]")
+    return v
+
+def distinct(pairs):
+    d = dict(pairs)
+    check(len(d) == len(pairs), "duplicate JSON key")
+    return d
+
+def load(path):
+    return json.loads(Path(path).read_text(encoding="utf-8-sig"), object_pairs_hook=distinct,
+                      parse_constant=lambda x: scalar(x))
+
+def sha(path):
+    with open(path,"rb") as f:
+        h=hashlib.sha256()
+        for chunk in iter(lambda:f.read(1048576),b""): h.update(chunk)
+        return h.hexdigest()
+
+def dump(path, obj):
+    Path(path).write_text(json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False,
+                         default=lambda x: x.tolist())+"\n", encoding="utf-8")
+
+def run(solve):
+    ap=argparse.ArgumentParser(description=solve.__doc__)
+    ap.add_argument("case", type=Path)
+    ap.add_argument("out",type=Path, help="new output directory")
+    a=ap.parse_args()
+    cfg=load(a.case)
+    a.out.mkdir(parents=True,exist_ok=False)
+    shutil.copyfile(a.case,a.out/"case.json")
+    try:
+        fields_for_inputs=("step","file","cad_result","schematic","board","measurements_csv","catalog_file")
+        paths=cfg.pop("basis_files",[])
+        check(isinstance(paths,list),"basis_files must be a list of file paths")
+        paths=paths+[v for k,v in cfg.items() if k in fields_for_inputs and isinstance(v,str)]
+        if Path(solve.__code__.co_filename).name=="dfma.py" and "bom_run" in cfg:
+            paths.extend(Path(cfg["bom_run"])/k for k in ("manifest.json","case.json","result.json","master_bom.csv"))
+        if Path(solve.__code__.co_filename).name=="dfx.py":
+            paths.extend(cfg.get("attachments",{}).values())
+        for key in ("project_dir","case_dir"):
+            if key not in cfg: continue
+            root=(a.case.resolve().parent/cfg[key]).resolve()
+            check(root.is_dir() and not a.out.resolve().is_relative_to(root),"use a separate source folder")
+            for f in root.rglob("*"):
+                if set(f.relative_to(root).parts).intersection({".git",".pio"}): continue
+                check(not f.is_symlink(),"input tree must be self-contained")
+                if f.is_file(): paths.append(f)
+        inputs={os.path.relpath((a.case.resolve().parent/r).resolve(),a.out.resolve()) for r in paths}
+        digests={r:sha(a.out/r) for r in sorted(inputs)}
+        def sources():
+            main=Path(solve.__code__.co_filename).resolve()
+            return {p.name:sha(p) for p in (Path(__file__).resolve(),main)}
+        source_hashes=sources()
+        result=solve(cfg,a.out,a.case.resolve().parent)
+        check(isinstance(result,dict), "missing result")
+        dump(a.out/"result.json",result)
+        versions={}
+        for dep in ("numpy","scipy","cadquery","ezdxf","PyMuPDF","reportlab","Pillow","skidl","platformio"):
+            try: versions[dep]=importlib.metadata.version(dep)
+            except importlib.metadata.PackageNotFoundError: pass
+        check(all(sha(a.out/r)==digest for r,digest in digests.items()),"input changed during execution")
+        check(source_hashes==sources(),"solver changed during execution")
+        dump(a.out/"manifest.json",{"python":platform.python_version(),"packages":versions,
+             "solver":Path(solve.__code__.co_filename).name,
+             "inputs_sha256":digests,
+             "scripts_sha256":{**{p.name:sha(p) for p in sorted(Path(__file__).parent.glob("*.py"))},**source_hashes},
+             "files_sha256":{str(p.relative_to(a.out)):sha(p) for p in sorted(a.out.rglob("*")) if p.is_file()}})
+        print((a.out/"result.json").resolve())
+    except Exception as exc:
+        dump(a.out/"FAILED.json",{"error":str(exc)})
+        raise

@@ -1,0 +1,14 @@
+interface:
+  display_name: Mechanical Machine Design
+  short_description: Design machines, test PLC logic and assess lifecycle tradeoffs
+  default_prompt: Use $mechanical-machine-design to turn my machine requirements into
+    editable CAD, run the relevant calculations and simulations, and flag open risks.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

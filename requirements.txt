@@ -1,0 +1,3 @@
+# Numerical workflows and regression tests. Optional tools are in references/toolchain.md.
+numpy>=2.0,<3
+scipy>=1.13,<2
