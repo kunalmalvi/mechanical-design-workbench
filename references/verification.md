@@ -22,6 +22,9 @@ The motion case intentionally crosses an obstacle between the endpoints. Expect 
 
 ## Geometry and motion
 
+Use the [manufacturing checks](manufacturing.md) for feature measurements, profiles, STL topology, drawings and geometric load selection. A saved run with NOT_CHECKED cannot be used as a successful project measurement.
+
+
 - cad.py matches global-coordinate solids one-to-one after STEP export. It compares center and bounds at 0.00001 mm absolute tolerance, then total nonoverlap volume at the greater of 0.000001 mm³ and one part in 100 million. Review tolerances for small or very large features. Coincident duplicate bodies have no independent feature identity. Check datums, intended rotations of symmetric solids, PMI and tolerances explicitly. freecad_check.py repeats the geometric comparison after saving and reopening an FCStd file.
 - align.py fits a rotation and translation to at least three non-collinear corresponding points in mm. Confirm installed and local datum identity. Inspect residuals, cylindrical face axes, radii, positions and clashes. A cylindrical surface may be a bore, boss or fillet. Confirm its purpose in context. Check the actual joint degrees of freedom separately.
 - motion.py rotates a single STEP body around a fixed axis and translates it in world coordinates with linear progress. The search adaptively bounds the unsampled change in distance using translation length and maximum rotational path length. A sample within the requested clearance plus numerical tolerance counts as a violation. A depth or evaluation limit yields an unresolved interval. Use separate segments or a validated kinematic model for other motions.

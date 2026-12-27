@@ -4,6 +4,7 @@ import sys, subprocess, itertools, warnings
 import numpy as np
 from scipy import sparse as sp
 from scipy.sparse.linalg import spsolve,MatrixRankWarning
+from boundaries import orient_exterior, catalog, identify
 from caseio import run, fields, scalar, check, sha, dump
 
 EDGES=np.array([[0,1],[1,2],[2,0],[0,3],[1,3],[2,3]])
@@ -32,6 +33,7 @@ def read_mesh(path):
     check(np.max(counts)<=2 and len(tri[counts==1])==len(f) and
           np.array_equal(tri[counts==1],np.unique(np.sort(f,axis=1),axis=0)),"unmatched exterior")
     x=np.array([nodes[k] for k in used])
+    f=orient_exterior(x,t,f)
     edges,idx=np.unique(np.sort(t[:,EDGES].reshape(-1,2),axis=1),axis=0,return_inverse=True)
     mids={tuple(e):i+len(x) for i,e in enumerate(edges)}
     fm=np.array([[mids[tuple(sorted((a,b)))] for a,b in itertools.combinations(q,2)] for q in f])
@@ -79,21 +81,20 @@ def assemble(x,t,E,nu):
 
 def apply(x,f,ids,c,out,modal=False):
     tr=x[f[:,:3]]
-    area=np.linalg.norm(np.cross(tr[:,1]-tr[:,0],tr[:,2]-tr[:,0]),axis=1)/2
-    index={}
-    for j in np.unique(ids):
-        vert=tr[ids==j].reshape(-1,3)
-        index[str(j)]=dict(min_mm=vert.min(0),max_mm=vert.max(0),area_mm2=area[ids==j].sum())
+    area,index=catalog(tr,ids)
     dump(out/"surfaces.json",index)
     if c.get("mesh_only",False):
         return index
     fixed=np.zeros_like(x,dtype=bool); F=np.zeros_like(x); report=[]
     for key,item in [("axes",d) for d in c["supports"]]+[("force_N",d) for d in c["loads"]]:
-        fields(item,key,"box_mm surfaces")
-        check(("surfaces" in item)^("box_mm" in item),"select by surfaces or box_mm")
-        if "surfaces" in item:
+        fields(item,key,"box_mm surfaces plane")
+        check(sum(k in item for k in ("surfaces","box_mm","plane"))==1,"select exactly one boundary method")
+        if "plane" in item:
+            tag=identify(index,item["plane"])
+            mask=ids==tag
+        elif "surfaces" in item:
             tags=item["surfaces"]
-            check(len(tags)>0 and set(tags)<=set(ids),"unknown face ID")
+            check(isinstance(tags,list) and all(type(t) is int for t in tags) and len(tags)>0 and set(tags)<=set(ids),"unknown face ID")
             mask=np.isin(ids,tags)
         else:
             box=np.array(item["box_mm"],float)

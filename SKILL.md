@@ -1,6 +1,6 @@
 ---
 name: mechanical-machine-design
-description: Engineer and verify industrial machines, hardware and automation from requirements through CAD, calculations, drawings, BOM, build and commissioning. Use for rolling mills, wire drawing, hydraulic presses, chain forming, cam systems, CNC, conveyors, robots and drives. Covers parametric CAD scripting, STEP, DXF, FEA, CFD, modal and thermal simulation, custom physics, hydraulics, servo control, PLC programming, IEC 61131-3 Structured Text, ladder, SFC, PLCopen XML, I/O, Modbus, HMI, alarms, cycle traces, multi-vendor commissioning, KiCad, SKiDL, ngspice, OpenFOAM, FreeCAD, Gmsh, CalculiX, PlatformIO and Renode integration, CAM, CNC preview, digital twins, SPC, gauge R&R, topology optimization, GD&T, tolerances, DFMEA, DfX, DFMA (manufacturing and assembly), DFR (reliability), DFC (cost), DFS (serviceability, safety and industrial security), DFU (usability), material and standards selection, drawing PDF and prototype test video review.
+description: Engineer and verify industrial machines, hardware and automation from requirements through CAD, calculations, drawings, BOM, build and commissioning. Use for rolling mills, wire drawing, hydraulic presses, chain forming, cam systems, CNC, conveyors, robots and drives. Covers parametric CAD scripting, STEP, DXF cut validation, STL, plate details, hole charts, FEA, CFD, modal and thermal simulation, custom physics, hydraulics, servo control, PLC programming, IEC 61131-3 Structured Text, ladder, SFC, PLCopen XML, I/O, Modbus, HMI, alarms, cycle traces, multi-vendor commissioning, KiCad, SKiDL, ngspice, OpenFOAM, FreeCAD, Gmsh, CalculiX, PlatformIO and Renode integration, CAM, CNC preview, digital twins, SPC, gauge R&R, topology optimization, GD&T, tolerances, DFMEA, DfX, DFMA (manufacturing and assembly), DFR (reliability), DFC (cost), DFS (serviceability, safety and industrial security), DFU (usability), material and standards selection, drawing PDF and prototype test video review.
 ---
 
 # Mechanical machine design
@@ -37,6 +37,14 @@ Read [Verification, integration and production studies](references/verification.
 - Compare designs with optimize.py and topology.py. Preserve infeasible options and active constraints. Check the final CAD independently. Use fault.py to model shared causes and reliability targets.
 - Exercise an offline electrohydraulic loop with twin.py. Use toolpath.py, production.py, quality.py and lifecycle.py for machining checks, discrete event analysis, measurement studies and revision evidence. Use external.py only on trusted cases with actual installed backends.
 - Keep verification_failures at zero for a result used as acceptance evidence. Require unit identity or explicit conversion between source metric and threshold. Treat warnings, unverified scope and missing physical evidence separately. A positive software result cannot grant a manufacturing or safety release.
+
+## Check the delivered geometry
+
+Use [Manufacturing geometry and evidence](references/manufacturing.md) for plate designs, STEP inspection, DXF cutting, STL topology, hole charts and revised FEA boundaries. Start with the independent dimensions, named process and traceable shop limits. Reopen the delivered artifacts and check them numerically. Visual inspection complements those measurements. Exercise the check with a plausible wrong revision. Never quietly change a feature to clear a rule.
+
+- Use plate.py for compatible panel and drilled plate geometry. Use cutcheck.py on uncompensated planar cut files. Compare to the intended STEP whenever available. Review sheets and generated cut contours require process approval.
+- Use stlcheck.py before assessing a print envelope. Keep the original file. Report unmeasured issues and failed checks separately. Keep an unassessed result open.
+- Before rerunning structural or modal work, check the physical face selected. Prefer a unique geometric plane when possible. Mesh numbers are local to a particular mesh.
 
 ## Design for manufacture, operation and ownership
 

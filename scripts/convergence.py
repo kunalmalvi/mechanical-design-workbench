@@ -51,6 +51,8 @@ def solve(c, out, base):
             d["ny"] *= ratio**i
         else:
             check(not d.get("mesh_only"), "actual solution required")
+            check(all("surfaces" not in b for b in d["supports"]+d["loads"]),
+                  "surface numbers can change on remesh, use a plane or a checked box_mm")
             d["h_mm"] /= ratio**i
         folder = out / f"grid_{i + 1:02d}"
         folder.mkdir()

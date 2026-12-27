@@ -1,7 +1,7 @@
 """Parametric in-line slider-crank, constant angular speed. mm for geometry, SI for dynamics."""
 import math,csv
 import cadquery as cq
-import ezdxf
+from cutcheck import inspect as inspect_cut
 import numpy as np
 from caseio import run,fields,scalar,count,check,dump
 from cad import export,clashes
@@ -82,9 +82,11 @@ def solve(c,out,base):
     link.exportStep(str(out/"rod_local.step"))
     cq.exporters.exportDXF(cq.Workplane("XY").newObject([link]).faces("<Z").wires(),
                           str(out/"rod.dxf"),doc_units=4)
-    dxf=ezdxf.readfile(out/"rod.dxf")
-    check(dxf.units==4 and len(dxf.modelspace().query("CIRCLE"))==2 and not dxf.audit().has_errors,
-          "rod DXF validation failed")
+    profile=inspect_cut(out/"rod.dxf","0",6,out/"rod_local.step")
+    check(len(profile["contours"])==3 and all(
+        row["diameter_mm"] and math.isclose(row["diameter_mm"],10+gap,abs_tol=1.e-6)
+        for row in profile["contours"][1:]),"rod bore verification failed")
+    result["rod_profile"]=profile
     samples=[]
     for angle in np.arange(n)*360/n:
         hits=clashes(pose(raw,r,L,math.radians(angle)))

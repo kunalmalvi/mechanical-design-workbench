@@ -34,6 +34,25 @@ docker run --rm --network none machine-core
 
 The [verification workflow](https://github.com/kunalmalvi/mechanical-machine-design/actions/workflows/verification.yml) runs both profiles on pull requests and pushes to main. It rejects skipped or missing tests in the engineering profile. To change dependencies, edit the direct requirements in `requirements.txt` or `engineering.in`, regenerate both lock files with `uv pip compile --python-version 3.12 --generate-hashes` and the corresponding input and output names, then review the diff and run both suites in clean environments.
 
+## Check a machined plate and a flat panel
+
+Use the engineering environment. The examples are editable inputs. Run the following once from a fresh checkout, choosing a new directory for subsequent runs.
+
+```bash
+S="$PWD"
+cp -R assets/cases runs-plate
+(
+  cd runs-plate
+  python "$S/scripts/plate.py" locator.json runs/locator
+  python "$S/scripts/plate.py" panel.json runs/panel
+  python "$S/scripts/cutcheck.py" panel_audit.json runs/inspection
+)
+```
+
+Open the generated detail.pdf and holes.csv in each part folder. Check the numeric rule results and basis. The CNC example exercises blind holes and counterbores. The flat panel produces a DXF, which the checker reads back as exact curves, extrudes and compares against STEP. A displaced bore can pass area and count checks while breaking an assembly interface. The [manufacturing guide](references/manufacturing.md) covers supported geometry, process limits and diagnostic examples.
+
+When evaluating a supplier change, keep the approved case fixed and point step at the proposed part. Compare its actual cut file to the original reference independently. A failure requires review. A completed calculation does not grant manufacturing approval.
+
 ## Run a mesh refinement study
 
 ```bash
@@ -71,6 +90,7 @@ Expect 0.08 mm nominal clearance and 0.05–0.11 mm worst-case clearance. Choose
 | --- | --- |
 | Process loads, cams, forming and motion | [Industrial processes](references/industrial.md) · [Drives and machine elements](references/systems.md) |
 | Parametric solids, STEP, interference and drawings | [CAD and mechanisms](references/cad.md) |
+| Plate features, machining and cut rules, DXF, STL and remeshed FEA faces | [Manufacturing geometry](references/manufacturing.md) |
 | Structural, modal, thermal and fluid analysis | [Analysis methods](references/analysis.md) |
 | Materials, tolerances, capability and DFMEA | [Design review](references/design.md) |
 | Manufacturing, assembly, reliability, cost, service, safety, security and usability | [Design for X](references/dfx.md) · [Calculations and cases](references/dfx-tools.md) |

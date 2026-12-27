@@ -1,0 +1,9 @@
+{
+  "file": "runs/panel/profile.dxf",
+  "layer": "CUT",
+  "thickness_mm": 3,
+  "step": "runs/panel/plate.step",
+  "min_gap_mm": 5,
+  "min_web_mm": 6,
+  "basis": "Illustrative panel study only"
+}

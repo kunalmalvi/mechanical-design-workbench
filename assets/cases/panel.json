@@ -1,0 +1,63 @@
+{
+  "drawing": "PL-105",
+  "title": "Access panel",
+  "revision": "A",
+  "material": "Design study",
+  "size_mm": [
+    160,
+    96,
+    3
+  ],
+  "holes": [
+    {
+      "id": "H1",
+      "x_mm": 15,
+      "y_mm": 15,
+      "diameter_mm": 9
+    },
+    {
+      "id": "H2",
+      "x_mm": 145,
+      "y_mm": 15,
+      "diameter_mm": 9
+    },
+    {
+      "id": "H3",
+      "x_mm": 145,
+      "y_mm": 81,
+      "diameter_mm": 9
+    },
+    {
+      "id": "H4",
+      "x_mm": 15,
+      "y_mm": 81,
+      "diameter_mm": 9
+    },
+    {
+      "id": "P1",
+      "x_mm": 48,
+      "y_mm": 48,
+      "diameter_mm": 8
+    },
+    {
+      "id": "P2",
+      "x_mm": 112,
+      "y_mm": 48,
+      "diameter_mm": 8
+    },
+    {
+      "id": "C1",
+      "x_mm": 80,
+      "y_mm": 48,
+      "diameter_mm": 24
+    }
+  ],
+  "process": {
+    "kind": "sheet",
+    "basis": "Illustrative limits for software verification only",
+    "min_edge_mm": 5,
+    "min_web_mm": 6,
+    "min_bore_mm": 4,
+    "stock_mm": 3
+  }
+}

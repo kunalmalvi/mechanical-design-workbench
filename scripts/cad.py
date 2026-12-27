@@ -65,6 +65,7 @@ def export(parts,out,colors=None,material=None,stl=False):
     out=Path(out)
     folder=out/"parts";folder.mkdir()
     asm=cq.Assembly(name="Assembly")
+    mesh_checks={}
     with (out/"bom.csv").open("w",newline="") as fp:
         w=csv.writer(fp); w.writerow(["occurrence","qty","material","volume_mm3","step"])
         for k,s in parts.items():
@@ -77,13 +78,15 @@ def export(parts,out,colors=None,material=None,stl=False):
             if stl:
                 check(s.exportStl(str(f.with_suffix(".stl")),tolerance=.02,angularTolerance=.12,relative=False),
                       "STL export failed")
+                from stlcheck import inspect as inspect_stl
+                mesh_checks[k]=inspect_stl(f.with_suffix(".stl"))
             w.writerow([k,1,(material or {}).get(k,"UNSPECIFIED"),round(s.Volume(),5),str(f.relative_to(out))])
     path=out/"assembly.step"
     asm.export(str(path))
     shapes=verify(path,parts)
     cq.exporters.export(asm.toCompound(),str(out/"projection.svg"),opt={"showHidden":False,
                 "projectionDir":(0.45,-1,1.65),"width":1000,"height":550,"showAxes":False})
-    return dict(solids=len(shapes),round_trip_volume_mm3=sum(s.Volume() for s in shapes),
+    return dict(solids=len(shapes),stl_checks=mesh_checks,round_trip_volume_mm3=sum(s.Volume() for s in shapes),
                 interference_mm3=clashes(dict(zip(parts,shapes,strict=True))),
                 parts={k:metrics(s) for k,s in zip(parts,shapes,strict=True)})
 

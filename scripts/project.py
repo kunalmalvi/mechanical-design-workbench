@@ -111,6 +111,7 @@ def case_value(root,row,ev,record):
         p=record(str(Path(name)/rel))
         check(sha(p)==digest,"changed upstream input "+rel)
     result=load(folder/"result.json")
+    check(result.get("status")!="NOT_CHECKED","measurement outside supported scope")
     if "verification_failures" in result and row["metric"]!="verification_failures":
         check(result["verification_failures"]==0,"resolve verification failures before using this measurement")
     if m["solver"]=="plc_trace.py":

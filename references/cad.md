@@ -1,5 +1,7 @@
 # CAD and mechanism workflow
 
+For plate details, measured hole schedules, DXF to STEP inspection and printable-mesh checks see [Manufacturing geometry](manufacturing.md). The slider rod now passes through cutcheck.py on every export. Read rod_profile in result.json. A requested STL export also checks each raw binary shell and includes stl_checks. Use STEP alone for solids with nested shells until those shells can be assessed separately.
+
 ## Generate the right geometry
 
 Use the user's target system if available. Confirm the actual kernel, native license and export capabilities. CadQuery with OpenCascade is a portable route to editable Python and B-rep solids. STEP transfers geometry. The parametric history stays in the script. Supply native features or a macro only when targeting that system and identify which regeneration checks ran.

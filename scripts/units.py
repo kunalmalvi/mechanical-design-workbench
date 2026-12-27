@@ -71,6 +71,8 @@ def unit_of(metric, result):
         return result.get("currency")
     if key in {"mean", "pooled_within_sigma", "overall_sigma"} and "unit" in result:
         return result["unit"]
+    if key in ("vertices","triangles","shells","sheets","rules_checked"):
+        return "count"
     if key.endswith("_count") or key in ("verification_failures", "unresolved_tasks"):
         return "count"
     if key.endswith("_ratio") or key in (
