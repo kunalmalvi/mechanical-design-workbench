@@ -1,0 +1,777 @@
+{
+  "machine": "Two-roll stand",
+  "revision": "01",
+  "component": "RS01",
+  "component_revision": "A",
+  "configuration": "comparison",
+  "basis": "Numerical exercise. 36 mm strip. Published SKF bearing dimensions and basic load ratings. All prices, drive data, limits and material inputs are illustrative. Budget covers only four bearings and two drives. The drive, guard and fastener shapes are envelopes.",
+  "parameters": {"span": ["mm", 150, 149, 148, 147, 146, 145, 144, 143, 142, 141, 140]},
+  "constants": {
+    "original": [150, "mm"],
+    "E": [205, "GPa"],
+    "barrel": [90, "mm"],
+    "dia": [120, "mm"],
+    "gap": [2.5, "mm"],
+    "side": [6, "mm"],
+    "wall": [8, "mm"],
+    "spanTol": [0.05, "mm"],
+    "boreTol": [0.02, "mm"],
+    "factor": [1.2, "1"],
+    "rpm": [60, "rpm"],
+    "feed": [36, "mm"],
+    "plane": [105, "MPa"],
+    "entry": [3, "mm"],
+    "mount": [56, "mm"],
+    "unitLength": [1, "mm"],
+    "endurance": [185, "MPa"],
+    "ultimate": [550, "MPa"],
+    "minlife": [5000, "h"],
+    "revolution": [1, "revolution"]
+  },
+  "loads": {"reference": {}},
+  "screen": {
+    "analyses": [
+      {
+        "id": "passload",
+        "solver": "process",
+        "case": {
+          "model": "rolling",
+          "entry_mm": {"calc": "entry", "unit": "mm"},
+          "exit_mm": {"calc": "gap", "unit": "mm"},
+          "width_mm": {"calc": "feed", "unit": "mm"},
+          "radius_mm": {"calc": "dia/2", "unit": "mm"},
+          "mean_plane_flow_MPa": {"calc": "plane", "unit": "MPa"},
+          "pressure_factor": 1.1,
+          "lever_fraction": 0.45,
+          "roll_rpm": {"calc": "rpm", "unit": "rpm"},
+          "bite_mu": 0.19,
+          "efficiency": 0.89
+        },
+        "read": {
+          "F": ["separating_N", "N"],
+          "T": ["per_roll_Nm", "Nm"],
+          "power": ["two_roll_input_kW", "kW"],
+          "bite": ["bite_margin", "1"]
+        }
+      }
+    ],
+    "requirements": [
+      {"id": "traction", "expr": "bite", "unit": "1", "op": ">=", "limit": 0.001},
+      {"id": "nip", "expr": "entry-gap", "unit": "mm", "op": ">=", "limit": 0.01},
+      {"id": "width", "expr": "barrel-feed", "unit": "mm", "op": ">=", "limit": 2},
+      {"id": "staticRatio", "expr": "2*bearing_static_N/(factor*F)", "unit": "1", "op": ">=", "limit": 2},
+      {
+        "id": "bearingLife",
+        "expr": "(2*bearing_dynamic_N/(factor*F))**3.333333333333333 * 1000000 * revolution / (rpm*minlife)",
+        "unit": "1",
+        "op": ">=",
+        "limit": 1
+      },
+      {"id": "overspeed", "expr": "rpm/bearing_limiting_rpm", "unit": "1", "op": "<=", "limit": 1},
+      {"id": "motorMaximum", "expr": "kc/drive_rpm_max", "unit": "1", "op": "<=", "limit": 1},
+      {"id": "motorMinimum", "expr": "kc/drive_rpm_min", "unit": "1", "op": ">=", "limit": 1},
+      {"id": "torque", "expr": "factor*T/drive_output_Nm", "unit": "1", "op": "<=", "limit": 1},
+      {"id": "powerRatio", "expr": "factor*power/(2*drive_rated_kW)", "unit": "1", "op": "<=", "limit": 1},
+      {"id": "nominalBow", "expr": "factor*F*span**3/(48*E*I)", "unit": "mm", "op": "<=", "limit": 0.045},
+      {
+        "id": "worstBow",
+        "expr": "factor*F*(span+spanTol)**3/(48*E*worstI)",
+        "unit": "mm",
+        "op": "<=",
+        "limit": 0.045
+      },
+      {
+        "id": "uniformEquivalent",
+        "expr": "sqrt((8*factor*F*span/(pi*d**3))**2+3*(16*factor*T/(pi*d**3))**2)",
+        "unit": "MPa",
+        "op": "<=",
+        "limit": 135
+      },
+      {
+        "id": "shoulderUtilization",
+        "expr": "1.6*8*factor*F*(span-barrel)/(pi*d**3*endurance)+sqrt(3)*1.4*16*factor*T/(pi*d**3*ultimate)",
+        "unit": "1",
+        "op": "<=",
+        "limit": 0.6666666666666666
+      },
+      {"id": "housingLigament", "expr": "2*z-OD", "unit": "mm", "op": ">=", "limit": 14},
+      {"id": "axialRoom", "expr": "axial", "unit": "mm", "op": ">=", "limit": 4},
+      {"id": "bearingBudget", "expr": "4*bearing_price+2*drive_price", "unit": "INR", "op": "<=", "limit": 80000}
+    ]
+  },
+  "objectives": [
+    {"id": "movement", "expr": "abs(span-original)", "unit": "mm", "sense": "min"},
+    {"id": "budget", "expr": "4*bearing_price+2*drive_price", "unit": "INR", "sense": "min"},
+    {"id": "compliance", "expr": "span**3/(48*E*I)", "unit": "mm/N", "sense": "min"}
+  ],
+  "catalog_file": "design-sources.json",
+  "catalog_issue": "GM-CAT-01",
+  "choices": [
+    {"id": "bearing", "allow": ["SKF22209E", "LAB35"], "basis": ["published", "exercise"]},
+    {"id": "drive", "allow": ["D80", "D40"], "basis": ["exercise"]}
+  ],
+  "definitions": {
+    "d": ["bearing_bore_mm", "mm"],
+    "B": ["bearing_width_mm", "mm"],
+    "D": ["bearing_outer_mm", "mm"],
+    "OD": ["D+2*wall", "mm"],
+    "t": ["B+side", "mm"],
+    "right": ["(span+t)/2", "mm"],
+    "z": ["(dia+gap)/2", "mm"],
+    "axial": ["(span-t-barrel)/2", "mm"],
+    "I": ["pi*d**4/64", "mm^4"],
+    "worstI": ["pi*(d-boreTol)**4/64", "mm^4"],
+    "kc": ["rpm*drive_ratio", "rpm"]
+  },
+  "validation": {
+    "analyses": [
+      {
+        "id": "force",
+        "solver": "process",
+        "case": {
+          "model": "rolling",
+          "entry_mm": {"calc": "entry", "unit": "mm"},
+          "exit_mm": {"calc": "gap", "unit": "mm"},
+          "width_mm": {"calc": "feed", "unit": "mm"},
+          "radius_mm": {"calc": "dia/2", "unit": "mm"},
+          "mean_plane_flow_MPa": {"calc": "plane", "unit": "MPa"},
+          "pressure_factor": 1.1,
+          "lever_fraction": 0.45,
+          "roll_rpm": {"calc": "rpm", "unit": "rpm"},
+          "bite_mu": 0.19,
+          "efficiency": 0.89
+        },
+        "read": {"F": ["separating_N", "N"]}
+      },
+      {
+        "id": "shaft",
+        "solver": "stepped_beam",
+        "case": {
+          "span_mm": {"calc": "span", "unit": "mm"},
+          "center_length_mm": {"calc": "barrel", "unit": "mm"},
+          "load_width_mm": {"calc": "feed", "unit": "mm"},
+          "end_diameter_mm": {"calc": "d", "unit": "mm"},
+          "center_diameter_mm": {"calc": "dia", "unit": "mm"},
+          "E_MPa": {"calc": "E", "unit": "MPa"},
+          "density_kg_m3": 7850,
+          "force_N": {"calc": "F*factor", "unit": "N"}
+        },
+        "read": {"bow": ["fine.center_mm", "mm"], "frequency": ["fine.mode_Hz", "Hz"]}
+      }
+    ],
+    "requirements": [
+      {"id": "beam", "expr": "bow", "unit": "mm", "op": "<=", "limit": 0.045},
+      {"id": "frequencyRatio", "expr": "frequency/(rpm/revolution)", "unit": "1", "op": ">=", "limit": 3}
+    ]
+  },
+  "assembly": {
+    "definitions": [
+      {
+        "id": "WorkRoll",
+        "revision": "A",
+        "material": "Steel study",
+        "features": [
+          {
+            "shape": "cylinder",
+            "diameter_mm": {"calc": "dia", "unit": "mm"},
+            "length_mm": {"calc": "barrel", "unit": "mm"},
+            "at_mm": [{"calc": "-barrel/2", "unit": "mm"}, 0, 0],
+            "action": "add",
+            "rotate_deg": [0, 90, 0]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": {"calc": "d", "unit": "mm"},
+            "length_mm": {"calc": "2*right+27*unitLength", "unit": "mm"},
+            "at_mm": [{"calc": "-right", "unit": "mm"}, 0, 0],
+            "action": "add",
+            "rotate_deg": [0, 90, 0]
+          }
+        ],
+        "density_kg_m3": 7850
+      },
+      {
+        "id": "Bearing",
+        "revision": "A",
+        "material": "Roller bearing envelope",
+        "features": [
+          {
+            "shape": "cylinder",
+            "diameter_mm": {"calc": "D", "unit": "mm"},
+            "length_mm": {"calc": "B", "unit": "mm"},
+            "at_mm": [0, 0, 0],
+            "action": "add",
+            "rotate_deg": [0, 90, 0]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": {"calc": "d", "unit": "mm"},
+            "length_mm": {"calc": "B+2*unitLength", "unit": "mm"},
+            "at_mm": [-1, 0, 0],
+            "action": "cut",
+            "rotate_deg": [0, 90, 0]
+          }
+        ]
+      },
+      {
+        "id": "Cartridge",
+        "revision": "A",
+        "material": "Steel study",
+        "features": [
+          {
+            "shape": "cylinder",
+            "diameter_mm": {"calc": "OD", "unit": "mm"},
+            "length_mm": {"calc": "t", "unit": "mm"},
+            "at_mm": [0, 0, 0],
+            "action": "add",
+            "rotate_deg": [0, 90, 0]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": {"calc": "D", "unit": "mm"},
+            "length_mm": {"calc": "t+2*unitLength", "unit": "mm"},
+            "at_mm": [-1, 0, 0],
+            "action": "cut",
+            "rotate_deg": [0, 90, 0]
+          }
+        ],
+        "density_kg_m3": 7850
+      },
+      {
+        "id": "Frame",
+        "revision": "A",
+        "material": "Steel study",
+        "features": [
+          {
+            "shape": "box",
+            "size_mm": [{"calc": "t", "unit": "mm"}, 176, 300],
+            "at_mm": [0, -88, -150],
+            "action": "add"
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": {"calc": "OD", "unit": "mm"},
+            "length_mm": {"calc": "t+2*unitLength", "unit": "mm"},
+            "at_mm": [-1, 0, {"calc": "z", "unit": "mm"}],
+            "action": "cut",
+            "rotate_deg": [0, 90, 0]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": {"calc": "OD", "unit": "mm"},
+            "length_mm": {"calc": "t+2*unitLength", "unit": "mm"},
+            "at_mm": [-1, 0, {"calc": "-z", "unit": "mm"}],
+            "action": "cut",
+            "rotate_deg": [0, 90, 0]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": 11,
+            "length_mm": {"calc": "t+2*unitLength", "unit": "mm"},
+            "at_mm": [-1, -70, -125],
+            "action": "cut",
+            "rotate_deg": [0, 90, 0]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": 11,
+            "length_mm": {"calc": "t+2*unitLength", "unit": "mm"},
+            "at_mm": [-1, -70, 125],
+            "action": "cut",
+            "rotate_deg": [0, 90, 0]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": 11,
+            "length_mm": {"calc": "t+2*unitLength", "unit": "mm"},
+            "at_mm": [-1, 70, -125],
+            "action": "cut",
+            "rotate_deg": [0, 90, 0]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": 11,
+            "length_mm": {"calc": "t+2*unitLength", "unit": "mm"},
+            "at_mm": [-1, 70, 125],
+            "action": "cut",
+            "rotate_deg": [0, 90, 0]
+          }
+        ],
+        "density_kg_m3": 7850,
+        "profile_axis": "X"
+      },
+      {
+        "id": "Bed",
+        "revision": "A",
+        "material": "Steel study",
+        "features": [
+          {
+            "shape": "box",
+            "size_mm": [{"calc": "2*right+44*unitLength", "unit": "mm"}, 210, 20],
+            "at_mm": [{"calc": "-right-22*unitLength", "unit": "mm"}, -105, -170],
+            "action": "add"
+          }
+        ],
+        "density_kg_m3": 7850
+      },
+      {
+        "id": "Panel",
+        "revision": "A",
+        "material": "Barrier envelope",
+        "features": [
+          {
+            "shape": "box",
+            "size_mm": [{"calc": "2*right", "unit": "mm"}, 4, 290],
+            "at_mm": [{"calc": "-right", "unit": "mm"}, 0, -150],
+            "action": "add"
+          },
+          {"shape": "box", "size_mm": [60, 6, 12], "at_mm": [-30, -1, -6], "action": "cut"}
+        ],
+        "profile_axis": "Y"
+      },
+      {
+        "id": "Coupling",
+        "revision": "A",
+        "material": "Coupling envelope",
+        "features": [
+          {
+            "shape": "cylinder",
+            "diameter_mm": {"calc": "d+18*unitLength", "unit": "mm"},
+            "length_mm": {"calc": "mount-6*unitLength", "unit": "mm"},
+            "at_mm": [0, 0, 0],
+            "action": "add",
+            "rotate_deg": [0, 90, 0]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": {"calc": "d", "unit": "mm"},
+            "length_mm": {"calc": "mount-6*unitLength+2*unitLength", "unit": "mm"},
+            "at_mm": [-1, 0, 0],
+            "action": "cut",
+            "rotate_deg": [0, 90, 0]
+          }
+        ]
+      },
+      {
+        "id": "Carrier",
+        "revision": "A",
+        "material": "Steel study",
+        "features": [
+          {
+            "shape": "cylinder",
+            "diameter_mm": 96,
+            "length_mm": {"calc": "mount", "unit": "mm"},
+            "at_mm": [0, 0, 0],
+            "action": "add",
+            "rotate_deg": [0, 90, 0]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": 72,
+            "length_mm": {"calc": "mount+2*unitLength", "unit": "mm"},
+            "at_mm": [-1, 0, 0],
+            "action": "cut",
+            "rotate_deg": [0, 90, 0]
+          }
+        ],
+        "density_kg_m3": 7850
+      },
+      {
+        "id": "Stub",
+        "revision": "A",
+        "material": "Steel study",
+        "features": [
+          {
+            "shape": "cylinder",
+            "diameter_mm": {"calc": "d", "unit": "mm"},
+            "length_mm": 26,
+            "at_mm": [0, 0, 0],
+            "action": "add",
+            "rotate_deg": [0, 90, 0]
+          }
+        ],
+        "density_kg_m3": 7850
+      },
+      {
+        "id": "Drive",
+        "revision": "A",
+        "material": "Geared drive envelope",
+        "features": [
+          {
+            "shape": "cylinder",
+            "diameter_mm": 100,
+            "length_mm": 135,
+            "at_mm": [0, 0, 0],
+            "action": "add",
+            "rotate_deg": [0, 90, 0]
+          }
+        ]
+      },
+      {
+        "id": "TieRod",
+        "revision": "A",
+        "material": "Threadless tie envelope",
+        "features": [
+          {
+            "shape": "cylinder",
+            "diameter_mm": 10,
+            "length_mm": {"calc": "2*right+14*unitLength", "unit": "mm"},
+            "at_mm": [0, 0, 0],
+            "action": "add",
+            "rotate_deg": [0, 90, 0]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": 17,
+            "length_mm": 7,
+            "at_mm": [-7, 0, 0],
+            "action": "add",
+            "rotate_deg": [0, 90, 0]
+          }
+        ]
+      },
+      {
+        "id": "Nut",
+        "revision": "A",
+        "material": "Nut envelope",
+        "features": [
+          {
+            "shape": "cylinder",
+            "diameter_mm": 17,
+            "length_mm": {"calc": "10*unitLength", "unit": "mm"},
+            "at_mm": [0, 0, 0],
+            "action": "add",
+            "rotate_deg": [0, 90, 0]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": 10,
+            "length_mm": {"calc": "10*unitLength+2*unitLength", "unit": "mm"},
+            "at_mm": [-1, 0, 0],
+            "action": "cut",
+            "rotate_deg": [0, 90, 0]
+          }
+        ]
+      }
+    ],
+    "occurrences": [
+      {"id": "BedPlate", "part": "Bed", "color": "#3a5268", "at_mm": [0, 0, 0], "explode_mm": [0, 0, -88]},
+      {"id": "Entry", "part": "Panel", "color": "#ca833c", "at_mm": [0, -92, 0], "explode_mm": [0, -170, 0]},
+      {"id": "Exit", "part": "Panel", "color": "#ca833c", "at_mm": [0, 88, 0], "explode_mm": [0, 170, 0]},
+      {
+        "id": "LeftFrame",
+        "part": "Frame",
+        "color": "#5b7388",
+        "at_mm": [{"calc": "-span/2-t/2", "unit": "mm"}, 0, 0],
+        "explode_mm": [-120, 0, 0]
+      },
+      {
+        "id": "UpperLeftBearing",
+        "part": "Bearing",
+        "color": "#eab65f",
+        "at_mm": [{"calc": "-span/2-B/2", "unit": "mm"}, 0, {"calc": "z", "unit": "mm"}],
+        "explode_mm": [-42, 0, 70]
+      },
+      {
+        "id": "UpperLeftHousing",
+        "part": "Cartridge",
+        "color": "#207675",
+        "at_mm": [{"calc": "-span/2-t/2", "unit": "mm"}, 0, {"calc": "z", "unit": "mm"}],
+        "explode_mm": [-85, 0, 64]
+      },
+      {
+        "id": "LowerLeftBearing",
+        "part": "Bearing",
+        "color": "#eab65f",
+        "at_mm": [{"calc": "-span/2-B/2", "unit": "mm"}, 0, {"calc": "-z", "unit": "mm"}],
+        "explode_mm": [-42, 0, -70]
+      },
+      {
+        "id": "LowerLeftHousing",
+        "part": "Cartridge",
+        "color": "#207675",
+        "at_mm": [{"calc": "-span/2-t/2", "unit": "mm"}, 0, {"calc": "-z", "unit": "mm"}],
+        "explode_mm": [-85, 0, -64]
+      },
+      {
+        "id": "RightFrame",
+        "part": "Frame",
+        "color": "#5b7388",
+        "at_mm": [{"calc": "span/2-t/2", "unit": "mm"}, 0, 0],
+        "explode_mm": [120, 0, 0]
+      },
+      {
+        "id": "UpperRightBearing",
+        "part": "Bearing",
+        "color": "#eab65f",
+        "at_mm": [{"calc": "span/2-B/2", "unit": "mm"}, 0, {"calc": "z", "unit": "mm"}],
+        "explode_mm": [42, 0, 70]
+      },
+      {
+        "id": "UpperRightHousing",
+        "part": "Cartridge",
+        "color": "#207675",
+        "at_mm": [{"calc": "span/2-t/2", "unit": "mm"}, 0, {"calc": "z", "unit": "mm"}],
+        "explode_mm": [85, 0, 64]
+      },
+      {
+        "id": "LowerRightBearing",
+        "part": "Bearing",
+        "color": "#eab65f",
+        "at_mm": [{"calc": "span/2-B/2", "unit": "mm"}, 0, {"calc": "-z", "unit": "mm"}],
+        "explode_mm": [42, 0, -70]
+      },
+      {
+        "id": "LowerRightHousing",
+        "part": "Cartridge",
+        "color": "#207675",
+        "at_mm": [{"calc": "span/2-t/2", "unit": "mm"}, 0, {"calc": "-z", "unit": "mm"}],
+        "explode_mm": [85, 0, -64]
+      },
+      {
+        "id": "Upper",
+        "part": "WorkRoll",
+        "color": "#238b8e",
+        "at_mm": [0, 0, {"calc": "z", "unit": "mm"}],
+        "explode_mm": [0, 0, 88]
+      },
+      {
+        "id": "UpperCoupling",
+        "part": "Coupling",
+        "color": "#e5a050",
+        "at_mm": [{"calc": "right+3*unitLength", "unit": "mm"}, 0, {"calc": "z", "unit": "mm"}],
+        "explode_mm": [180, 0, 45]
+      },
+      {
+        "id": "UpperSupport",
+        "part": "Carrier",
+        "color": "#486274",
+        "at_mm": [{"calc": "right", "unit": "mm"}, 0, {"calc": "z", "unit": "mm"}],
+        "explode_mm": [210, 0, 55]
+      },
+      {
+        "id": "UpperStub",
+        "part": "Stub",
+        "color": "#8d9eac",
+        "at_mm": [{"calc": "right+30*unitLength", "unit": "mm"}, 0, {"calc": "z", "unit": "mm"}],
+        "explode_mm": [240, 0, 55]
+      },
+      {
+        "id": "UpperDrive",
+        "part": "Drive",
+        "color": "#244969",
+        "at_mm": [{"calc": "right+mount", "unit": "mm"}, 0, {"calc": "z", "unit": "mm"}],
+        "explode_mm": [280, 0, 55]
+      },
+      {
+        "id": "Lower",
+        "part": "WorkRoll",
+        "color": "#238b8e",
+        "at_mm": [0, 0, {"calc": "-z", "unit": "mm"}],
+        "explode_mm": [0, 0, -88]
+      },
+      {
+        "id": "LowerCoupling",
+        "part": "Coupling",
+        "color": "#e5a050",
+        "at_mm": [{"calc": "right+3*unitLength", "unit": "mm"}, 0, {"calc": "-z", "unit": "mm"}],
+        "explode_mm": [180, 0, -45]
+      },
+      {
+        "id": "LowerSupport",
+        "part": "Carrier",
+        "color": "#486274",
+        "at_mm": [{"calc": "right", "unit": "mm"}, 0, {"calc": "-z", "unit": "mm"}],
+        "explode_mm": [210, 0, -55]
+      },
+      {
+        "id": "LowerStub",
+        "part": "Stub",
+        "color": "#8d9eac",
+        "at_mm": [{"calc": "right+30*unitLength", "unit": "mm"}, 0, {"calc": "-z", "unit": "mm"}],
+        "explode_mm": [240, 0, -55]
+      },
+      {
+        "id": "LowerDrive",
+        "part": "Drive",
+        "color": "#244969",
+        "at_mm": [{"calc": "right+mount", "unit": "mm"}, 0, {"calc": "-z", "unit": "mm"}],
+        "explode_mm": [280, 0, -55]
+      },
+      {
+        "id": "Tie1",
+        "part": "TieRod",
+        "color": "#a1aeb7",
+        "at_mm": [{"calc": "-right", "unit": "mm"}, -70, -125],
+        "explode_mm": [-155, 0, 0]
+      },
+      {
+        "id": "Nut1",
+        "part": "Nut",
+        "color": "#b2bdc1",
+        "at_mm": [{"calc": "right", "unit": "mm"}, -70, -125],
+        "explode_mm": [165, 0, 0]
+      },
+      {
+        "id": "Tie2",
+        "part": "TieRod",
+        "color": "#a1aeb7",
+        "at_mm": [{"calc": "-right", "unit": "mm"}, -70, 125],
+        "explode_mm": [-155, 0, 0]
+      },
+      {
+        "id": "Nut2",
+        "part": "Nut",
+        "color": "#b2bdc1",
+        "at_mm": [{"calc": "right", "unit": "mm"}, -70, 125],
+        "explode_mm": [165, 0, 0]
+      },
+      {
+        "id": "Tie3",
+        "part": "TieRod",
+        "color": "#a1aeb7",
+        "at_mm": [{"calc": "-right", "unit": "mm"}, 70, -125],
+        "explode_mm": [-155, 0, 0]
+      },
+      {
+        "id": "Nut3",
+        "part": "Nut",
+        "color": "#b2bdc1",
+        "at_mm": [{"calc": "right", "unit": "mm"}, 70, -125],
+        "explode_mm": [165, 0, 0]
+      },
+      {
+        "id": "Tie4",
+        "part": "TieRod",
+        "color": "#a1aeb7",
+        "at_mm": [{"calc": "-right", "unit": "mm"}, 70, 125],
+        "explode_mm": [-155, 0, 0]
+      },
+      {
+        "id": "Nut4",
+        "part": "Nut",
+        "color": "#b2bdc1",
+        "at_mm": [{"calc": "right", "unit": "mm"}, 70, 125],
+        "explode_mm": [165, 0, 0]
+      }
+    ],
+    "mates": [
+      {
+        "id": "nipGap",
+        "a": "Upper",
+        "b": "Lower",
+        "kind": "distance",
+        "min_mm": {"calc": "gap", "unit": "mm"},
+        "max_mm": {"calc": "gap", "unit": "mm"}
+      },
+      {"id": "SeatLeft", "a": "LeftFrame", "b": "BedPlate", "kind": "distance", "min_mm": 0, "max_mm": 0},
+      {
+        "id": "UpperLeftSeat",
+        "a": "UpperLeftBearing",
+        "b": "UpperLeftHousing",
+        "kind": "fit",
+        "shaft_mm": {"calc": "D", "unit": "mm"},
+        "bore_mm": {"calc": "D", "unit": "mm"},
+        "min_overlap_mm": {"calc": "B", "unit": "mm"},
+        "max_offset_mm": 0.001,
+        "clearance_mm": [0, 0]
+      },
+      {
+        "id": "UpperLeftBore",
+        "a": "UpperLeftHousing",
+        "b": "LeftFrame",
+        "kind": "distance",
+        "min_mm": 0,
+        "max_mm": 0
+      },
+      {"id": "UpperLeftPin", "a": "Upper", "b": "UpperLeftBearing", "kind": "distance", "min_mm": 0, "max_mm": 0},
+      {
+        "id": "LowerLeftSeat",
+        "a": "LowerLeftBearing",
+        "b": "LowerLeftHousing",
+        "kind": "fit",
+        "shaft_mm": {"calc": "D", "unit": "mm"},
+        "bore_mm": {"calc": "D", "unit": "mm"},
+        "min_overlap_mm": {"calc": "B", "unit": "mm"},
+        "max_offset_mm": 0.001,
+        "clearance_mm": [0, 0]
+      },
+      {
+        "id": "LowerLeftBore",
+        "a": "LowerLeftHousing",
+        "b": "LeftFrame",
+        "kind": "distance",
+        "min_mm": 0,
+        "max_mm": 0
+      },
+      {"id": "LowerLeftPin", "a": "Lower", "b": "LowerLeftBearing", "kind": "distance", "min_mm": 0, "max_mm": 0},
+      {"id": "SeatRight", "a": "RightFrame", "b": "BedPlate", "kind": "distance", "min_mm": 0, "max_mm": 0},
+      {
+        "id": "UpperRightSeat",
+        "a": "UpperRightBearing",
+        "b": "UpperRightHousing",
+        "kind": "fit",
+        "shaft_mm": {"calc": "D", "unit": "mm"},
+        "bore_mm": {"calc": "D", "unit": "mm"},
+        "min_overlap_mm": {"calc": "B", "unit": "mm"},
+        "max_offset_mm": 0.001,
+        "clearance_mm": [0, 0]
+      },
+      {
+        "id": "UpperRightBore",
+        "a": "UpperRightHousing",
+        "b": "RightFrame",
+        "kind": "distance",
+        "min_mm": 0,
+        "max_mm": 0
+      },
+      {"id": "UpperRightPin", "a": "Upper", "b": "UpperRightBearing", "kind": "distance", "min_mm": 0, "max_mm": 0},
+      {
+        "id": "LowerRightSeat",
+        "a": "LowerRightBearing",
+        "b": "LowerRightHousing",
+        "kind": "fit",
+        "shaft_mm": {"calc": "D", "unit": "mm"},
+        "bore_mm": {"calc": "D", "unit": "mm"},
+        "min_overlap_mm": {"calc": "B", "unit": "mm"},
+        "max_offset_mm": 0.001,
+        "clearance_mm": [0, 0]
+      },
+      {
+        "id": "LowerRightBore",
+        "a": "LowerRightHousing",
+        "b": "RightFrame",
+        "kind": "distance",
+        "min_mm": 0,
+        "max_mm": 0
+      },
+      {"id": "LowerRightPin", "a": "Lower", "b": "LowerRightBearing", "kind": "distance", "min_mm": 0, "max_mm": 0},
+      {"id": "UpperEnd", "a": "Upper", "b": "UpperStub", "kind": "distance", "min_mm": 3, "max_mm": 3},
+      {"id": "UpperFace", "a": "UpperDrive", "b": "UpperSupport", "kind": "distance", "min_mm": 0, "max_mm": 0},
+      {
+        "id": "UpperConnection",
+        "a": "UpperStub",
+        "b": "UpperCoupling",
+        "kind": "fit",
+        "shaft_mm": {"calc": "d", "unit": "mm"},
+        "bore_mm": {"calc": "d", "unit": "mm"},
+        "min_overlap_mm": {"calc": "23*unitLength", "unit": "mm"},
+        "max_offset_mm": 0.001,
+        "clearance_mm": [0, 0]
+      },
+      {"id": "LowerEnd", "a": "Lower", "b": "LowerStub", "kind": "distance", "min_mm": 3, "max_mm": 3},
+      {"id": "LowerFace", "a": "LowerDrive", "b": "LowerSupport", "kind": "distance", "min_mm": 0, "max_mm": 0},
+      {
+        "id": "LowerConnection",
+        "a": "LowerStub",
+        "b": "LowerCoupling",
+        "kind": "fit",
+        "shaft_mm": {"calc": "d", "unit": "mm"},
+        "bore_mm": {"calc": "d", "unit": "mm"},
+        "min_overlap_mm": {"calc": "23*unitLength", "unit": "mm"},
+        "max_offset_mm": 0.001,
+        "clearance_mm": [0, 0]
+      }
+    ]
+  }
+}

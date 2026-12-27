@@ -1,8 +1,9 @@
 interface:
   display_name: Mechanical Machine Design
-  short_description: Design machines, test automation and verify engineering evidence
-  default_prompt: Use $mechanical-machine-design to turn my machine requirements into
-    editable CAD, run the relevant calculations and simulations, and flag open risks.
+  short_description: Design, optimize and verify mechanical systems and automation
+  default_prompt: Use $mechanical-machine-design to turn my specifications into an
+    editable design, compare alternatives across load cases, run relevant checks and
+    report the decision, evidence and unresolved risks.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

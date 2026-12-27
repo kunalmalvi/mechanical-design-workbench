@@ -59,6 +59,6 @@ jobs:
           python - <<'PY'
           import unittest
           result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover("tests"))
-          if not result.wasSuccessful() or result.skipped or result.testsRun < 55:
+          if not result.wasSuccessful() or result.skipped or result.testsRun < 70:
               raise SystemExit("Engineering suite failed or incomplete")
           PY

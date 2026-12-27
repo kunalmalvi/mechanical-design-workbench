@@ -116,6 +116,16 @@ def case_value(root,row,ev,record):
         p=record(str(Path(name)/rel))
         check(sha(p)==digest,"changed upstream input "+rel)
     result=load(folder/"result.json")
+    if m["solver"] in ("design.py","design_audit.py","assembly.py","stepped_beam.py"):
+        check(result.get("verification_failures")==0,"unresolved design or audit evidence")
+    if m["solver"]=="design.py":
+        check(result.get("status")=="CHECKED_WITHIN_MODEL" and result.get("selected") and
+              (row["metric"].startswith("selected.metrics.") or row["metric"] in
+               ("selected.total_mass_kg","selected.solid_count","verification_failures")),
+              "bind the selected design measurement, not a trial value")
+    if m["solver"]=="design_audit.py":
+        check(result.get("origin")=="measured" and row["metric"]=="failed_count",
+              "require a measured correlation check")
     if m["solver"] in ("cad.py","slider.py"):
         check(not result.get("overlaps") and not result.get("interference_mm3") and
               not result.get("poses_with_clashes"),"unresolved assembly interference")

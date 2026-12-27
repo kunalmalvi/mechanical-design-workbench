@@ -79,6 +79,12 @@ def dependencies(cfg, base, solver_name, out=None):
     paths = cfg.get("basis_files", [])
     check(isinstance(paths, list), "basis_files must be a list of file paths")
     paths = paths + [v for k, v in cfg.items() if k in fields_for_inputs and isinstance(v, str)]
+    if solver_name in ("design.py", "assembly.py"):
+        from engineering_math import resources
+        paths.extend(resources(cfg,base).values())
+    if solver_name == "design_audit.py":
+        from design_audit import originals
+        paths.extend(originals(cfg,base,out))
     if solver_name == "plc_trace.py":
         paths.extend([cfg["expected"], cfg["observed"]])
     if solver_name in ("align.py", "motion.py"):

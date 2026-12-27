@@ -1,0 +1,389 @@
+"""Machine-independent design exploration with dimensioned formulas, load envelopes and CAD verification."""
+
+import importlib
+import itertools
+import math
+from pathlib import Path
+
+from caseio import check, count, dump, fields, load, run, scalar
+from dfx_common import output, rows, txt, unique
+from engineering_math import bind, calc, name, number, qty, resolve, resources, unit
+from units import unit_of
+
+# A study file can select reviewed adapters, never a Python file, command, or module path.
+STUDY = {
+    "process",
+    "stack",
+    "dynamics",
+    "thermal",
+    "servo",
+    "flow",
+    "joint",
+    "wireline",
+    "commission",
+    "cam",
+    "plc",
+    "twin",
+    "robot",
+    "stepped_beam",
+    "convergence",
+}
+GEOMETRY = {"modal", "solid", "sweep"}
+IDENTITY = "machine revision component component_revision configuration"
+
+
+def axis(v):
+    rows(v)
+    check(len(v) > 1, "give a unit followed by one or more values")
+    check(len(set(v[1:])) == len(v) - 1, "repeated design point")
+    return [qty(x, v[0]) for x in v[1:]]
+
+
+def combinations(c, base):
+    axes = {}
+    for k, v in c["parameters"].items():
+        axes[name(k)] = [({k: q}, {k: float(q.magnitude)}) for q in axis(v)]
+    catkeys = {"catalog_file", "catalog_issue", "choices"}
+    if catkeys.intersection(c):
+        check(catkeys <= c.keys(), "missing catalogue inputs")
+        source = Path(c["catalog_file"])
+        check(
+            not source.is_absolute()
+            and ".." not in source.parts
+            and (base / source).resolve().is_relative_to(base.resolve()),
+            "local catalogue required",
+        )
+        cat = load(base / source)
+        fields(cat, "issue items")
+        check(txt(cat["issue"]) == c["catalog_issue"], "wrong catalogue revision")
+        by_id = {}
+        seen = set()
+        for r in rows(cat["items"]):
+            fields(r, "id manufacturer mpn source basis data")
+            for k in ("manufacturer", "mpn", "source"):
+                txt(r[k])
+            check(r["basis"] in ("published", "exercise", "project"), "unknown source classification")
+            by_id[name(unique(r["id"], seen))] = r
+        for pick in rows(c["choices"]):
+            fields(pick, "id allow basis")
+            k = name(pick["id"])
+            check(k not in axes and k not in c["constants"], "repeated variable")
+            allowed = rows(pick["allow"])
+            check(len(allowed) == len(set(allowed)), "repeated catalogue option")
+            opts = []
+            signature = None
+            for key in allowed:
+                r = by_id[key]
+                check(r["basis"] in rows(pick["basis"]), "unapproved source classification")
+                sig = {name(f): str(unit(u)) for f, (_, u) in r["data"].items()}
+                check(
+                    sig and (signature is None or sig == signature),
+                    "inconsistent catalogue fields or units",
+                )
+                signature = sig
+                opts.append(({k + "_" + f: qty(*v) for f, v in r["data"].items()}, {k: key}))
+            axes[k] = opts
+    check(
+        math.prod(map(len, axes.values())) * len(c["loads"]) <= 5000,
+        "split large search into reviewed batches",
+    )
+    for values in itertools.product(*axes.values()):
+        env = {}
+        declared = {}
+        for k, v in c["constants"].items():
+            bind(env, k, qty(*v))
+        for inputs, chosen in values:
+            for k, q in inputs.items():
+                bind(env, k, q)
+            declared.update(chosen)
+        for k, (expr, u) in c.get("definitions", {}).items():
+            bind(env, k, calc(expr, env).to(unit(u)))
+        yield env, declared
+
+
+def read_metric(r, path):
+    v = r
+    for k in path.split("."):
+        if isinstance(v, list):
+            v = v[count(int(k), 0, len(v) - 1)]
+        else:
+            v = v[k]
+    return scalar(v)
+
+
+def analysis(a, env, folder, geometry):
+    fields(a, "id solver case read")
+    solver = a["solver"]
+    check(solver in STUDY | GEOMETRY, "unregistered adapter")
+    params = resolve(a["case"], env)
+    require_parts = solver in GEOMETRY or (solver == "convergence" and params["solver"] == "solid")
+    if require_parts:
+        check(geometry is not None, "geometry-dependent solver must run after export")
+        targets = (
+            params["bodies"]
+            if solver == "sweep"
+            else [params["model"] if solver == "convergence" else params]
+        )
+        for t in targets:
+            key = name(t.pop("occurrence"))
+            check(key in geometry["parts"] and "step" not in t, "bind a generated occurrence")
+            t["step"] = f"parts/{key}.step"
+        check(not params.get("mesh_only"), "analysis must run")
+    if solver == "plc":
+        params["compile"] = "required"
+    location = folder / name(a["id"])
+    location.mkdir()
+    dump(location / "input.json", params)
+    fn = importlib.import_module(solver).solve
+    result = fn(params, location, folder.parents[1] / "assembly" if geometry else location)
+    dump(location / "output.json", result)
+    r = load(location / "output.json")
+    failed = (
+        r.get("verification_failures", 0) != 0
+        or r.get("issue_count", 0) != 0
+        or r.get("io_issue_count", 0) != 0
+        or r.get("inside_limits") is False
+        or r.get("linear_stable") is False
+        or r.get("status") in ("NOT_CHECKED", "REVIEW_REQUIRED")
+    )
+    if failed:
+        notes = [str(x) for x in r.get("issues", [])] + [
+            str(x) for x in r.get("failed", []) if isinstance(x, str)
+        ]
+        if solver == "commission":
+            notes.extend(s["id"] for s in r["scenarios"] if not s["passed"])
+        return ", ".join(notes) or "solver check failed"
+    for k, (path, u) in a["read"].items():
+        inferred = unit_of(path, r)
+        check(not inferred or unit(inferred) == unit(u), "source unit mismatch for " + path)
+        bind(env, k, qty(read_metric(r, path), u))
+    return None
+
+
+def score(spec, env):
+    return number(calc(spec["expr"], env), spec["unit"])
+
+
+def evaluate(c, environment, folder, validation=False, geometry=None):
+    phase = "validation" if validation else "screen"
+    spec = c[phase]
+    folder = folder / phase
+    folder.mkdir()
+    values = []
+    fails = []
+    measures = {}
+    ranks = []
+    for load, inputs in c["loads"].items():
+        env = environment.copy()
+        for k, v in inputs.items():
+            bind(env, k, qty(*v))
+        loc = folder / load
+        loc.mkdir()
+        for a in spec.get("analyses", []):
+            error = analysis(a, env, loc, geometry)
+            if error:
+                fails.append(load + "." + a["id"] + " (" + error + ")")
+                break
+        else:
+            for r in spec["requirements"]:
+                actual = score(r, env)
+                limit = scalar(r["limit"])
+                margin = actual - limit if r["op"] == ">=" else limit - actual
+                key = r["id"]
+                measures.setdefault(key, []).append(actual)
+                values.append(
+                    dict(
+                        phase=phase,
+                        load=load,
+                        id=key,
+                        unit=r["unit"],
+                        actual=actual,
+                        op=r["op"],
+                        limit=limit,
+                        margin=margin,
+                        passed=margin >= 0,
+                    )
+                )
+                if margin < 0:
+                    fails.append(load + "." + key)
+            if not validation:
+                ranks.append(
+                    [score(o, env) * (1 if o["sense"] == "min" else -1) for o in c["objectives"]]
+                )
+    if values:
+        output(folder, "checks.csv", values)
+    metrics = {
+        r["id"]: (min if r["op"] == ">=" else max)(measures[r["id"]])
+        for r in spec["requirements"]
+        if r["id"] in measures
+    }
+    ranking = [max(v) for v in zip(*ranks)] if len(ranks) == len(c["loads"]) else []
+    return fails, metrics, ranking
+
+
+def validate(c):
+    fields(
+        c,
+        IDENTITY + " basis parameters constants loads screen objectives",
+        "definitions assembly validation resources catalog_file catalog_issue choices",
+    )
+    for k in IDENTITY.split() + ["basis"]:
+        txt(c[k])
+    check(c["loads"] and isinstance(c["loads"], dict), "at least one load case")
+    seen = set()
+    signature = None
+    for key, v in c["loads"].items():
+        name(unique(key, seen))
+        sig = {k: str(unit(u)) for k, (_, u) in v.items()}
+        check(signature is None or signature == sig, "vary values only across loads")
+        signature = sig
+    ids = set()
+    for phase in ["screen", "validation"]:
+        if phase not in c:
+            continue
+        spec = c[phase]
+        fields(spec, "requirements", "analyses")
+        for r in rows(spec["requirements"]):
+            fields(r, "id expr unit op limit")
+            name(unique(r["id"], ids))
+            check(r["op"] in ("<=", ">="), "use one-sided requirements")
+            scalar(r["limit"])
+            unit(r["unit"])
+        seen = set()
+        for a in spec.get("analyses", []):
+            fields(a, "id solver case read")
+            name(unique(a["id"], seen))
+            check(a["solver"] in STUDY | GEOMETRY, "unregistered adapter")
+            if a["solver"] in GEOMETRY or (
+                a["solver"] == "convergence" and a["case"]["solver"] == "solid"
+            ):
+                check(
+                    phase == "validation" and "assembly" in c,
+                    "geometry analysis needs a generated assembly and validation phase",
+                )
+    for o in rows(c["objectives"]):
+        fields(o, "id expr unit sense")
+        name(unique(o["id"], ids))
+        check(o["sense"] in ("min", "max"), "objective sense")
+        unit(o["unit"])
+    check(not c.get("resources") or "assembly" in c, "unused CAD resources")
+    check(
+        isinstance(c["parameters"], dict) and isinstance(c["constants"], dict),
+        "expected named parameters and constants",
+    )
+
+
+def solve(c, out, base):
+    """Enumerate the approved discrete domain, rank by worst load, retry rejected geometry and verify."""
+    validate(c)
+    files = resources(c, base)
+    search = out / "search"
+    search.mkdir()
+    history = []
+    admitted = []
+    for i, (env, params) in enumerate(combinations(c, base), 1):
+        k = f"D{i:04d}"
+        folder = search / k
+        folder.mkdir()
+        dump(folder / "selection.json", params)
+        failures, metrics, ranking = evaluate(c, env, folder)
+        scores = {
+            o["id"]: v * (1 if o["sense"] == "min" else -1) for o, v in zip(c["objectives"], ranking)
+        }
+        row = dict(
+            id=k,
+            status="REJECTED" if failures else "SCREENED",
+            reasons=" ".join(failures),
+            **{"parameter_" + a: b for a, b in params.items()},
+            **{"worst_" + a: b for a, b in metrics.items()},
+            **{"objective_" + a: b for a, b in scores.items()},
+        )
+        history.append(row)
+        if not failures:
+            admitted.append((ranking, k, row, params, env, metrics))
+    ranked = sorted(admitted, key=lambda x: (x[0], x[1]))
+    frontier = []
+    for p, k, *_ in ranked:
+        if not any(q != p and all(a <= b for a, b in zip(q, p)) for q, _ in frontier):
+            frontier.append((p, k))
+    chosen = None
+    for ranks, k, row, params, env, expected in ranked:
+        trial = search / k
+        cad = None
+        if "assembly" in c:
+            from assembly import generate
+
+            folder = trial / "assembly"
+            folder.mkdir()
+            case = resolve(c["assembly"], env)
+            dump(folder / "model.json", case)
+            cad = generate(case, folder, files)
+            dump(folder / "output.json", cad)
+            if cad["verification_failures"]:
+                row.update(
+                    status="REJECTED",
+                    reasons="assembly "
+                    + ",".join(
+                        [v["id"] for v in cad["mates"] if not v["passed"]]
+                        + ["/".join(v["pair"]) for v in cad["interference_mm3"]]
+                    ),
+                )
+                continue
+        result = {}
+        if "validation" in c:
+            failed, result, _ = evaluate(c, env, trial, True, cad)
+            if failed:
+                row.update(status="REJECTED", reasons=" ".join(failed))
+                continue
+        replay = trial / "repeat"
+        replay.mkdir()
+        failed, repeat, repeat_rank = evaluate(c, env, replay)
+        check(
+            not failed
+            and expected.keys() == repeat.keys()
+            and all(math.isclose(expected[t], repeat[t], rel_tol=1e-8, abs_tol=1e-12) for t in expected)
+            and len(ranks) == len(repeat_rank)
+            and all(math.isclose(x, y, rel_tol=1e-8, abs_tol=1e-12) for x, y in zip(ranks, repeat_rank)),
+            "selected design changed on repeat",
+        )
+        row["status"] = "SELECTED"
+        chosen = dict(id=k, parameters=params, metrics={**expected, **result}, folder=f"search/{k}")
+        if cad:
+            chosen.update(
+                solid_count=cad["solids"],
+                assembly=f"search/{k}/assembly/assembly.step",
+                viewer=f"search/{k}/assembly/viewer.html",
+                known_mass_kg=cad["known_mass_kg"],
+                total_mass_kg=cad["total_mass_kg"],
+                unweighed=cad["unweighed"],
+            )
+        break
+    front = {k for p, k in frontier}
+    for row in history:
+        row["screen_frontier"] = row["id"] in front
+    output(out, "candidates.csv", history)
+    units = {
+        r["id"]: r["unit"]
+        for phase in ("screen", "validation")
+        if phase in c
+        for r in c[phase]["requirements"]
+    }
+    result = dict(
+        status="CHECKED_WITHIN_MODEL" if chosen else "NO_FEASIBLE_OPTION",
+        selected=chosen,
+        verification_failures=0 if chosen else 1,
+        candidate_count=len(history),
+        screen_pass_count=len(admitted),
+        baseline=history[0],
+        metric_units=units,
+        screen_frontier=sorted(front),
+        scope="Discrete options and declared models only. SCREENED rows await downstream checks. No fabrication, safety or controller approval.",
+    )
+    from design_report import publish
+
+    publish(c, out, result, history, base)
+    return result
+
+
+if __name__ == "__main__":
+    run(solve)

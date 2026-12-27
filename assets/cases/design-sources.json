@@ -1,0 +1,67 @@
+{
+  "issue": "GM-CAT-01",
+  "items": [
+    {
+      "id": "SKF22209E",
+      "manufacturer": "SKF",
+      "mpn": "22209 E",
+      "source": "https://www.skf.com/uk/products/rolling-bearings/roller-bearings/spherical-roller-bearings/productid-22209%20E",
+      "basis": "published",
+      "data": {
+        "bore_mm": [45, "mm"],
+        "width_mm": [23, "mm"],
+        "outer_mm": [85, "mm"],
+        "dynamic_N": [104000, "N"],
+        "static_N": [100000, "N"],
+        "limiting_rpm": [10000, "rpm"],
+        "price": [6750, "INR"]
+      }
+    },
+    {
+      "id": "LAB35",
+      "manufacturer": "Exercise",
+      "mpn": "B35",
+      "source": "Illustrative radial roller bearing from the V4 exercise",
+      "basis": "exercise",
+      "data": {
+        "bore_mm": [35, "mm"],
+        "width_mm": [17, "mm"],
+        "outer_mm": [72, "mm"],
+        "dynamic_N": [47000, "N"],
+        "static_N": [32000, "N"],
+        "limiting_rpm": [6000, "rpm"],
+        "price": [1500, "INR"]
+      }
+    },
+    {
+      "id": "D40",
+      "manufacturer": "Exercise",
+      "mpn": "D40",
+      "source": "Illustrative geared drive from the V4 exercise",
+      "basis": "exercise",
+      "data": {
+        "ratio": [25, "1"],
+        "rpm_min": [600, "rpm"],
+        "rpm_max": [1800, "rpm"],
+        "rated_kW": [0.37, "kW"],
+        "output_Nm": [40, "Nm"],
+        "price": [15000, "INR"]
+      }
+    },
+    {
+      "id": "D80",
+      "manufacturer": "Exercise",
+      "mpn": "D80",
+      "source": "Illustrative geared drive from the V4 exercise",
+      "basis": "exercise",
+      "data": {
+        "ratio": [25, "1"],
+        "rpm_min": [600, "rpm"],
+        "rpm_max": [1800, "rpm"],
+        "rated_kW": [0.75, "kW"],
+        "output_Nm": [80, "Nm"],
+        "price": [22000, "INR"]
+      }
+    }
+  ]
+}

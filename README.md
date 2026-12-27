@@ -1,8 +1,35 @@
 # Mechanical Machine Design
 
-An engineering skill for moving from a machine specification to editable models, calculations, offline automation tests and traceable design reviews.
+A general mechanical engineering skill for individual components, unfamiliar mechanisms, custom machines and complete production systems. Define the function, design variables, interfaces, load cases and acceptance criteria for each project. Use the examples to learn the workflow, then build the actual model for your application.
 
 Start with [SKILL.md](SKILL.md) for the workflow, [project records](references/project.md) for the seven design reviews or [toolchain setup](references/toolchain.md) to configure external tools. The skill is rooted in this directory. Keep `agents/`, `assets/`, `references/` and `scripts/` together when installing it in a skill-aware environment.
+
+## V5 · Run a design study
+
+Read the [general engineering workflow](references/general-design.md) for the input format, supported solvers, CAD features, revision comparison and test correlation. Start with the core environment described below.
+
+```bash
+mkdir -p runs
+python scripts/design.py assets/cases/design-thermal.json runs/heat
+python scripts/design.py assets/cases/design-isolator.json runs/mount
+python scripts/design.py assets/cases/design-channel.json runs/channel
+```
+
+Open report.html in the chosen output folder. Review candidates.csv and the load cases behind each failure. Use a new output folder for the next revision. The input order defines the baseline. The solver checks permitted alternatives across all defined loads and ranks them by the worst value for each objective. Downstream checks can reject the leading candidate and advance to the next one. No constraint is relaxed automatically.
+
+The engineering environment adds editable assemblies, precise cut profiles, numerical elasticity and offline commissioning. The following studies use the same engine.
+
+```bash
+python scripts/design.py assets/cases/design-fit.json runs/fit
+python scripts/design.py assets/cases/design-link.json runs/link
+python scripts/design.py assets/cases/design-cam.json runs/feeder
+python scripts/design.py assets/cases/design-actuator.json runs/axis
+python scripts/design.py assets/cases/design-stand.json runs/stand
+```
+
+Read selected.folder in result.json. When present, inspect assembly/viewer.html, assembly/assembly.step, the located parts, measured mates and article quantities. The validation directory retains solver inputs and numerical results. Use case.json, manifest.json and the original dependencies to establish traceability. A triaged or screened option remains pending unless its applicable checks have actually run. No numerical result authorizes fabrication or field commissioning.
+
+The compact mill study below is retained for compatibility. The larger roll-stand study exercises the same machinery-independent design workflow as the actuator, thermal and structural examples. It includes illustrative equipment envelopes and a sourced [SKF bearing record](assets/cases/design-sources.json). Treat the exercise costs as assumptions.
 
 ## Revision and configuration checks
 

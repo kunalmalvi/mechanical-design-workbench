@@ -1,11 +1,19 @@
 ---
 name: mechanical-machine-design
-description: Engineer and verify industrial machines, hardware and automation from requirements through CAD, calculations, drawings, BOM, build and commissioning. Use for mill sizing, wire drawing, hydraulic presses, chain forming, cam systems, CNC, conveyors, robots and drives. Covers parametric CAD scripting, STEP, DXF cut validation, STL, plate details, hole charts, FEA, CFD, modal and thermal simulation, custom physics, hydraulics, servo control, PLC programming, IEC 61131-3 Structured Text, ladder, SFC, PLCopen XML, I/O, Modbus, HMI, alarms, cycle traces, multi-vendor commissioning, KiCad, SKiDL, ngspice, OpenFOAM, FreeCAD, Gmsh, CalculiX, PlatformIO and Renode integration, CAM, CNC, MuJoCo, STL lattices, digital twins, SPC, gauge R&R, topology optimization, GD&T, tolerances, DFMEA, DfX, DFMA (manufacturing and assembly), DFR (reliability), DFC (cost), DFS (serviceability, safety and industrial security), DFU (usability), material and standards selection, drawing PDF and prototype test video review.
+description: General mechanical engineering, machine design, analysis and automation for any equipment family, custom mechanism, assembly or component. Use for engineering calculations, design from requirements, automatic redesign, parametric CAD scripting, STEP assemblies, DXF, drawings, GD&T, fits and tolerances, BOM, material and standards selection, DFMEA, DFMA, DFR, DFC, DFS, DFU, FEA, CFD, thermal analysis, dynamics, custom physics solvers, optimization, manufacturing, CNC, prototype test video and PDF review, PLC programming, IEC 61131-3, HMI, fault testing, virtual commissioning, circuits, firmware, robotics, hydraulics, machine tools, production machinery, motion systems and engineering change control. Supports CadQuery, FreeCAD, Gmsh, CalculiX, OpenFOAM, KiCad, SKiDL, ngspice, MatIEC, PlatformIO and Renode workflows.
 ---
 
 # Mechanical machine design
 
 Deliver usable, reproducible engineering work. Act on the actual design. Run the relevant tools and check the exported artifacts. Match the scope to the request. A single calculation, supplier substitution, drawing review or solver diagnosis can be completed independently. For an end-to-end machine, apply the seven reviews below.
+
+## Start from the engineering problem
+
+Use the same process for an unfamiliar product, a single component or an entire line. The supplied cases demonstrate methods. They never set the scope, design values or machine families the user can request. Start from the required function, interfaces, load paths and failure modes. Preserve the user's existing design tools and formats when practical.
+
+For new designs and redesigns use [General design workflow](references/general-design.md). Translate the brief into measurable requirements, distinguish fixed inputs from permitted changes, generate distinct architectures where useful, and check competing designs on the same operating envelope. Build custom calculations, geometry and tests when a packaged model is a poor fit. Document validity ranges and open interfaces.
+
+For compatible tasks, run design.py with a project-specific case. Use assembly.py for a reusable collection of components or imported STEP geometry, stepped_beam.py for an applicable analytical cross-check, and design_audit.py to compare revisions or correlate measurements. The screening order, objectives and geometry are defined by the project. Do not assume a passing example transfers to a new product.
 
 ## Start with evidence
 
@@ -84,7 +92,7 @@ Resolve S as the directory containing this SKILL.md, even after installation. Fo
 
 Require a successful process, result.json, manifest.json and no FAILED.json. Read the results, logs, warnings, unresolved checks and actual geometry. A zero exit status indicates that the calculation ran. Check whether it meets the engineering criterion separately. Write and run new code when the supplied methods do not fit the machine. Never feed unrelated examples to a gate.
 
-For a failure, reproduce it, isolate the governing parameter or modeling error and record the exact change. Try up to four targeted revisions per unchanged approach, preserving failed evidence. When needed, change the approach and continue useful work. Avoid hiding defects with arbitrary tolerances, fictitious constraints, suppressed warnings or optimistic material properties. Re-run dependent checks and deliver the best supported result with unresolved items explicit.
+For a failure, reproduce it, isolate the governing parameter or modeling error and record the exact change. Keep a record of each attempted change and its effect. Stop a search when the declared domain is exhausted or the remaining options cannot improve the outcome. When needed, change the approach and continue useful work. Avoid hiding defects with arbitrary tolerances, fictitious constraints, suppressed warnings or optimistic material properties. Re-run dependent checks and deliver the best supported result with unresolved items explicit.
 
 ## Deliver for the next decision
 

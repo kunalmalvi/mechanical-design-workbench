@@ -24,9 +24,13 @@ def validate(identity, case, solver):
         )
     if solver in ("dfx.py", "lifecycle.py"):
         check(
-            (case.get("machine"), case.get("revision"))
-            == (identity["machine"], identity["revision"]),
+            (case.get("machine"), case.get("revision")) == (identity["machine"], identity["revision"]),
             "machine revision differs from evidence identity",
+        )
+    if solver in ("design.py", "design_audit.py"):
+        check(
+            all(case.get(k) == identity[k] for k in KEYS.split() if k != "solver"),
+            "design component, machine revision or configuration mismatch",
         )
     if solver == "change.py":
         check(
@@ -40,9 +44,7 @@ def validate(identity, case, solver):
 
 
 def fingerprint(table):
-    payload = json.dumps(table, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode(
-        "utf8"
-    )
+    payload = json.dumps(table, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf8")
     return hashlib.sha256(payload).hexdigest()
 
 

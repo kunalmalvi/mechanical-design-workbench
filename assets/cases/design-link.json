@@ -1,0 +1,90 @@
+{
+  "machine": "Axial load link",
+  "revision": "01",
+  "component": "AX02",
+  "component_revision": "A",
+  "configuration": "comparison",
+  "basis": "Numerical exercise. Straight rectangular section. Uniform traction on the end face. Three symmetry planes suppress rigid motion. Compare to uniaxial elasticity.",
+  "parameters": {"depth": ["mm", 6, 8, 10, 12]},
+  "constants": {"width": [10, "mm"], "span": [60, "mm"], "density": [7850, "kg/m^3"], "E": [200, "GPa"]},
+  "loads": {"service": {"force": [600, "N"]}, "peak": {"force": [1000, "N"]}},
+  "screen": {
+    "requirements": [
+      {"id": "stress", "expr": "force/area", "unit": "MPa", "op": "<=", "limit": 11},
+      {"id": "extension", "expr": "force*span/(area*E)", "unit": "mm", "op": "<=", "limit": 0.005}
+    ]
+  },
+  "objectives": [
+    {"id": "mass", "expr": "area*span*density", "unit": "kg", "sense": "min"},
+    {"id": "strain", "expr": "force/(area*E)", "unit": "1", "sense": "min"}
+  ],
+  "definitions": {"area": ["depth*width", "mm^2"]},
+  "assembly": {
+    "definitions": [
+      {
+        "id": "Link",
+        "revision": "A",
+        "material": "Steel study",
+        "features": [
+          {
+            "shape": "box",
+            "size_mm": [{"calc": "span", "unit": "mm"}, {"calc": "width", "unit": "mm"}, {"calc": "depth", "unit": "mm"}],
+            "at_mm": [0, 0, 0],
+            "action": "add"
+          }
+        ],
+        "density_kg_m3": 7850,
+        "profile_axis": "Z"
+      }
+    ],
+    "occurrences": [{"id": "Tie", "part": "Link", "color": "#28847f", "at_mm": [0, 0, 0], "explode_mm": [0, 0, 0]}],
+    "mates": []
+  },
+  "validation": {
+    "analyses": [
+      {
+        "id": "tetra",
+        "solver": "solid",
+        "case": {
+          "h_mm": 9,
+          "E_MPa": {"calc": "E", "unit": "MPa"},
+          "nu": 0.3,
+          "supports": [
+            {
+              "box_mm": [[0, 0, 0], [0, {"calc": "width", "unit": "mm"}, {"calc": "depth", "unit": "mm"}]],
+              "axes": "x"
+            },
+            {
+              "box_mm": [[0, 0, 0], [{"calc": "span", "unit": "mm"}, 0, {"calc": "depth", "unit": "mm"}]],
+              "axes": "y"
+            },
+            {
+              "box_mm": [[0, 0, 0], [{"calc": "span", "unit": "mm"}, {"calc": "width", "unit": "mm"}, 0]],
+              "axes": "z"
+            }
+          ],
+          "loads": [
+            {
+              "force_N": [{"calc": "force", "unit": "N"}, 0, 0],
+              "box_mm": [
+                [{"calc": "span", "unit": "mm"}, 0, 0],
+                [{"calc": "span", "unit": "mm"}, {"calc": "width", "unit": "mm"}, {"calc": "depth", "unit": "mm"}]
+              ]
+            }
+          ],
+          "occurrence": "Tie"
+        },
+        "read": {
+          "vm": ["peak_gauss_vm_MPa", "MPa"],
+          "balance": ["imbalance_ratio", "1"],
+          "residual": ["free_residual_ratio", "1"]
+        }
+      }
+    ],
+    "requirements": [
+      {"id": "stressAgreement", "expr": "abs(vm*area/force-1)", "unit": "1", "op": "<=", "limit": 1e-05},
+      {"id": "forceBalance", "expr": "balance", "unit": "1", "op": "<=", "limit": 1e-06},
+      {"id": "freeResidual", "expr": "residual", "unit": "1", "op": "<=", "limit": 1e-06}
+    ]
+  }
+}

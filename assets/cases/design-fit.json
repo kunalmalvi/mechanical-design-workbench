@@ -1,0 +1,76 @@
+{
+  "machine": "Guide pin and replaceable bush",
+  "revision": "01",
+  "component": "BU01",
+  "component_revision": "A",
+  "configuration": "comparison",
+  "basis": "Numerical exercise. Nominal cylindrical fit and two independent tolerance corners. Confirm real material and fit limits.",
+  "parameters": {"bore": ["mm", 19.98, 20.02, 20.04, 20.08]},
+  "constants": {"shaft": [20, "mm"], "boreTol": [0.008, "mm"], "pinTol": [0.006, "mm"], "length": [30, "mm"]},
+  "loads": {"reference": {}},
+  "screen": {
+    "requirements": [
+      {"id": "lowerFit", "expr": "bore-shaft-boreTol-pinTol", "unit": "mm", "op": ">=", "limit": 0.01},
+      {"id": "upperFit", "expr": "bore-shaft+boreTol+pinTol", "unit": "mm", "op": "<=", "limit": 0.07}
+    ]
+  },
+  "objectives": [{"id": "runningGap", "expr": "bore-shaft", "unit": "mm", "sense": "min"}],
+  "assembly": {
+    "definitions": [
+      {
+        "id": "Pin",
+        "revision": "A",
+        "material": "Steel study",
+        "features": [
+          {
+            "shape": "cylinder",
+            "diameter_mm": {"calc": "shaft", "unit": "mm"},
+            "length_mm": 54,
+            "at_mm": [0, 0, 0],
+            "action": "add"
+          }
+        ],
+        "density_kg_m3": 7850
+      },
+      {
+        "id": "Bush",
+        "revision": "A",
+        "material": "Bronze study",
+        "features": [
+          {
+            "shape": "cylinder",
+            "diameter_mm": 34,
+            "length_mm": {"calc": "length", "unit": "mm"},
+            "at_mm": [0, 0, 0],
+            "action": "add"
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": {"calc": "bore", "unit": "mm"},
+            "length_mm": 34,
+            "at_mm": [0, 0, -2],
+            "action": "cut"
+          }
+        ],
+        "density_kg_m3": 8800
+      }
+    ],
+    "occurrences": [
+      {"id": "Rod", "part": "Pin", "color": "#306d84", "at_mm": [0, 0, -12], "explode_mm": [0, 0, -50]},
+      {"id": "Sleeve", "part": "Bush", "color": "#d59c48", "at_mm": [0, 0, 0], "explode_mm": [0, 0, 32]}
+    ],
+    "mates": [
+      {
+        "id": "running",
+        "a": "Rod",
+        "b": "Sleeve",
+        "kind": "fit",
+        "shaft_mm": {"calc": "shaft", "unit": "mm"},
+        "bore_mm": {"calc": "bore", "unit": "mm"},
+        "min_overlap_mm": {"calc": "length", "unit": "mm"},
+        "max_offset_mm": 0.001,
+        "clearance_mm": [0.01, 0.07]
+      }
+    ]
+  }
+}

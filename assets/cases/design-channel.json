@@ -1,0 +1,56 @@
+{
+  "machine": "Cooling passage",
+  "revision": "01",
+  "component": "HX03",
+  "component_revision": "A",
+  "configuration": "comparison",
+  "basis": "Numerical exercise. Laminar fully developed plane channel. Compare three mesh levels with the analytical mean speed. No entrance, heating or pump model.",
+  "parameters": {"height": ["mm", 6, 8, 10, 12]},
+  "constants": {"length": [40, "mm"], "drop": [1.2, "Pa"]},
+  "loads": {"warm": {"mu": [0.018, "Pa*s"]}, "cold": {"mu": [0.022, "Pa*s"]}},
+  "screen": {
+    "requirements": [{"id": "minSpeed", "expr": "drop*height**2/(12*mu*length)", "unit": "mm/s", "op": ">=", "limit": 10}]
+  },
+  "objectives": [{"id": "minimumHeight", "expr": "height", "unit": "mm", "sense": "min"}],
+  "validation": {
+    "analyses": [
+      {
+        "id": "mesh",
+        "solver": "convergence",
+        "case": {
+          "solver": "flow",
+          "model": {
+            "length_m": {"calc": "length", "unit": "m"},
+            "height_m": {"calc": "height", "unit": "m"},
+            "rho_kg_m3": 1000,
+            "mu_Pa_s": {"calc": "mu", "unit": "Pa*s"},
+            "drop_Pa": {"calc": "drop", "unit": "Pa"},
+            "nx": 8,
+            "ny": 12
+          },
+          "levels": 3,
+          "metrics": [
+            {
+              "name": "bulk_velocity_m_s",
+              "abs_tol": 0,
+              "rel_tol": 0.03,
+              "reference": {"calc": "drop*height**2/(12*mu*length)", "unit": "m/s"},
+              "reference_abs_tol": 0.0001
+            }
+          ]
+        },
+        "read": {"speed": ["final.bulk_velocity_m_s", "m/s"]}
+      }
+    ],
+    "requirements": [
+      {"id": "simulatedSpeed", "expr": "speed", "unit": "mm/s", "op": ">=", "limit": 10},
+      {
+        "id": "flowError",
+        "expr": "abs(speed*12*mu*length/(drop*height**2)-1)",
+        "unit": "1",
+        "op": "<=",
+        "limit": 0.005
+      }
+    ]
+  }
+}

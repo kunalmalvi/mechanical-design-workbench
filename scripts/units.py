@@ -3,8 +3,24 @@
 from caseio import check, scalar
 
 SUFFIXES = (
+    "m3_s_sqrtPa",
+    "N_ms",
+    "Pa_s",
+    "N_m",
+    "N_mm",
+    "Ns_m",
+    "N_m3",
+    "N_mm3",
+    "J_K",
+    "W_K",
+    "m2",
+    "m3",
+    "rad_s",
+    "kg_m2_s",
+    "deg_s",
     "kg_m3",
     "mm3_s",
+    "m3_s",
     "m_s3",
     "m_s2",
     "mm_s2",
@@ -42,6 +58,22 @@ SUFFIXES = (
     "C",
 )
 ALIASES = {
+    "m3_s_sqrtPa": "m^3/s/Pa^0.5",
+    "N_ms": "N/m/s",
+    "Pa_s": "Pa*s",
+    "N_m": "N/m",
+    "N_mm": "N/mm",
+    "Ns_m": "N*s/m",
+    "N_m3": "N/m^3",
+    "N_mm3": "N/mm^3",
+    "J_K": "J/K",
+    "W_K": "W/K",
+    "m2": "m^2",
+    "m3": "m^3",
+    "rad_s": "rad/s",
+    "m3_s": "m^3/s",
+    "kg_m2_s": "kg*m^2/s",
+    "deg_s": "deg/s",
     "kg_m3": "kg/m^3",
     "mm3_s": "mm^3/s",
     "m_s3": "m/s^3",
@@ -70,12 +102,16 @@ ALIASES = {
 
 
 def unit_of(metric, result):
+    if metric.startswith("selected.metrics.") and "metric_units" in result:
+        return result["metric_units"][metric.split(".")[-1]]
     key = next((k for k in reversed(metric.split(".")) if not k.isdigit()), "")
+    if key in ("rpm", "seconds", "deg", "rad", "mm"):
+        return key
     if key in {"priced_subtotal", "total_cost", "unit_cost", "lifecycle_pv", "target_margin"}:
         return result.get("currency")
     if key in {"mean", "pooled_within_sigma", "overall_sigma"} and "unit" in result:
         return result["unit"]
-    if key in ("vertices","triangles","shells","sheets","rules_checked"):
+    if key in ("vertices", "triangles", "shells", "sheets", "rules_checked"):
         return "count"
     if key.endswith("_count") or key in ("verification_failures", "unresolved_tasks"):
         return "count"
@@ -89,7 +125,7 @@ def unit_of(metric, result):
         "bite_margin",
     ):
         return "1"
-    for u in ("L_min",) + SUFFIXES:
+    for u in sorted(("L_min",) + SUFFIXES, key=len, reverse=True):
         if key.endswith("_" + u):
             return u
     return None

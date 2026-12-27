@@ -1,0 +1,16 @@
+{
+  "machine": "Carton flap feeder",
+  "revision": "2",
+  "component": "feederCam",
+  "component_revision": "B",
+  "configuration": "roller follower",
+  "basis": "Numerical check on cam curvature and pressure angle. Compare candidate radii at two packaging speeds.",
+  "parameters": {"radius":["mm",20,32,44,56]},
+  "constants": {},
+  "loads": {"nominal":{"motor":[120,"rpm"]},"overspeed":{"motor":[180,"rpm"]}},
+  "screen": {
+     "analyses":[{"id":"shape","solver":"cam","case":{"base_radius_mm":{"calc":"radius","unit":"mm"},"roller_radius_mm":5,"lift_mm":15,"rpm":{"calc":"motor","unit":"rpm"},"rise_deg":75,"return_deg":105,"moving_kg":0.35,"spring_N_mm":3.5,"preload_N":8,"high_dwell_deg":50,"pressure_limit_deg":28,"bore_mm":12,"thickness_mm":7,"samples":360,"export_step":false},"read":{"normalForce":["minimum_normal_N","N"],"margin":["undercut_margin_mm","mm"]}}],
+     "requirements":[{"id":"contact","expr":"normalForce","unit":"N","op":">=","limit":2},{"id":"curvature","expr":"margin","unit":"mm","op":">=","limit":2}]
+   },
+  "objectives":[{"id":"compact","expr":"radius","unit":"mm","sense":"min"}]
+}
