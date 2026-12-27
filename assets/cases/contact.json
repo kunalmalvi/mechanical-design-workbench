@@ -1,0 +1,11 @@
+{
+  "model": "contact",
+  "width_mm": 10,
+  "depth_mm": 10,
+  "height_mm": 5,
+  "E_MPa": 200000,
+  "penalty_N_mm3": 2000000,
+  "gap_mm": 0.001,
+  "travel_mm": 0.002,
+  "max_error_ratio": 0.01
+}

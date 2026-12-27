@@ -61,3 +61,5 @@ Reuse the same STEP, h_mm, E_MPa, nu and supports as solid.py. Omit loads and su
 ```
 
 Specify constant node capacities, node-to-ambient conductances and links [node1,node2,W/K]. Supply actual heat losses per node and phase. Omit initial_C for periodic operation or provide one temperature per node for a transient. Inspect temperatures.csv and repeat with more points_per_phase to resolve peaks. Check storage change, equilibrium at mean heat load and heat rejection. Validate thermal resistances, contact losses, flow assumptions and local temperature limits. For hydraulic dwell overheating investigate relief/bypass losses and unloading before sizing a cooler. A lumped calculation cannot resolve local fluid or semiconductor hot spots.
+
+See [Machine studies](machine-studies.md) for integrated cases and [Evidence identity](evidence-identity.md) for revision-controlled project results.

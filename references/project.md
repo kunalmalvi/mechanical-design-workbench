@@ -2,6 +2,9 @@
 
 ## Freeze a project scope
 
+Read [Evidence identity](evidence-identity.md) first. For each numeric row, add an evidence_file to the draft before initialization, or supply its inline evidence object. A numeric row without this link cannot pass. Examples below illustrate individual criteria before this addition. Older numeric reviews made before the identity check will show STALE. Preserve their history and start a reviewed successor project.
+
+
 Use the ledger for end-to-end work. For a standalone part, calculation or material comparison, run just the applicable tools. Keep a single writer per project. Work within a project directory containing the cases and any files cited as evidence. Make input copies where authorized. The root must be new on initialization.
 
 ```bash

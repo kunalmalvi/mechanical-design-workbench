@@ -2,6 +2,7 @@
 import argparse, csv, json, operator, os, re, sys, tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from identity import verify as verify_binding,validate_contract
 from caseio import check, count, fields, load, scalar, sha
 
 LEGACY = [
@@ -36,7 +37,7 @@ def check_spec(spec,stages=STAGES):
     topics={x for _,ts in stages for x in ts.split()}
     seen=set(); covered=set()
     for r in spec["checks"]:
-        fields(r,"id topic criterion basis","metric unit op limit source_unit")
+        fields(r,"id topic criterion basis","metric unit op limit source_unit evidence")
         for k in ("id","topic","criterion","basis"): text(r[k])
         check(re.fullmatch(r"[a-zA-Z0-9_-]+",r["id"]) and r["id"] not in seen,"duplicate or invalid ID")
         seen.add(r["id"]); covered.add(r["topic"])
@@ -44,6 +45,9 @@ def check_spec(spec,stages=STAGES):
             for k in ("metric","unit","op"): text(r[k])
             check(r["op"] in OPS,"unsupported comparator")
             scalar(r["limit"])
+        if "evidence" in r:
+            check("metric" in r,"contracts bind numeric checks only")
+            validate_contract(r["evidence"],spec)
         if "source_unit" in r:
             text(r["source_unit"]); check("metric" in r,"source_unit requires a metric")
         if r["topic"]=="dfx_review":
@@ -82,6 +86,7 @@ def case_value(root,row,ev,record):
     m=load(record(str(Path(name)/"manifest.json")))
     check({"case.json","result.json"}<=m["files_sha256"].keys(),"incomplete manifest")
     check(bool(m.get("scripts_sha256")) and m.get("solver") in m["scripts_sha256"],"untracked solver")
+    verify_binding(root,row,folder,m,load(root/REQ),record)
     if m["solver"] in ("dfx.py","lifecycle.py"):
         evidence=load(folder/"case.json")
         spec=load(root/REQ)
@@ -111,6 +116,9 @@ def case_value(root,row,ev,record):
         p=record(str(Path(name)/rel))
         check(sha(p)==digest,"changed upstream input "+rel)
     result=load(folder/"result.json")
+    if m["solver"] in ("cad.py","slider.py"):
+        check(not result.get("overlaps") and not result.get("interference_mm3") and
+              not result.get("poses_with_clashes"),"unresolved assembly interference")
     check(result.get("status")!="NOT_CHECKED","measurement outside supported scope")
     if "verification_failures" in result and row["metric"]!="verification_failures":
         check(result["verification_failures"]==0,"resolve verification failures before using this measurement")
@@ -128,6 +136,7 @@ def case_value(root,row,ev,record):
     return gate_value(row,result,scalar(value))
 
 def submit(root,state,spec,n,entries):
+    check(load(root/REQ)==spec and sha(root/REQ)==state["spec_sha256"],"requirements changed")
     stages=STAGES if state.get("review_schema")=="dfx-1" else LEGACY
     topics=stages[n-1][1].split()
     rows=[r for r in spec["checks"] if r["topic"] in topics]
@@ -171,7 +180,7 @@ def submit(root,state,spec,n,entries):
     statuses=[r["status"] for r in items]
     status="FAIL" if "FAIL" in statuses else "OPEN" if "OPEN" in statuses else "NA" if set(statuses)=={"NA"} else "PASS"
     attempt=1+sum(a["gate"]==n for a in state["history"])
-    result=dict(gate=n,attempt=attempt,status=status,items=items,files=hashes,evidence=entries,
+    result=dict(evidence_schema=2,gate=n,attempt=attempt,status=status,items=items,files=hashes,evidence=entries,
                 time_utc=datetime.now(timezone.utc).isoformat())
     state["history"].append(result)
     state["gates"]={k:v for k,v in state["gates"].items() if int(k)<n}
@@ -187,13 +196,15 @@ def refresh(root,state):
         else:
             result=state["history"][idx]
             status=result["status"]
+            if result.get("evidence_schema")!=2 and any("metric" in item for item in result["items"]):
+                status="STALE";reason="Prior numeric review requires bound evidence"
             for rel,digest in result["files"].items():
                 try: matches=sha(source(root,rel))==digest
                 except (ValueError,OSError): matches=False
                 if not matches:
                     status="STALE"; reason=rel; break
             for item in result["items"]:
-                ledger.append([i,status,item["id"],item["status"],item.get("actual",""),item.get("unit",""),
+                ledger.append([i,status,item["id"],"STALE" if status=="STALE" else item["status"],item.get("actual",""),item.get("unit",""),
                                item.get("op",""),item.get("limit",""),item.get("note","")])
         if status not in ("PASS","NA") and current==8: current=i
         summary.append(dict(gate=i,stage=directory,status=status,changed_file=reason))
@@ -218,7 +229,13 @@ def main():
         return 0
     if not args.root or (args.action in ("init","review") and not args.input): p.error("missing project or input")
     root=args.root.resolve()
-    if args.action=="init": start(root,load(args.input))
+    if args.action=="init":
+        draft=load(args.input)
+        for row in draft["checks"]:
+            if "evidence_file" in row:
+                check("evidence" not in row,"duplicate contract sources")
+                row["evidence"]=load(args.input.resolve().parent/row.pop("evidence_file"))
+        start(root,draft)
     state=load(root/STATE)
     check(state["spec_sha256"]==sha(root/REQ),"requirements changed; create a new revision")
     spec=load(root/REQ)

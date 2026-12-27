@@ -4,6 +4,8 @@ from caseio import check, scalar
 
 SUFFIXES = (
     "kg_m3",
+    "mm3_s",
+    "m_s3",
     "m_s2",
     "mm_s2",
     "mm_s",
@@ -41,6 +43,8 @@ SUFFIXES = (
 )
 ALIASES = {
     "kg_m3": "kg/m^3",
+    "mm3_s": "mm^3/s",
+    "m_s3": "m/s^3",
     "m_s2": "m/s^2",
     "mm_s2": "mm/s^2",
     "mm_s": "mm/s",

@@ -1,0 +1,57 @@
+{
+  "operation": {
+    "start_mm": [
+      0,
+      0,
+      10
+    ],
+    "travel_mm": [
+      [
+        -50,
+        -20,
+        -50
+      ],
+      [
+        150,
+        120,
+        50
+      ]
+    ],
+    "clearance_z_mm": 10,
+    "radius_mm": 5,
+    "tool_length_mm": 35,
+    "fixtures_mm": [
+      [
+        [
+          115,
+          20,
+          -5
+        ],
+        [
+          130,
+          40,
+          5
+        ]
+      ]
+    ],
+    "facing": {
+      "stock_mm": [
+        [
+          0,
+          0,
+          -12
+        ],
+        [
+          100,
+          50,
+          0
+        ]
+      ],
+      "depth_mm": 1,
+      "stepover_mm": 6,
+      "feed_mm_min": 360,
+      "plunge_mm_min": 90
+    }
+  },
+  "grid_mm": 0.5
+}

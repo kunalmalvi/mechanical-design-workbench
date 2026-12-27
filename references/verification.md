@@ -70,3 +70,5 @@ Use external.py for trusted local case directories only. Review all source, scri
 | gazebo_sdf, ros2_bag | Static gz sdf validation or offline ros2 bag metadata inspection. No live ROS graph or robot control. |
 
 Check each command against the installed version. Unsupported native packages remain explicit dependencies. Detect PyChrono with toolchain.py and develop model-specific integration if present. Treat FreeCAD CAM, full Gazebo execution and native PLC engineering as target-specific tasks. Do not claim those applications ran from discovery or a file conversion.
+
+See [Machine studies](machine-studies.md) for integrated cases and [Evidence identity](evidence-identity.md) for revision-controlled project results.

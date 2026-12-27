@@ -1,0 +1,13 @@
+{
+  "model": "preload",
+  "basis": "Analytical regression only",
+  "bolt_stiffness_N_mm": 100000,
+  "member_stiffness_N_mm": 400000,
+  "proof_MPa": 600,
+  "tensile_area_mm2": 50,
+  "preload_range_N": [
+    10000,
+    13000
+  ],
+  "max_load_N": 9000
+}

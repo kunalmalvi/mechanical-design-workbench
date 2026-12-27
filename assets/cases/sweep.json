@@ -1,0 +1,45 @@
+{
+  "times_s": [
+    0,
+    1
+  ],
+  "clearance_mm": 0.25,
+  "bodies": [
+    {
+      "id": "Carriage",
+      "step": "moving.step",
+      "poses": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          40,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "Head",
+      "step": "fixture.step",
+      "poses": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -10,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  ]
+}

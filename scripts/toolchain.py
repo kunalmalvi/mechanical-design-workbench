@@ -7,7 +7,7 @@ def solve(c,out,base):
     fields(c,"")
     tools={}
     for name,options in {
-        "FreeCAD":["freecadcmd","FreeCADCmd"],"KiCad":["kicad-cli"],"ngspice":["ngspice"],
+        "Blender":["blender"],"FreeCAD":["freecadcmd","FreeCADCmd"],"KiCad":["kicad-cli"],"ngspice":["ngspice"],
         "Gmsh":["gmsh"],"CalculiX":["ccx"],"blockMesh":["blockMesh"],"snappyHexMesh":["snappyHexMesh"],
         "checkMesh":["checkMesh"],"chtMultiRegionFoam":["chtMultiRegionFoam"],"foamMultiRun":["foamMultiRun"],
         "foamRun":["foamRun"],"PlatformIO":["pio","platformio"],"Renode":["renode"],"Renode tests":["renode-test"],
@@ -19,7 +19,7 @@ def solve(c,out,base):
         tools[name]=next((shutil.which(x) for x in options if shutil.which(x)),None)
     gmsh_lib=ctypes.util.find_library("gmsh")
     packages={}
-    for k in ["cadquery","skidl","numpy","scipy","pymupdf","ezdxf","reportlab","gmsh","platformio","pychrono","simpy","openmdao","SALib","pyvista","rainflow","pint"]:
+    for k in ["cadquery","skidl","numpy","scipy","pymupdf","ezdxf","reportlab","gmsh","platformio","pychrono","mujoco","skimage","simpy","openmdao","SALib","pyvista","rainflow","pint"]:
         if importlib.util.find_spec(k) is None: packages[k]=None
         else:
             try: packages[k]=importlib.metadata.version(k)

@@ -1,0 +1,8 @@
+{
+  "machine": "Reference mill",
+  "revision": "03",
+  "component": "PL-104",
+  "component_revision": "B",
+  "configuration": "nominal",
+  "solver": "plate.py"
+}

@@ -4,6 +4,24 @@ An engineering skill for moving from a machine specification to editable models,
 
 Start with [SKILL.md](SKILL.md) for the workflow, [project records](references/project.md) for the seven design reviews or [toolchain setup](references/toolchain.md) to configure external tools. The skill is rooted in this directory. Keep `agents/`, `assets/`, `references/` and `scripts/` together when installing it in a skill-aware environment.
 
+## Revision and configuration checks
+
+Numeric project approvals require a reviewed evidence contract. A matching measurement from another part, solver, machine, revision or configuration cannot satisfy the check. Earlier unbound numeric approvals are marked stale. Standalone runs remain available. Read [evidence identity and migration](references/evidence-identity.md) before starting a controlled review.
+
+## Explore the mill design study
+
+Use the engineering environment below. The example evaluates six catalogue combinations, retains the reasons for rejection, generates the selected roll and bearing geometry and verifies the installed gap. It uses illustrative loads and prices. Run these commands from a fresh checkout.
+
+```bash
+mkdir -p runs
+python scripts/mill.py assets/cases/mill.json runs/mill
+python scripts/wireline.py assets/cases/wireline.json runs/wireline
+```
+
+Open runs/mill/viewer.html locally in a WebGL 2 browser. Inspect the exploded view, hide parts and compare the fitted assembly with assembly.step. Read alternatives.csv to understand why an option was rejected. The roll bodies and ring envelopes represent a subsystem. Detailed bearings, chocks, frames, drives and safeguards require further engineering.
+
+The [machine studies guide](references/machine-studies.md) includes tested input files for swept clearance, MuJoCo, CalculiX contact, bolt preload, an offline PLC fault matrix, stock removal, forming and gyroid sections. It also documents Blender rendering, engineering change review and measured vibration analysis.
+
 ## First run
 
 Use Python 3.12 in a clean environment. Run these commands from the repository root in a POSIX shell.

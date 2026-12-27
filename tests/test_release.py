@@ -53,10 +53,28 @@ class Benchmarks(unittest.TestCase):
                         limit=0,
                     )
                 spec["checks"].append(row)
-        project.start(root, spec)
+        prep = self.base / "inputs"
+        prep.mkdir()
         for f in ("expected.csv", "record.csv"):
-            (root / f).write_text("scenario,scan,Run\nStop,0,0\n")
-        dump(root / "test.json", dict(expected="expected.csv", observed="record.csv"))
+            (prep / f).write_text("scenario,scan,Run\nStop,0,0\n")
+        dump(prep / "source.json", dict(expected="expected.csv", observed="record.csv"))
+        from identity import freeze
+
+        lock = freeze(
+            prep / "source.json",
+            dict(
+                machine=spec["machine"],
+                revision="T",
+                component="PLC",
+                component_revision="1",
+                configuration="Trace",
+                solver="plc_trace.py",
+            ),
+            prep / "test.json",
+        )
+        next(r for r in spec["checks"] if r["topic"] == "controls")["evidence"] = lock
+        project.start(root, spec)
+        shutil.copytree(prep, root, dirs_exist_ok=True)
         subprocess.run(
             [sys.executable, str(ROOT / "scripts/plc_trace.py"), "test.json", "trace"],
             check=True,

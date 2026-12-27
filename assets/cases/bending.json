@@ -1,0 +1,12 @@
+{
+  "straight_mm": [
+    35,
+    45
+  ],
+  "width_mm": 50,
+  "thickness_mm": 2,
+  "inside_radius_mm": 3,
+  "turn_deg": 90,
+  "k_factor": 0.4,
+  "basis": "Example only, use a measured bend table for work"
+}

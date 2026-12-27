@@ -1,0 +1,59 @@
+{
+  "plant": {
+    "scan_ms": 10,
+    "scans": 180,
+    "timeout_ms": 800,
+    "area_m2": 0.001,
+    "stroke_m": 0.04,
+    "mass_kg": 5,
+    "dead_m3": 0.0003,
+    "bulk_Pa": 300000000,
+    "supply_Pa": 2000000,
+    "conductance_m3_s_sqrtPa": 1.6e-07,
+    "spring_N_m": 20000,
+    "drag_Ns_m": 350,
+    "coil_V": 24,
+    "resistance_ohm": 12,
+    "inductance_H": 0.05,
+    "sensor_band_m": 0.001,
+    "stop_N_m": 5000000,
+    "stop_Ns_m": 3000
+  },
+  "peak_limit_Pa": 1500000,
+  "scenarios": [
+    {
+      "id": "nominal",
+      "injections": {},
+      "expected_alarm": 0
+    },
+    {
+      "id": "blocked",
+      "injections": {
+        "blocked_supply": 0
+      },
+      "expected_alarm": 100,
+      "alarm_window": [
+        78,
+        85
+      ]
+    },
+    {
+      "id": "permit",
+      "injections": {
+        "drop_permit": 8
+      },
+      "expected_alarm": 2,
+      "alarm_window": [
+        8,
+        8
+      ]
+    },
+    {
+      "id": "stop",
+      "injections": {
+        "stop": 8
+      },
+      "expected_alarm": 0
+    }
+  ]
+}

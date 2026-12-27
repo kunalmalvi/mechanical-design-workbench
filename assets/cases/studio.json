@@ -1,0 +1,65 @@
+{
+  "parts": [
+    {
+      "id": "Upper",
+      "step": "mill/parts/Upper.step",
+      "offset_mm": [
+        0,
+        0,
+        60
+      ],
+      "color": "#297e87"
+    },
+    {
+      "id": "UpperLeft",
+      "step": "mill/parts/UpperLeft.step",
+      "offset_mm": [
+        -65,
+        0,
+        60
+      ],
+      "color": "#e19548"
+    },
+    {
+      "id": "UpperRight",
+      "step": "mill/parts/UpperRight.step",
+      "offset_mm": [
+        65,
+        0,
+        60
+      ],
+      "color": "#e19548"
+    },
+    {
+      "id": "Lower",
+      "step": "mill/parts/Lower.step",
+      "offset_mm": [
+        0,
+        0,
+        -60
+      ],
+      "color": "#456783"
+    },
+    {
+      "id": "LowerLeft",
+      "step": "mill/parts/LowerLeft.step",
+      "offset_mm": [
+        -65,
+        0,
+        -60
+      ],
+      "color": "#e19548"
+    },
+    {
+      "id": "LowerRight",
+      "step": "mill/parts/LowerRight.step",
+      "offset_mm": [
+        65,
+        0,
+        -60
+      ],
+      "color": "#e19548"
+    }
+  ],
+  "explode": 0.38
+}

@@ -1,0 +1,101 @@
+{
+  "entry_mm": 6,
+  "exit_mm": 3,
+  "final_m_s": 4,
+  "reduction_limit": 0.25,
+  "flow_ratio_limit": 0.7,
+  "max_pull_N": 2500,
+  "max_drive_kW": 4,
+  "max_passes": 10,
+  "basis": "Numerical comparison only. Fixed-state example.",
+  "dies": [
+    {
+      "id": "D1",
+      "bore_mm": 5.3,
+      "mean_flow_MPa": 150,
+      "exit_flow_MPa": 180,
+      "half_angle_deg": 8,
+      "mu": 0.03,
+      "redundant_factor": 1.05,
+      "efficiency": 0.85,
+      "back_MPa": 0
+    },
+    {
+      "id": "D2",
+      "bore_mm": 5,
+      "mean_flow_MPa": 150,
+      "exit_flow_MPa": 180,
+      "half_angle_deg": 8,
+      "mu": 0.03,
+      "redundant_factor": 1.05,
+      "efficiency": 0.85,
+      "back_MPa": 0
+    },
+    {
+      "id": "D3",
+      "bore_mm": 4.65,
+      "mean_flow_MPa": 150,
+      "exit_flow_MPa": 180,
+      "half_angle_deg": 8,
+      "mu": 0.03,
+      "redundant_factor": 1.05,
+      "efficiency": 0.85,
+      "back_MPa": 0
+    },
+    {
+      "id": "D4",
+      "bore_mm": 4.2,
+      "mean_flow_MPa": 150,
+      "exit_flow_MPa": 180,
+      "half_angle_deg": 8,
+      "mu": 0.03,
+      "redundant_factor": 1.05,
+      "efficiency": 0.85,
+      "back_MPa": 0
+    },
+    {
+      "id": "D5",
+      "bore_mm": 4.05,
+      "mean_flow_MPa": 150,
+      "exit_flow_MPa": 180,
+      "half_angle_deg": 8,
+      "mu": 0.03,
+      "redundant_factor": 1.05,
+      "efficiency": 0.85,
+      "back_MPa": 0
+    },
+    {
+      "id": "D6",
+      "bore_mm": 3.55,
+      "mean_flow_MPa": 150,
+      "exit_flow_MPa": 180,
+      "half_angle_deg": 8,
+      "mu": 0.03,
+      "redundant_factor": 1.05,
+      "efficiency": 0.85,
+      "back_MPa": 0
+    },
+    {
+      "id": "D7",
+      "bore_mm": 3.1,
+      "mean_flow_MPa": 150,
+      "exit_flow_MPa": 180,
+      "half_angle_deg": 8,
+      "mu": 0.03,
+      "redundant_factor": 1.05,
+      "efficiency": 0.85,
+      "back_MPa": 0
+    },
+    {
+      "id": "D8",
+      "bore_mm": 3,
+      "mean_flow_MPa": 150,
+      "exit_flow_MPa": 180,
+      "half_angle_deg": 8,
+      "mu": 0.03,
+      "redundant_factor": 1.05,
+      "efficiency": 0.85,
+      "back_MPa": 0
+    }
+  ]
+}
