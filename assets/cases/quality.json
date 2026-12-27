@@ -1,0 +1,7 @@
+{
+  "model": "grr",
+  "measurements_csv": "measurement.csv",
+  "unit": "mm",
+  "tolerance": 1,
+  "basis": "Balanced software benchmark only"
+}

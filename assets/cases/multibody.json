@@ -1,0 +1,23 @@
+{
+  "lengths_m": [
+    0.4,
+    0.3
+  ],
+  "masses_kg": [
+    2,
+    1
+  ],
+  "initial_rad": [
+    0.7,
+    0.25
+  ],
+  "initial_rad_s": [
+    0,
+    0
+  ],
+  "joint_Nm_rad": 2,
+  "damping_Nms_rad": 0.2,
+  "duration_s": 2,
+  "samples": 401,
+  "gravity_m_s2": 9.81
+}

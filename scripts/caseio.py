@@ -54,6 +54,12 @@ def run(solve):
         paths=cfg.pop("basis_files",[])
         check(isinstance(paths,list),"basis_files must be a list of file paths")
         paths=paths+[v for k,v in cfg.items() if k in fields_for_inputs and isinstance(v,str)]
+        solver_name=Path(solve.__code__.co_filename).name
+        if solver_name=="plc_trace.py":
+            paths.extend([cfg["expected"],cfg["observed"]])
+        if solver_name in ("align.py","motion.py"): paths.extend([cfg["moving_step"],cfg["fixed_step"]])
+        if solver_name=="convergence.py" and "step" in cfg["model"]: paths.append(cfg["model"]["step"])
+        if solver_name=="lifecycle.py": paths.extend(cfg.get("attachments",{}).values())
         if Path(solve.__code__.co_filename).name=="dfma.py" and "bom_run" in cfg:
             paths.extend(Path(cfg["bom_run"])/k for k in ("manifest.json","case.json","result.json","master_bom.csv"))
         if Path(solve.__code__.co_filename).name=="dfx.py":
@@ -76,7 +82,7 @@ def run(solve):
         check(isinstance(result,dict), "missing result")
         dump(a.out/"result.json",result)
         versions={}
-        for dep in ("numpy","scipy","cadquery","ezdxf","PyMuPDF","reportlab","Pillow","skidl","platformio"):
+        for dep in ("simpy","SALib","openmdao","pyvista","rainflow","pint","numpy","scipy","cadquery","ezdxf","PyMuPDF","reportlab","Pillow","skidl","platformio"):
             try: versions[dep]=importlib.metadata.version(dep)
             except importlib.metadata.PackageNotFoundError: pass
         check(all(sha(a.out/r)==digest for r,digest in digests.items()),"input changed during execution")

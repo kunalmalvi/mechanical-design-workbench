@@ -1,0 +1,9 @@
+part,operator,trial,value
+A,OP1,1,9.99
+A,OP1,2,10.01
+A,OP2,1,10.00
+A,OP2,2,10.02
+B,OP1,1,10.99
+B,OP1,2,11.01
+B,OP2,1,11.00
+B,OP2,2,11.02

@@ -1,0 +1,9 @@
+{
+  "model": "column",
+  "length_mm": 1000,
+  "E_MPa": 200000,
+  "nu": 0.3,
+  "width_mm": 10,
+  "depth_mm": 10,
+  "elements": 20
+}

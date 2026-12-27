@@ -1,0 +1,25 @@
+{
+  "model": "fatigue",
+  "stress_MPa": [
+    -100,
+    100,
+    -100
+  ],
+  "curve_MPa_cycles": [
+    [
+      50,
+      1000000
+    ],
+    [
+      100,
+      100000
+    ],
+    [
+      200,
+      10000
+    ]
+  ],
+  "ultimate_MPa": 500,
+  "repeats": 10,
+  "basis": "Regression test"
+}

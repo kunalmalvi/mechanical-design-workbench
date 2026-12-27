@@ -1,0 +1,11 @@
+{
+  "case_dir": "cnc",
+  "input": "fixture.ngc",
+  "profile": "linuxcnc_preview",
+  "reviewed_by": "Offline motion fixture",
+  "success_markers": [
+    "STRAIGHT_FEED",
+    "PROGRAM_END()"
+  ],
+  "outputs": []
+}

@@ -1,0 +1,17 @@
+{
+  "model": "coupon",
+  "length_mm": 10,
+  "E_MPa": 200000,
+  "nu": 0.3,
+  "strain": 0.005,
+  "plastic_curve": [
+    [
+      200,
+      0
+    ],
+    [
+      300,
+      0.1
+    ]
+  ]
+}

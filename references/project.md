@@ -21,13 +21,15 @@ Create criteria.json from the actual job with string fields machine, revision, b
 ]
 ```
 
-Use a numeric JSON metric path from the actual solver result, including nested fields or zero-based indices such as frequencies_Hz.0. Operators are <, <=, ==, >= and >. Write explicit conversions into a project calculation when needed. The ledger compares numeric values without unit conversion. Check metric and unit consistency before freezing. Use a distinct acceptance range or error limit for floating-point comparisons. Topic bom must compare reconcile.py issue_count to zero. Require coverage of mass, quotations or target cost with additional checks when contractual.
+Use a numeric JSON metric path from the actual solver result, including nested fields or zero-based indices such as frequencies_Hz.0. Operators are <, <=, ==, >= and >. Write explicit conversions into a project calculation when needed. The ledger uses units.py to identify common suffixes and contextual units. Set source_unit on unfamiliar dimensional metrics. Pint performs supported conversions, while contradictory declarations and incompatible dimensions stay open. Unknown unlabeled metrics still require manual unit confirmation. Do not use implicit exchange rates. Verify metric meaning, currency, dimensional conventions and reference volumes separately. Use a distinct acceptance range or error limit for floating-point comparisons. Topic bom must compare reconcile.py issue_count to zero. Require coverage of mass, quotations or target cost with additional checks when contractual.
 
 Keep state/machine_requirements.json unchanged. Start a new revision if requirements change. Populate state/standard_catalog_db.json with one record per buy ID including manufacturer, mpn, source, revision, date, ratings, interfaces and selection evidence. Keep dimensions and reference frames in 03_structural_frame_mcad/master_params.json and derive the project-specific CAD script from it. The empty catalog and parameter containers at initialization are explicitly unverified. Store output, drawings and exports in the corresponding numbered folders printed by topics.
 
 ## DfX in the seven reviews
 
 New full-machine projects include reliability at stage 4, security at 5, dfma at 6, cost, usability and dfx_review at 7. Service, functional_safety, hazards, routing and assembly retain their existing roles. Define the criteria in stage 1. Revisit interfaces throughout. Use [DfX](dfx.md) and the [runner contracts](dfx-tools.md). Older frozen projects remain readable under their original scope. Make a new revision to adopt the expanded checks. Never imply that a legacy review included them.
+
+Review the [verification cases](verification.md) for solver scope. Recreate pre-upgrade PLC trace runs to capture both sources. Track all extra inputs with basis_files. Verify that logic and physical mappings are separately covered.
 
 Use a check like the following for the integrated register.
 

@@ -6,17 +6,43 @@ Start with [SKILL.md](SKILL.md) for the workflow, [project records](references/p
 
 ## First run
 
-Use Python 3.11 or later. From the repository root in a POSIX shell:
+Use Python 3.12 in a clean environment. Run these commands from the repository root in a POSIX shell.
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 . .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install --require-hashes -r requirements.lock
+python -m pip check
 python -m unittest discover -s tests -v
 python scripts/project.py topics
 ```
 
-On Windows, create the environment with `py -m venv .venv` and activate it in PowerShell using `.\.venv\Scripts\Activate.ps1`. The numerical requirements cover the regression suite. CAD, meshing, circuit analysis, media inspection and compilation have separate dependencies. Use the [installation notes](references/toolchain.md) and run tool discovery in the environment where you plan to work.
+On Windows, create the environment with `py -3.12 -m venv .venv` and activate it in PowerShell using `.\.venv\Scripts\Activate.ps1`. The reference platform for both locked profiles is Linux x86-64.
+
+| Profile | Set up | What to expect |
+| --- | --- | --- |
+| Core | Use the commands above, or build the container below | Numerical, file, quality, DfX and project checks. Tests requiring unavailable tools are explicitly skipped. |
+| Engineering | Use `engineering.lock` in a fresh environment. Install CalculiX, native graphics libraries, a C compiler and MatIEC with its matching library. | The full automated suite also checks geometry, meshes, optimization, structural response and compiled control logic. |
+| Project tools | Follow the [installation notes](references/toolchain.md) and run tool discovery. | Separate installations for native CAD, open-source or vendor PLC tools, PCB, firmware, CFD, media review and other integrations. Check versions and outputs on the target system. |
+
+Build the core image with package downloads enabled. Its test process runs as a non-root user with the network disabled.
+
+```bash
+docker build -t machine-core .
+docker run --rm --network none machine-core
+```
+
+The [verification workflow](https://github.com/kunalmalvi/mechanical-machine-design/actions/workflows/verification.yml) runs both profiles on pull requests and pushes to main. It rejects skipped or missing tests in the engineering profile. To change dependencies, edit the direct requirements in `requirements.txt` or `engineering.in`, regenerate both lock files with `uv pip compile --python-version 3.12 --generate-hashes` and the corresponding input and output names, then review the diff and run both suites in clean environments.
+
+## Run a mesh refinement study
+
+```bash
+mkdir -p runs
+python scripts/convergence.py assets/cases/flow.json runs/flow-01
+cat runs/flow-01/result.json
+```
+
+This core example solves a fully developed channel flow at three grid resolutions and compares bulk velocity against 0.0125 m/s. Check each change and the final reference error in the history. A successful process exit alone does not mean the model met its limits. See the [verification guide](references/verification.md) for additional cases, expected failures, optional tools and the limits of each method.
 
 ## Try a tolerance stack
 
@@ -50,6 +76,7 @@ Expect 0.08 mm nominal clearance and 0.05–0.11 mm worst-case clearance. Choose
 | Manufacturing, assembly, reliability, cost, service, safety, security and usability | [Design for X](references/dfx.md) · [Calculations and cases](references/dfx-tools.md) |
 | PLC I/O, Structured Text, PLCopen XML and scan comparisons | [Offline PLC workflows](references/plc.md) |
 | PCB, circuit simulation, firmware and virtual hardware | [External tools](references/toolchain.md) |
+| Motion clearance, optimization, quality, production, PLC co-simulation and lifecycle records | [Benchmarks and use cases](references/verification.md) |
 | Drawing, PDF and test-video evidence | [Inspection](references/inspection.md) |
 
 ## Review boundaries

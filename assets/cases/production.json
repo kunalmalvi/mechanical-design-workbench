@@ -1,0 +1,31 @@
+{
+  "units": 10,
+  "interval_s": 0,
+  "seed": 12,
+  "replications": 3,
+  "basis": "Deterministic finite-batch benchmark",
+  "route": [
+    {
+      "id": "Mill",
+      "machines": 1,
+      "cycle_s": [
+        30,
+        30,
+        30
+      ],
+      "reject_probability": 0,
+      "rework_limit": 0
+    },
+    {
+      "id": "Inspect",
+      "machines": 1,
+      "cycle_s": [
+        10,
+        10,
+        10
+      ],
+      "reject_probability": 0,
+      "rework_limit": 0
+    }
+  ]
+}

@@ -36,7 +36,7 @@ def check_spec(spec,stages=STAGES):
     topics={x for _,ts in stages for x in ts.split()}
     seen=set(); covered=set()
     for r in spec["checks"]:
-        fields(r,"id topic criterion basis","metric unit op limit")
+        fields(r,"id topic criterion basis","metric unit op limit source_unit")
         for k in ("id","topic","criterion","basis"): text(r[k])
         check(re.fullmatch(r"[a-zA-Z0-9_-]+",r["id"]) and r["id"] not in seen,"duplicate or invalid ID")
         seen.add(r["id"]); covered.add(r["topic"])
@@ -44,6 +44,8 @@ def check_spec(spec,stages=STAGES):
             for k in ("metric","unit","op"): text(r[k])
             check(r["op"] in OPS,"unsupported comparator")
             scalar(r["limit"])
+        if "source_unit" in r:
+            text(r["source_unit"]); check("metric" in r,"source_unit requires a metric")
         if r["topic"]=="dfx_review":
             check((r.get("metric"),r.get("op"),r.get("limit"))==("unresolved_count","==",0),
                   "DfX integration check requires unresolved_count == 0 from a full dfx.py register")
@@ -80,7 +82,7 @@ def case_value(root,row,ev,record):
     m=load(record(str(Path(name)/"manifest.json")))
     check({"case.json","result.json"}<=m["files_sha256"].keys(),"incomplete manifest")
     check(bool(m.get("scripts_sha256")) and m.get("solver") in m["scripts_sha256"],"untracked solver")
-    if m["solver"]=="dfx.py":
+    if m["solver"] in ("dfx.py","lifecycle.py"):
         evidence=load(folder/"case.json")
         spec=load(root/REQ)
         check(all(evidence[k]==spec[k] for k in ("machine","revision")),"DfX machine or revision mismatch")
@@ -108,10 +110,21 @@ def case_value(root,row,ev,record):
     for rel,digest in m.get("inputs_sha256",{}).items():
         p=record(str(Path(name)/rel))
         check(sha(p)==digest,"changed upstream input "+rel)
-    value=load(folder/"result.json")
+    result=load(folder/"result.json")
+    if "verification_failures" in result and row["metric"]!="verification_failures":
+        check(result["verification_failures"]==0,"resolve verification failures before using this measurement")
+    if m["solver"]=="plc_trace.py":
+        check(all(k in m.get("inputs_sha256",{}).values() for k in
+                  (result["observed_sha256"],result["expected_sha256"])),
+              "rerun trace comparison to track source CSVs")
+    if m["solver"]=="plc.py":
+        check(result.get("compiled") and result.get("verification_failures")==0 and
+              result.get("io_issue_count")==0,"unverified PLC logic or I/O conflict")
+    value=result
     for field in row["metric"].split("."):
         value=value[int(field)] if isinstance(value,list) else value[field]
-    return scalar(value)
+    from units import gate_value
+    return gate_value(row,result,scalar(value))
 
 def submit(root,state,spec,n,entries):
     stages=STAGES if state.get("review_schema")=="dfx-1" else LEGACY

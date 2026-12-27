@@ -1,0 +1,64 @@
+name: Engineering verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verification-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Build the numerical environment
+        run: docker build -t machine-core .
+      - name: Run the core tests offline
+        run: docker run --rm --network none machine-core
+  engineering:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OPENMDAO_REPORTS: '0'
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install CAD libraries, CalculiX and compiler prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libglu1-mesa libgl1 libxrender1 libxext6 libxft2 libsm6 libxt6 calculix-ccx flex bison cmake g++ make
+          python -m pip install --require-hashes -r engineering.lock
+          python -m pip check
+      - name: Build verified MatIEC source
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fLsS --retry 3 https://codeload.github.com/beremiz/matiec/tar.gz/dd35fae5004b5c678a8e31d0afe96fd504f7166b -o matiec.tar.gz
+          echo 'ff63f7cf1025621074daf1e069ec34f572ea640773e1640cab12c8c4f51b2a72  matiec.tar.gz' | sha256sum -c -
+          mkdir matiec
+          tar xzf matiec.tar.gz -C matiec --strip-components=1
+          cmake -S matiec -B matiec-build -DBUILD_TESTING=OFF
+          cmake --build matiec-build --target iec2c --parallel 2
+          echo "$PWD/matiec-build/bin" >> "$GITHUB_PATH"
+          echo "MATIEC_LIB=$PWD/matiec/lib" >> "$GITHUB_ENV"
+      - name: Require every engineering test
+        run: |
+          python - <<'PY'
+          import unittest
+          result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover("tests"))
+          if not result.wasSuccessful() or result.skipped or result.testsRun < 29:
+              raise SystemExit("Engineering suite failed or incomplete")
+          PY

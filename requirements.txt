@@ -1,3 +1,6 @@
-# Numerical workflows and regression tests. Optional tools are in references/toolchain.md.
-numpy>=2.0,<3
-scipy>=1.13,<2
+# Base numerical and verification suite, Python 3.12
+numpy==2.3.5
+scipy==1.17.0
+pint==0.26.2
+rainflow==3.3.0
+simpy==4.1.2

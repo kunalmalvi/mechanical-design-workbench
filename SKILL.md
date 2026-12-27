@@ -1,6 +1,6 @@
 ---
 name: mechanical-machine-design
-description: Engineer and verify industrial machines, hardware and automation from requirements through CAD, calculations, drawings, BOM, build and commissioning. Use for rolling mills, wire drawing, hydraulic presses, chain forming, cam systems, CNC, conveyors, robots and drives. Covers parametric CAD scripting, STEP, DXF, FEA, CFD, modal and thermal simulation, custom physics, hydraulics, servo control, PLC programming, IEC 61131-3 Structured Text, ladder, SFC, PLCopen XML, I/O, Modbus, HMI, alarms, cycle traces, multi-vendor commissioning, KiCad, SKiDL, ngspice, OpenFOAM, FreeCAD, Gmsh, CalculiX, PlatformIO and Renode integration, GD&T, tolerances, DFMEA, DfX, DFMA (manufacturing and assembly), DFR (reliability), DFC (cost), DFS (serviceability, safety and industrial security), DFU (usability), material and standards selection, drawing PDF and prototype test video review.
+description: Engineer and verify industrial machines, hardware and automation from requirements through CAD, calculations, drawings, BOM, build and commissioning. Use for rolling mills, wire drawing, hydraulic presses, chain forming, cam systems, CNC, conveyors, robots and drives. Covers parametric CAD scripting, STEP, DXF, FEA, CFD, modal and thermal simulation, custom physics, hydraulics, servo control, PLC programming, IEC 61131-3 Structured Text, ladder, SFC, PLCopen XML, I/O, Modbus, HMI, alarms, cycle traces, multi-vendor commissioning, KiCad, SKiDL, ngspice, OpenFOAM, FreeCAD, Gmsh, CalculiX, PlatformIO and Renode integration, CAM, CNC preview, digital twins, SPC, gauge R&R, topology optimization, GD&T, tolerances, DFMEA, DfX, DFMA (manufacturing and assembly), DFR (reliability), DFC (cost), DFS (serviceability, safety and industrial security), DFU (usability), material and standards selection, drawing PDF and prototype test video review.
 ---
 
 # Mechanical machine design
@@ -28,6 +28,15 @@ Follow [Toolchain execution](references/toolchain.md). Start by running toolchai
 | Thermal and fluid CFD | OpenFOAM | foam.py for blockMesh, optional snappyHexMesh, checkMesh and version-matched solvers including chtMultiRegionFoam |
 | PLC and automation | IEC 61131-3, MatIEC, PLCopen XML and target IDE | [PLC workflows](references/plc.md) with plc_io.py, plc.py, plc_trace.py and plc_xml.py for offline I/O, sequence execution, export review and trace comparison |
 | Firmware and virtual hardware | PlatformIO + Renode | firmware.py for headless builds, ELF identity, emulation and explicit observations. Plan physical HIL separately. |
+
+## Verify coupled systems and production decisions
+
+Read [Verification, integration and production studies](references/verification.md) when comparing designs, verifying exports, refining simulations, testing controls, evaluating quality or preparing a build. Use its reproducible cases in assets/cases on a working copy. Run independent benchmarks and failure cases before relying on a new solver, calculation or adapter.
+
+- Fit and check datum placement with align.py. Use motion.py for bounded clearance along a prescribed motion. Use structural.py, convergence.py and multibody.py for supported mechanical models, refinement, fatigue, field inspection and energy balance.
+- Compare designs with optimize.py and topology.py. Preserve infeasible options and active constraints. Check the final CAD independently. Use fault.py to model shared causes and reliability targets.
+- Exercise an offline electrohydraulic loop with twin.py. Use toolpath.py, production.py, quality.py and lifecycle.py for machining checks, discrete event analysis, measurement studies and revision evidence. Use external.py only on trusted cases with actual installed backends.
+- Keep verification_failures at zero for a result used as acceptance evidence. Require unit identity or explicit conversion between source metric and threshold. Treat warnings, unverified scope and missing physical evidence separately. A positive software result cannot grant a manufacturing or safety release.
 
 ## Design for manufacture, operation and ownership
 

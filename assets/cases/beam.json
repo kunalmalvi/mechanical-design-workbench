@@ -1,0 +1,65 @@
+{
+  "length_mm": 200,
+  "force_N": 100,
+  "max_tip_mm": 1,
+  "allowable_MPa": 120,
+  "currency": "INR",
+  "materials": [
+    {
+      "id": "Steel",
+      "E_MPa": 200000,
+      "density_kg_m3": 7800,
+      "cost_kg": 90,
+      "limit_MPa": 120,
+      "source": "Numerical benchmark"
+    }
+  ],
+  "sections": [
+    [
+      10,
+      10
+    ],
+    [
+      20,
+      15
+    ],
+    [
+      25,
+      20
+    ]
+  ],
+  "continuous": {
+    "material": "Steel",
+    "width_mm": 20,
+    "height_bounds_mm": [
+      4,
+      60
+    ]
+  },
+  "sobol": {
+    "bounds": {
+      "force_N": [
+        90,
+        110
+      ],
+      "length_mm": [
+        195,
+        205
+      ],
+      "E_MPa": [
+        190000,
+        210000
+      ],
+      "width_mm": [
+        19,
+        21
+      ],
+      "height_mm": [
+        12,
+        16
+      ]
+    },
+    "n": 256,
+    "seed": 42
+  }
+}

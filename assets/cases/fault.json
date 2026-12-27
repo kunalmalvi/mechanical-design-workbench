@@ -1,0 +1,36 @@
+{
+  "basis": "One numerical mission, independent event IDs",
+  "events": {
+    "supply": 0.02,
+    "motorA": 0.1,
+    "motorB": 0.1
+  },
+  "tree": {
+    "and": [
+      {
+        "or": [
+          "supply",
+          "motorA"
+        ]
+      },
+      {
+        "or": [
+          "supply",
+          "motorB"
+        ]
+      }
+    ]
+  },
+  "target": 0.99,
+  "weights": {
+    "frame": 1,
+    "drive": 2
+  },
+  "acceleration": {
+    "activation_eV": 0.4,
+    "use_C": 30,
+    "test_C": 60,
+    "test_h": 100,
+    "mechanism": "Illustrative single thermally activated mechanism"
+  }
+}

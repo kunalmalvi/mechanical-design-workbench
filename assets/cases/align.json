@@ -1,0 +1,39 @@
+{
+  "moving_step": "moving.step",
+  "fixed_step": "fixture.step",
+  "local_mm": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      0
+    ]
+  ],
+  "installed_mm": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      2,
+      0
+    ],
+    [
+      -1,
+      0,
+      0
+    ]
+  ],
+  "tolerance_mm": 1e-05
+}

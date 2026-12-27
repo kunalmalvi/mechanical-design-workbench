@@ -1,0 +1,22 @@
+{
+  "solver": "flow",
+  "model": {
+    "length_m": 0.04,
+    "height_m": 0.01,
+    "rho_kg_m3": 1000,
+    "mu_Pa_s": 0.02,
+    "drop_Pa": 1.2,
+    "nx": 8,
+    "ny": 8
+  },
+  "levels": 3,
+  "metrics": [
+    {
+      "name": "bulk_velocity_m_s",
+      "abs_tol": 0,
+      "rel_tol": 0.03,
+      "reference": 0.0125,
+      "reference_abs_tol": 0.0001
+    }
+  ]
+}

@@ -15,10 +15,10 @@ def harness(inputs,outputs,typename):
         src+=['        if(scanf("%d",&v)!=1) return 2;',f'        fb.{x.upper()}.value=v;']
     args=', '.join(f'(int)fb.{y.upper()}.value' for y in outputs)
     src+=['        FB_MACHINESEQUENCE_body__(&fb);','        printf("'+' '.join(['%d']*len(outputs))+'\\n", '+args+');',
-          '    }','    return 0;','}']
+          '        fflush(stdout);','    }','    return 0;','}']
     return "\n".join(src)+"\n"
 
-def execute(out,inputs,outputs,cc,iec,lib):
+def execute(out,inputs,outputs,cc,iec,lib,interactive=None):
     with (out/"build.log").open("w",encoding="utf-8") as log,tempfile.TemporaryDirectory() as tmp:
         def cmd(args,stream=None):
             print(" ".join(map(str,args)),file=log,flush=True)
@@ -33,6 +33,7 @@ def execute(out,inputs,outputs,cc,iec,lib):
         (out/"scan.c").write_text(harness(inputs,outputs,typename))
         exe=Path(tmp)/"scan"
         cmd([cc,"-std=gnu11","-O0","-I",lib/"C","scan.c","-lm","-o",exe])
+        if interactive is not None: return interactive(exe,log)
         return cmd([exe],(out/"stimulus.txt").read_text()).splitlines()
 
 def solve(c,out,base):
@@ -62,8 +63,10 @@ def solve(c,out,base):
                 print(int(j==0),*iv,file=f)
                 yield dict(zip(keys,[name,j]+iv+ev,strict=True))
         export_csv(out/"expected.csv",keys,prepared())
-    result=dict(io_audit=mapping,status="UNCOMPILED",compiled=False,planned_scenarios=len(scenarios),
-                planned_scans=scans,executed_scans=0,mismatch_count=None,verification_failures=1,
+    problems=(mapping["issue_count"]+mapping["unassigned_count"]+mapping["out_of_span_count"]) if mapping else 0
+    result=dict(io_audit=mapping,io_issue_count=problems,io_status=("UNMAPPED" if mapping is None else
+                "IO_REVIEW_REQUIRED" if problems else "IO_AUDIT_CLEAR"),logic_status="UNCOMPILED",status="UNCOMPILED",compiled=False,planned_scenarios=len(scenarios),
+                planned_scans=scans,executed_scans=0,mismatch_count=None,verification_failures=1+problems,
                 scope="Scheduled scan logic only. No vendor runtime, physical I/O, real-time or functional safety validation.")
     if c.get("compile")=="off": return dict(result,reason="generation only")
     cc=shutil.which("gcc") or shutil.which("clang")
@@ -91,8 +94,10 @@ def solve(c,out,base):
                     if len(examples)<30: examples.append(dict(scenario=name,scan=j,tag=tag,expected=a,actual=b))
             yield dict(zip(keys,[name,j]+iv+actual,strict=True))
     export_csv(out/"observed.csv",keys,observed())
-    return dict(result,status="HOST_MISMATCH" if failed else "HOST_MATCH",compiled=True,executed_scans=scans,
-                mismatch_count=mismatch_count,verification_failures=mismatch_count,failed_scenarios=sorted(failed),
+    logic="HOST_MISMATCH" if failed else "HOST_MATCH"
+    return dict(result,status="IO_REVIEW_REQUIRED" if problems else logic,logic_status=logic,
+                compiled=True,executed_scans=scans,mismatch_count=mismatch_count,
+                verification_failures=mismatch_count+problems,failed_scenarios=sorted(failed),
                 mismatch_examples=examples,iec2c_sha256=sha(iec),compiler_sha256=sha(cc),
                 runtime_headers_sha256={p.name:sha(p) for p in sorted((lib/"C").glob("*.h"))})
 

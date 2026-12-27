@@ -1,0 +1,21 @@
+{
+  "moving_step": "moving.step",
+  "fixed_step": "fixture.step",
+  "axis": [
+    0,
+    0,
+    1
+  ],
+  "pivot_mm": [
+    0,
+    0,
+    0
+  ],
+  "travel_mm": [
+    60,
+    0,
+    0
+  ],
+  "angle_deg": 0,
+  "clearance_mm": 0.5
+}

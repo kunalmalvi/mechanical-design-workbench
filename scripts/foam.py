@@ -12,7 +12,7 @@ def solve(c,out,base):
           or ((src/"system/controlDict").is_file() and c.get("regions")),"missing case dictionaries")
     solver=c["solver"]
     check(solver in ("icoFoam","simpleFoam","pimpleFoam","buoyantSimpleFoam","chtMultiRegionFoam",
-                     "foamRun","foamMultiRun","laplacianFoam"),"unsupported OpenFOAM solver")
+                     "foamRun","foamMultiRun","laplacianFoam","interFoam","cavitatingFoam","compressibleInterFoam","buoyantPimpleFoam","chtMultiRegionSimpleFoam","multiphaseInterFoam"),"unsupported OpenFOAM solver")
     reg=c.get("regions",[])
     check(isinstance(reg,list) and all(re.fullmatch(r"[A-Za-z0-9_-]+",r) for r in reg),"invalid regions")
     check(isinstance(c["fields"],list) and c["fields"],"list final fields relative to time folder")

@@ -1,6 +1,6 @@
 interface:
   display_name: Mechanical Machine Design
-  short_description: Design machines, test PLC logic and assess lifecycle tradeoffs
+  short_description: Design machines, test automation and verify engineering evidence
   default_prompt: Use $mechanical-machine-design to turn my machine requirements into
     editable CAD, run the relevant calculations and simulations, and flag open risks.
   icon_small: assets/icon.svg

@@ -1,0 +1,32 @@
+{
+  "machine": "Transfer fixture",
+  "revision": "R2",
+  "required": [
+    "pfmea",
+    "control",
+    "validation"
+  ],
+  "attachments": {},
+  "records": [
+    {
+      "id": "P1",
+      "type": "pfmea",
+      "revision": "R2",
+      "detail": {
+        "process": "Fixture setup",
+        "mode": "Locator misalignment",
+        "cause": "Locator wear",
+        "consequence": "Datum error",
+        "prevention": "Proposed wear indicator",
+        "detection": "First-off measurement"
+      },
+      "owner": "Process engineering",
+      "status": "open",
+      "links": [
+        "CP1"
+      ],
+      "action": "Establish inspection and response plan",
+      "due": "Before pilot build"
+    }
+  ]
+}

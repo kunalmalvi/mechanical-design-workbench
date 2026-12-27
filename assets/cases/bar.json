@@ -1,0 +1,87 @@
+{
+  "solver": "solid",
+  "model": {
+    "step": "bar.step",
+    "h_mm": 9,
+    "E_MPa": 200000,
+    "nu": 0.3,
+    "supports": [
+      {
+        "box_mm": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            10,
+            10
+          ]
+        ],
+        "axes": "x"
+      },
+      {
+        "box_mm": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            60,
+            0,
+            10
+          ]
+        ],
+        "axes": "y"
+      },
+      {
+        "box_mm": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            60,
+            10,
+            0
+          ]
+        ],
+        "axes": "z"
+      }
+    ],
+    "loads": [
+      {
+        "box_mm": [
+          [
+            60,
+            0,
+            0
+          ],
+          [
+            60,
+            10,
+            10
+          ]
+        ],
+        "force_N": [
+          1000,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "levels": 3,
+  "metrics": [
+    {
+      "name": "peak_gauss_vm_MPa",
+      "abs_tol": 1e-06,
+      "rel_tol": 1e-06,
+      "reference": 10,
+      "reference_abs_tol": 1e-05
+    }
+  ]
+}

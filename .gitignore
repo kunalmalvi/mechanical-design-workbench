@@ -15,3 +15,6 @@ Thumbs.db
 *.log
 *.key
 *.pem
+assets/cases/*.step
+*_out/.openmdao_out
+*_out/coloring_files/

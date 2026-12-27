@@ -1,0 +1,10 @@
+{
+  "case_dir": "cavity",
+  "solver": "icoFoam",
+  "block_mesh": true,
+  "final_time": "0.1",
+  "fields": [
+    "U",
+    "p"
+  ]
+}

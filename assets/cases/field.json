@@ -1,0 +1,6 @@
+{
+  "model": "field",
+  "file": "runs/bar/grid_01/field.vtk",
+  "field": "max_gauss_vonMises_MPa",
+  "association": "cell"
+}

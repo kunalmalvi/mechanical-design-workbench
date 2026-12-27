@@ -16,9 +16,11 @@ Review project scripts, includes, build hooks, macros, dictionary code and libra
 
 See [PLC workflows](plc.md) for a tested MatIEC build path, the host runner, project XML review, I/O and trace exchange. The PLC helpers use standard-library Python. Host execution also needs iec2c, its matching runtime headers and GCC or Clang.
 
+For high-fidelity cases, solver profiles, offline interoperation and evidence limits, see [verification studies](verification.md).
+
 ## CadQuery and FreeCAD
 
-Use cad.py for parametric export and interference, reconcile.py for traceable mass, and freecad_check.py with `{"step":"assembly.step"}`. The latter imports through FreeCADCmd, writes solids.FCStd, reopens it and compares positive solid count and sorted volumes with CadQuery. This is a static geometry transfer. Both applications use OpenCascade. Verify positioning, features and dimensional identity separately. For editable native history, construct the FreeCAD feature tree parametrically and test regeneration.
+Use cad.py for parametric export and interference, reconcile.py for traceable mass, and freecad_check.py with `{"step":"assembly.step"}`. The latter imports through FreeCADCmd, writes solids.FCStd, reopens it and checks the geometry of an independent STEP export from the reopened file as well as solid count and volume with CadQuery. This is a static geometry transfer. Both applications use OpenCascade. Verify positioning, features and dimensional identity separately. For editable native history, construct the FreeCAD feature tree parametrically and test regeneration.
 
 ## SKiDL and KiCad CLI
 

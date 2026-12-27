@@ -1,0 +1,13 @@
+{
+  "nx": 24,
+  "ny": 10,
+  "pitch_mm": 2,
+  "thickness_mm": 3,
+  "E_MPa": 200000,
+  "nu": 0.3,
+  "load_N": 100,
+  "fraction": 0.5,
+  "filter_mm": 3,
+  "iterations": 160,
+  "change_tol": 0.01
+}

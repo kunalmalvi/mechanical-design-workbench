@@ -12,12 +12,14 @@ def solve(c,out,base):
         "checkMesh":["checkMesh"],"chtMultiRegionFoam":["chtMultiRegionFoam"],"foamMultiRun":["foamMultiRun"],
         "foamRun":["foamRun"],"PlatformIO":["pio","platformio"],"Renode":["renode"],"Renode tests":["renode-test"],
         "MatIEC":["iec2c"],"Host C compiler":["gcc","clang"],
+        "Code_Aster":["run_aster","as_run"],"Elmer":["ElmerSolver"],"OpenModelica":["omc"],
+        "SU2":["SU2_CFD"],"LinuxCNC":["linuxcnc"],"LinuxCNC interpreter":["rs274"],"ROS2":["ros2"],"Gazebo":["gz","ign"],
         "FFmpeg":["ffmpeg"],"FFprobe":["ffprobe"]
     }.items():
         tools[name]=next((shutil.which(x) for x in options if shutil.which(x)),None)
     gmsh_lib=ctypes.util.find_library("gmsh")
     packages={}
-    for k in ["cadquery","skidl","numpy","scipy","pymupdf","ezdxf","reportlab","gmsh","platformio"]:
+    for k in ["cadquery","skidl","numpy","scipy","pymupdf","ezdxf","reportlab","gmsh","platformio","pychrono","simpy","openmdao","SALib","pyvista","rainflow","pint"]:
         if importlib.util.find_spec(k) is None: packages[k]=None
         else:
             try: packages[k]=importlib.metadata.version(k)
