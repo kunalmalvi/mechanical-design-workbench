@@ -1,10 +1,10 @@
 # ![Mechanical Design Workbench](docs/workbench.svg)
 
-[![Engineering verification](https://github.com/kunalmalvi/mechanical-machine-design/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/kunalmalvi/mechanical-machine-design/actions/workflows/verification.yml) · [MIT license](LICENSE) · [Python 3.12](docs/installation.md) · [What’s new in 6.1](CHANGELOG.md)
+[![Engineering verification](https://github.com/kunalmalvi/mechanical-machine-design/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/kunalmalvi/mechanical-machine-design/actions/workflows/verification.yml) · [MIT license](LICENSE) · [Python 3.12](docs/installation.md) · [Release notes](CHANGELOG.md)
 
 **Bring an idea, a drawing or a problem you want to solve.** Mechanical Design Workbench gives an AI agent the instructions and tools to design parts and machines, run calculations, compare options and show you the evidence. You can also run the Python tools yourself.
 
-[Use with an AI agent](#use-with-an-ai-agent) · [Run it yourself](#quick-start) · [Explore examples](#example-studies) · [Engineering handbook](docs/index.md)
+**[Download v6.1.0](https://github.com/kunalmalvi/mechanical-machine-design/releases/tag/v6.1.0)** · [Use with an AI agent](#use-with-an-ai-agent) · [Run with Docker](#run-with-docker) · [Try Python](#quick-start) · [Engineering handbook](docs/index.md)
 
 ## What would you like to do?
 
@@ -20,6 +20,8 @@
 Start with a single question or work through a complete system. The [design guide](references/general-design.md) explains how to choose or build a model for a new problem.
 
 ## Use with an AI agent
+
+**Already have a skills directory?** Download the [portable skill ZIP](https://github.com/kunalmalvi/mechanical-machine-design/releases/download/v6.1.0/mechanical-machine-design-skill-6.1.0.zip) and extract it there. For the installer, tests and handbook, choose the [full source ZIP](https://github.com/kunalmalvi/mechanical-machine-design/releases/download/v6.1.0/mechanical-machine-design-source-6.1.0.zip). [Check your downloads](docs/release.md#download-a-release) before use.
 
 **Working in this repository?** Open it in a coding agent with file and terminal access. Follow [setup](docs/installation.md), then ask the agent to use [SKILL.md](SKILL.md). The repository includes [AGENTS.md](AGENTS.md) and [Claude Code instructions](CLAUDE.md).
 
@@ -53,6 +55,18 @@ still needs testing. Include the editable files and how to rerun the work.
 ```
 
 No project files yet? [Try a complete example prompt](docs/agents.md#give-the-agent-a-useful-brief). If no option meets the requirements, the agent should explain why and keep the failed trials for review.
+
+## Run with Docker
+
+Explore the [example studies](#example-studies) without setting up Python. This command lists the available cases.
+
+```bash
+docker run --rm --network none ghcr.io/kunalmalvi/mechanical-machine-design:6.1.0 examples
+```
+
+[Run a study and save the report](docs/release.md#run-the-container) · [View the package](https://github.com/kunalmalvi/mechanical-machine-design/pkgs/container/mechanical-machine-design)
+
+The image includes the core numerical tools for Linux x86-64. For CAD, finite element analysis and PLC compilation, follow the [engineering setup](docs/installation.md).
 
 ## Quick start
 

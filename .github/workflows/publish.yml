@@ -1,0 +1,200 @@
+name: Publish and verify distributions
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version without v
+        required: true
+        type: string
+      run_id:
+        description: Successful main verification run ID (only for publication)
+        type: string
+      publish:
+        description: Publish new release and image (leave unchecked to test public downloads)
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency:
+  group: workbench-distribution
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+env:
+  VERSION: ${{ inputs.version }}
+  IMAGE: ghcr.io/kunalmalvi/mechanical-machine-design
+
+jobs:
+  publish:
+    if: inputs.publish && github.repository == 'kunalmalvi/mechanical-machine-design' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+      packages: write
+    env:
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - name: Require a successful main push from the engineering workflow
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          api="repos/$GITHUB_REPOSITORY"
+          sha=$(gh api "$api/actions/runs/$RUN_ID" | jq -er '
+            select(.event == "push" and .head_branch == "main" and
+              .path == ".github/workflows/verification.yml" and .conclusion == "success"
+              and .head_repository.id == .repository.id) | .head_sha')
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          status=$(gh api "$api/compare/$sha...$GITHUB_SHA" --jq .status)
+          [[ "$status" == ahead || "$status" == identical ]]
+          gh api "$api/git/matching-refs/tags/v$VERSION" | jq -e --arg tag "refs/tags/v$VERSION" 'all(.ref != $tag)'
+          gh api "$api/releases" --paginate --jq '.[].tag_name' > "$RUNNER_TEMP/tags"
+          newest=$(cat "$RUNNER_TEMP/tags" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)
+          if [[ -n "$newest" ]]; then
+            [[ "$newest" != "v$VERSION" && "$(printf '%s\n' "$newest" "v$VERSION" | sort -V | tail -1)" == "v$VERSION" ]]
+          fi
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" \
+            -n "mechanical-machine-design-$sha" -D "$RUNNER_TEMP/bundles"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ steps.select.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Reproduce all four files before using any distribution credentials
+        env:
+          TARGET: ${{ steps.select.outputs.sha }}
+        run: |
+          [[ "$(git rev-parse HEAD)" == "$TARGET" ]]
+          [[ "$(jq -r .version assets/runtime.json)" == "$VERSION" ]]
+          grep -Fx "## $VERSION" CHANGELOG.md
+          python tools/package_release.py "$RUNNER_TEMP/rebuilt"
+          diff -r "$RUNNER_TEMP/rebuilt" "$RUNNER_TEMP/bundles"
+          cd "$RUNNER_TEMP/bundles"
+          sha256sum -c SHA256SUMS
+      - name: Build and test the non-root core runtime
+        env:
+          TARGET: ${{ steps.select.outputs.sha }}
+        run: |
+          docker build -t workbench-core:tested .
+          docker run --rm --network none workbench-core:tested
+          docker build -t workbench-cli:tested \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$TARGET" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.title=Mechanical Design Workbench" \
+            --label "org.opencontainers.image.description=Offline design studies and evidence verification for engineering teams and AI agents. Core numerical profile, Linux x86-64." \
+            --label "org.opencontainers.image.licenses=MIT" - <<'DOCKER'
+          FROM workbench-core:tested
+          ENTRYPOINT ["python", "/opt/machine/scripts/machine.py"]
+          CMD ["--help"]
+          DOCKER
+          docker run --rm --network none workbench-cli:tested doctor
+          docker run --rm --network none workbench-cli:tested examples
+          [[ "$(docker run --rm --network none workbench-cli:tested --version)" == "$VERSION" ]]
+      - name: Publish the versioned container and verify by digest
+        id: image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ steps.select.outputs.sha }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tag="$IMAGE:$VERSION"
+          if docker pull "$tag" 2>"$RUNNER_TEMP/pull.log"; then
+            echo 'Existing registry version found. Checking the revision before resuming.'
+          else
+            cat "$RUNNER_TEMP/pull.log"
+            grep -Eiq 'manifest unknown|name unknown|not found|does not exist' "$RUNNER_TEMP/pull.log"
+            docker tag workbench-cli:tested "$tag"
+            docker push "$tag"
+            docker pull "$tag"
+          fi
+          ref=$(docker inspect --format '{{index .RepoDigests 0}}' "$tag")
+          [[ "$ref" =~ ^ghcr\.io/kunalmalvi/mechanical-machine-design@sha256:[0-9a-f]{64}$ ]]
+          docker pull "$ref"
+          docker inspect "$ref" | jq -e --arg sha "$TARGET" --arg v "$VERSION" \
+            '.[0].Config | .User == "engineering" and .Labels["org.opencontainers.image.revision"] == $sha and .Labels["org.opencontainers.image.version"] == $v'
+          docker run --rm --network none "$ref" doctor
+          mkdir "$RUNNER_TEMP/test-run"
+          run=(docker run --rm --network none --user "$(id -u):$(id -g)" -v "$RUNNER_TEMP/test-run:/work" "$ref")
+          casefile=assets/cases/design-thermal.json
+          "${run[@]}" run "$casefile" /work/result --details > "$RUNNER_TEMP/receipt.json"
+          digest=$(jq -er .manifest_sha256 "$RUNNER_TEMP/receipt.json")
+          "${run[@]}" verify "$casefile" /work/result --sha256 "$digest" --details
+          test -s "$RUNNER_TEMP/test-run/result/report.html"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - name: Publish downloads at the exact tested commit and compare the uploaded files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ steps.select.outputs.sha }}
+          REF: ${{ steps.image.outputs.ref }}
+        run: |
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          files="$RUNNER_TEMP/bundles"
+          {
+            echo '## Mechanical design for engineers and AI agents'
+            echo
+            echo 'Compare design options, inspect the governing loads and keep the calculations behind each decision.'
+            echo
+            echo '### What changed'
+            awk -v heading="## $VERSION" '/^## / {if (found) exit; found=($0==heading); next} found' CHANGELOG.md
+            echo '### Choose a starting point'
+            echo
+            echo "- **AI agents** · Download the **skill** ZIP for a portable skill folder. [Agent setup]($base/blob/$TARGET/docs/agents.md)"
+            echo "- **Engineering teams** · Download the **source** ZIP for the installer, handbook, dependency locks and tests. [Installation]($base/blob/$TARGET/docs/installation.md)"
+            echo '- **Docker** · Run the core numerical tools on Linux x86-64. CAD, FEA and PLC dependencies need the separate engineering setup.'
+            echo
+            echo '```bash'
+            echo "docker run --rm --network none $IMAGE:$VERSION examples"
+            echo '```'
+            echo
+            echo '### Verify your copy'
+            echo
+            echo 'Save both project ZIPs, `release.json` and `SHA256SUMS` together. Run `sha256sum -c SHA256SUMS`. The inventory covers the project archives. GitHub generates its own source downloads separately.'
+            echo
+            echo "[Tested revision]($base/commit/$TARGET) · [Engineering verification]($base/actions/runs/$RUN_ID) · [Publication record]($base/actions/runs/$GITHUB_RUN_ID)"
+            echo
+            echo 'Pin the container to this digest for repeatable runs.'
+            echo
+            echo '```text'
+            echo "$REF"
+            echo '```'
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" "$files"/* -R "$GITHUB_REPOSITORY" --target "$TARGET" \
+            --title "Mechanical Design Workbench v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" --jq .object.sha)" == "$TARGET" ]]
+          gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/published"
+          diff -r "$files" "$RUNNER_TEMP/published"
+          docker tag "$IMAGE:$VERSION" "$IMAGE:latest"
+          docker push "$IMAGE:latest"
+          cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Clear registry credentials
+        if: always()
+        run: docker logout ghcr.io
+
+  public:
+    if: "!inputs.publish"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Fetch all four public files and test the registry without credentials
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$VERSION"
+          for file in SHA256SUMS release.json mechanical-machine-design-{source,skill}-$VERSION.zip; do
+            curl -fsSL --retry 3 "$base/$file" -o "$file"
+          done
+          sha256sum -c SHA256SUMS
+          jq -e --arg v "$VERSION" '.version == $v and (.archives | length) == 2' release.json
+          export DOCKER_CONFIG="$RUNNER_TEMP/anonymous"
+          mkdir "$DOCKER_CONFIG"
+          docker pull "$IMAGE:$VERSION"
+          [[ "$(docker run --rm --network none "$IMAGE:$VERSION" --version)" == "$VERSION" ]]
+          docker run --rm --network none "$IMAGE:$VERSION" examples
+          docker run --rm --network none "$IMAGE:$VERSION" run assets/cases/design-thermal.json /work/run --details

@@ -2,6 +2,39 @@
 
 Use this procedure to distribute a tested revision to a controlled engineering workspace. Assign separate responsibility for product acceptance, physical validation and manufacturing authorization.
 
+## Download a release
+
+Open [GitHub Releases](https://github.com/kunalmalvi/mechanical-machine-design/releases) and select a version. Under **Assets**, save these four files together in an empty folder. The two automatic GitHub source archives are separate from these builds.
+
+| File | Use |
+| --- | --- |
+| `mechanical-machine-design-skill-6.1.0.zip` | Extract the skill folder into an [agent's discovery directory](agents.md#add-the-skill-to-another-project). |
+| `mechanical-machine-design-source-6.1.0.zip` | Set up a development environment or use the project installer. |
+| `release.json` | Check the source tree, member hashes and runtime profiles. |
+| `SHA256SUMS` | Check both ZIPs and the inventory for changes. |
+
+Run `sha256sum -c SHA256SUMS` in that folder. Expect three `OK` results. Compare the hashes with a separately trusted record when authenticity matters. Match the `source_tree` field to `git rev-parse 'v6.1.0^{tree}'` in a verified checkout with tags. Use the matching version throughout.
+
+## Run the container
+
+The [GitHub Container Registry package](https://github.com/kunalmalvi/mechanical-machine-design/pkgs/container/mechanical-machine-design) provides the core numerical profile on Linux x86-64. It starts the design CLI as a non-root user. Docker needs network access to fetch the image. The calculation runs offline. For CAD, CalculiX and PLC tools, use the [engineering profile](installation.md).
+
+Run these commands in Bash on Linux from a writable directory. The bind mount keeps your report after the container exits.
+
+```bash
+image=ghcr.io/kunalmalvi/mechanical-machine-design:6.1.0
+docker pull "$image"
+docker run --rm --network none "$image" doctor
+out=$(mktemp -d "$PWD/study.XXXXXXXX")
+run=(docker run --rm --network none --user "$(id -u):$(id -g)" -v "$out:/work" "$image")
+casefile=assets/cases/design-thermal.json
+"${run[@]}" run "$casefile" /work/result --details > "$out/receipt.json"
+"${run[@]}" verify "$casefile" /work/result --details
+printf 'Open %s/result/report.html\n' "$out"
+```
+
+For your own inputs, copy the case and its referenced files into the mounted folder and pass the path under `/work`. Use a new output path for each change. Keep the receipt separately and pass its `manifest_sha256` value to `verify --sha256` when reviewing the run. Pin the image by the `ghcr.io/…@sha256:…` reference in the release notes for reproducible deployments. The `latest` tag moves.
+
 ## Promotion criteria
 
 | Reviewer | Evidence to examine | Hold when |
@@ -13,10 +46,18 @@ Use this procedure to distribute a tested revision to a controlled engineering w
 
 Record names and decisions in the organization's controlled system. The software does not enforce authenticated signatures, mandatory peer approval or document retention.
 
+## Publish a new version
+
+1. Review the changes, update `assets/runtime.json` and `CHANGELOG.md`, and verify the intended main commit. Open the successful **Engineering verification** push run and copy the number after `/actions/runs/` in its URL.
+2. Before its artifact expires, open [Publish and verify distributions](https://github.com/kunalmalvi/mechanical-machine-design/actions/workflows/publish.yml). Select `main`, enter the version without a leading `v` and the run ID, then select **Publish new release and image**. Dispatch once.
+3. The workflow checks the run, rebuilds its files, compares every byte, tests the core image and verifies a study by digest. It publishes the versioned image and GitHub Release, checks the tag and downloads, then updates `latest`. The release targets the verified commit. The publication workflow may be newer.
+4. For a new package, confirm its repository link and public visibility in package settings. Dispatch the workflow again with only the version and leave publication unchecked. This checks the release files and pulls and exercises the container without credentials.
+5. If a job fails, inspect the failing step before retrying. An existing versioned image can be reused after its revision and version pass checks. An existing Git tag blocks publication. Preserve published files, investigate mismatches and issue a new version for corrections. If only the final tag update failed, compare the release digest and versioned image before restoring `latest`.
+
 ## Verify and deploy
 
-1. Select the successful verification run for the intended main revision. Check the source and artifact inventory. Treat workflow logs and downloadable artifacts as public. Never include customer or production files. The workflow requests 14 days of retention. Preserve approved releases separately before expiry.
-2. Unpack the outer run artifact in a clean directory. Confirm that `release.json` identifies the reviewed Git tree. Obtain expected digests from a trusted record separate from the working copy. Run `sha256sum -c SHA256SUMS` there. Stop on discrepancies.
+1. Select the intended release and review its linked verification run. For pre-release evaluation, use the successful main run directly. CI artifacts have a requested retention period of 14 days. Keep public software bundles free of customer and production data.
+2. [Check the public downloads](#download-a-release) or unpack the outer CI artifact in a clean directory. Confirm that `release.json` identifies the reviewed Git tree. Obtain expected digests from a trusted record separate from the working copy. Run `sha256sum -c SHA256SUMS` there. Stop on discrepancies.
 3. Extract the desired source or skill archive to an empty location. Both contain a `mechanical-machine-design` directory. Keep them separate and use the matching full distribution for runtime setup.
 4. Follow [installation](installation.md). Record platform, revision, Python, locks and native tools. Run the example and an independent benchmark relevant to the deployment.
 5. Keep project data outside the installation. Restrict software writes. Allocate resources and set runtime limits for expensive studies before starting them.
