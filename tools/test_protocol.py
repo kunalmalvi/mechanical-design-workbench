@@ -1,0 +1,102 @@
+"""Exercise a real project-local stdio server through the official MCP client."""
+
+import asyncio
+import json
+from pathlib import Path
+import sys
+import tempfile
+import tomllib
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from connect import config
+from install_skill import install
+
+
+async def exercise(project):
+    workspace = project / "private workspace"
+    workspace.mkdir()
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import workbench as wb
+
+    digest = wb.seed(workspace, "cooling", "thermal")["input_sha256"]
+    for harness in ["codex", "claude", "cursor", "copilot"]:
+        skill = Path(install(project, harness)["path"])
+        config_text = config(
+            harness, sys.executable, skill, workspace, ["cooling=" + digest]
+        )
+        if harness == "codex":
+            data = tomllib.loads(config_text)["mcp_servers"]
+        else:
+            data = json.loads(config_text)[
+                "servers" if harness == "copilot" else "mcpServers"
+            ]
+        detail = data["mechanical-design-workbench"]
+        server = StdioServerParameters(
+            command=detail["command"], args=detail["args"], cwd=project
+        )
+        async with stdio_client(server) as streams, ClientSession(*streams) as client:
+            await client.initialize()
+            tools = (await client.list_tools()).tools
+            assert {t.name for t in tools} == {
+                "capabilities",
+                "analyze_brief",
+                "plan_study",
+                "run_study",
+                "verify_record",
+                "study_history",
+                "compare_records",
+            }
+            assert all(
+                t.inputSchema.get("type") == "object" and t.outputSchema for t in tools
+            )
+
+            async def call(tool, **values):
+                res = await client.call_tool(tool, values)
+                assert not res.isError, str(res.content)[:500]
+                return res.structuredContent
+
+            assert (await call("capabilities"))["authorized"] == ["cooling"]
+            assert (
+                await call("analyze_brief", text="Limit temperature to at most 76 °C")
+            )["approved"] is False
+            plan = await call("plan_study", study="cooling")
+            assert plan["input_sha256"] == digest and plan["authorized"]
+            bad = await client.call_tool(
+                "run_study", dict(study="cooling", input_sha256="f" * 64)
+            )
+            assert bad.isError
+            if harness == "codex":
+                runs = []
+                for _ in range(2):
+                    r = await call("run_study", study="cooling", input_sha256=digest)
+                    runs.append(r["run_id"])
+                    receipt = await call(
+                        "verify_record",
+                        study="cooling",
+                        run_id=r["run_id"],
+                        record_sha256=r["record_sha256"],
+                    )
+                    assert (
+                        receipt["pinned"]
+                        and receipt["selected"] == "D0003"
+                        and not receipt["review"]["holds"]
+                    )
+                assert (
+                    len((await call("study_history", study="cooling"))["records"]) == 2
+                )
+                diff = await call(
+                    "compare_records", study="cooling", prior=runs[0], current=runs[1]
+                )
+                assert (
+                    diff["case_changes"] == []
+                    and diff["metrics"][0]["delta_actual"] == 0
+                )
+            print(harness, "stdio passed")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Do not disable checks")
+    with tempfile.TemporaryDirectory() as project:
+        asyncio.run(exercise(Path(project).resolve()))

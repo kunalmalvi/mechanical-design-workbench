@@ -4,7 +4,7 @@
 
 **Bring an idea, a drawing or a problem you want to solve.** Mechanical Design Workbench gives an AI agent the instructions and tools to design parts and machines, run calculations, compare options and show you the evidence. You can also run the Python tools yourself.
 
-**[Download v6.1.0](https://github.com/kunalmalvi/mechanical-design-workbench/releases/tag/v6.1.0)** · [Use with an AI agent](#use-with-an-ai-agent) · [Run with Docker](#run-with-docker) · [Try Python](#quick-start) · [Engineering handbook](docs/index.md)
+**[Try live examples](https://kunalmalvi.github.io/mechanical-design-workbench/)** · **[Download v6.2.0](https://github.com/kunalmalvi/mechanical-design-workbench/releases/tag/v6.2.0)** · [Use with an AI agent](#use-with-an-ai-agent) · [Run with Docker](#run-with-docker) · [Try Python](#quick-start)
 
 ## What would you like to do?
 
@@ -21,7 +21,11 @@ Start with a single question or work through a complete system. The [design guid
 
 ## Use with an AI agent
 
-**Already have a skills directory?** Download the [portable skill ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.1.0/mechanical-machine-design-skill-6.1.0.zip) and extract it there. For the installer, tests and handbook, choose the [full source ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.1.0/mechanical-machine-design-source-6.1.0.zip). [Check your downloads](docs/release.md#download-a-release) before use.
+**Want your agent to run and check a study?** [Connect the local MCP server](docs/agents.md#connect-the-local-tool-server) to Codex, Claude Code, Cursor or VS Code with Copilot. Your project controls which inputs can run. Ask the agent to compare revisions, explain failed candidates and show the original evidence.
+
+**Upgrading from 6.1?** [Preserve your project’s existing skill](docs/agents.md#migrate-from-61) before installing the renamed folder.
+
+**Already have a skills directory?** Download the [portable skill ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.2.0/mechanical-design-workbench-skill-6.2.0.zip) and extract it there. For the installer, tests and handbook, choose the [full source ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.2.0/mechanical-design-workbench-source-6.2.0.zip). [Check your downloads](docs/release.md#download-a-release) before use.
 
 **Working in this repository?** Open it in a coding agent with file and terminal access. Follow [setup](docs/installation.md), then ask the agent to use [SKILL.md](SKILL.md). The repository includes [AGENTS.md](AGENTS.md) and [Claude Code instructions](CLAUDE.md).
 
@@ -34,6 +38,9 @@ python3.12 tools/install_skill.py --project /path/to/project --harness codex
 # Claude Code
 python3.12 tools/install_skill.py --project /path/to/project --harness claude
 
+# Cursor
+python3.12 tools/install_skill.py --project /path/to/project --harness cursor
+
 # GitHub Copilot
 python3.12 tools/install_skill.py --project /path/to/project --harness copilot
 ```
@@ -45,7 +52,7 @@ The installer copies the skill into your project and preserves existing customiz
 Paste this request alongside a design brief or files you want reviewed.
 
 ```text
-Use mechanical-machine-design to help me improve this design.
+Use mechanical-design-workbench to help me improve this design.
 Start by explaining what it must do and what we can change.
 Identify any missing information that could change the decision.
 Compare practical options under the same conditions. Run the relevant
@@ -61,7 +68,7 @@ No project files yet? [Try a complete example prompt](docs/agents.md#give-the-ag
 Explore the [example studies](#example-studies) without setting up Python. This command lists the available cases.
 
 ```bash
-docker run --rm --network none ghcr.io/kunalmalvi/mechanical-design-workbench:6.1.0 examples
+docker run --rm --network none ghcr.io/kunalmalvi/mechanical-design-workbench:6.2.0 examples
 ```
 
 [Run a study and save the report](docs/release.md#run-the-container) · [View the package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-design-workbench)
@@ -99,6 +106,18 @@ Use a fresh output directory for each calculation. The `--details` option return
 
 </details>
 
+## What comes back from a study?
+
+A [recorded study](references/workspace.md) keeps the original inputs, every trial, the chosen option and the checks behind it together. Open `index.html` in the run folder to see the governing loads, independent comparisons and unresolved questions.
+
+| Start here | What the tool produces |
+| --- | --- |
+| [Engineering brief](references/workspace.md#start-a-study) | Candidate disciplines, quantities tied to source text and missing assumptions to review |
+| [Manufacturing example](assets/cases/design-panel.json) | Checked STEP model, parts list, general arrangement, dimensioned drawing, DXF, tolerance stack, cost and DFMEA register |
+| [Design revision](references/workspace.md#revisions-and-independent-evidence) | Changes to inputs, selected parameters, margins, load cases and review holds |
+
+[Browse the engineering handbook](docs/index.md) · [Verify signed downloads](docs/release.md#verify-signed-provenance)
+
 ## Example studies
 
 Choose a case to explore. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
@@ -108,6 +127,7 @@ Choose a case to explore. Run `python scripts/machine.py examples` to list the i
 | [Enclosure cooling](assets/cases/design-thermal.json) | Which conductance meets the temperature limit over a repeating duty cycle? | Core |
 | [Cooling passage](assets/cases/design-channel.json) | Does the flow solution converge toward the analytical result? | Core |
 | [Isolation mount](assets/cases/design-isolator.json) | Which stiffness works for both supported masses? | Core |
+| [Inspection cover](assets/cases/design-panel.json) | What is the largest opening that retains the minimum web between holes? | Engineering |
 | [Pin and bush](assets/cases/design-fit.json) | Will the fit stay inside both clearance limits at the tolerance extremes? | Engineering |
 | [Axial link](assets/cases/design-link.json) | Does the finite-element stress agree with the hand calculation on the exported geometry? | Engineering |
 | [Cam feeder](assets/cases/design-cam.json) | Which radius meets pressure-angle, curvature and contact checks at both speeds? | Engineering |

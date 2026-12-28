@@ -1,0 +1,10 @@
+{
+  "checks": [
+    {
+      "metric": "hotspot",
+      "method": "periodic_peak",
+      "analysis": "thermalCycle",
+      "tolerance": 1e-07
+    }
+  ]
+}

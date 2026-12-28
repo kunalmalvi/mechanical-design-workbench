@@ -12,21 +12,75 @@ Run one installer command from a reviewed checkout or extracted **source** distr
 
 | Agent | Command | Installed location inside the target |
 | --- | --- | --- |
-| [Codex](https://developers.openai.com/codex/skills/) | `python3.12 tools/install_skill.py --project /path/to/project --harness codex` | `.agents/skills/mechanical-machine-design` |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `python3.12 tools/install_skill.py --project /path/to/project --harness claude` | `.claude/skills/mechanical-machine-design` |
-| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills) | `python3.12 tools/install_skill.py --project /path/to/project --harness copilot` | `.github/skills/mechanical-machine-design` |
-| Other tools using [Agent Skills](https://agentskills.io/specification) in `.agents/skills` | `python3.12 tools/install_skill.py --project /path/to/project --harness agents` | `.agents/skills/mechanical-machine-design` |
+| [Codex](https://developers.openai.com/codex/skills/) | `python3.12 tools/install_skill.py --project /path/to/project --harness codex` | `.agents/skills/mechanical-design-workbench` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `python3.12 tools/install_skill.py --project /path/to/project --harness claude` | `.claude/skills/mechanical-design-workbench` |
+| Cursor | `python3.12 tools/install_skill.py --project /path/to/project --harness cursor` | `.cursor/skills/mechanical-design-workbench` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills) | `python3.12 tools/install_skill.py --project /path/to/project --harness copilot` | `.github/skills/mechanical-design-workbench` |
+| Other tools using [Agent Skills](https://agentskills.io/specification) in `.agents/skills` | `python3.12 tools/install_skill.py --project /path/to/project --harness agents` | `.agents/skills/mechanical-design-workbench` |
 
-Use one location per project where possible. For a different discovery root, extract the **skill** archive into that tool's skills directory. Keep the folder name `mechanical-machine-design`. Remote agents need the approved files, environment and permissions inside their own workspace. A local install cannot make files appear on another computer.
+Use one location per project where possible. For a different discovery root, extract the **skill** archive into that tool's skills directory. Keep the folder name `mechanical-design-workbench`. Remote agents need the approved files, environment and permissions inside their own workspace. A local install cannot make files appear on another computer.
 
 The installer copies only the [listed files](../tools/skill-files.txt), including the license and both dependency locks. It makes no network calls, changes no global settings and installs no packages. It reports the absolute installation path as JSON. Repeat the command with `--check` to compare the installed files to this source copy without writing. Identical installs are left unchanged. A changed file or linked destination stops installation. To update, back up the existing skill outside the discovery path, review local changes and install into a fresh destination. Check active evidence contracts before changing versions.
+
+## Migrate from 6.1
+
+Stop running clients and back up the project. From this release's source directory, run the installer for the appropriate project. For example, use `python3.12 tools/install_skill.py --project /path/to/project --harness codex --migrate`. This explicit option moves the existing `mechanical-machine-design` directory, including custom files, to the unused project backup path printed in the result. It installs a clean `mechanical-design-workbench` directory. It stops on collisions and never merges customizations. Keep `.workbench-backup-*/` and `.workbench/` out of version control in the target repository.
+
+Review old customizations separately. Update scripts, prompts and client settings to reference the new path. Retain the original release for earlier run receipts. To roll back, close the new client, move the new directory out of discovery, restore the backup to its original name and restore the old environment and settings.
+
+## Connect the local tool server
+
+Use a trusted local project and Python 3.12. From the full **source** checkout or extracted source ZIP, choose an existing project. No separate server account or API key is required for local tools. Your AI client may have its own service requirements.
+
+```bash
+python3.12 tools/connect.py --project /path/to/project --harness codex --write-config
+```
+
+The command installs the portable files, creates an isolated environment under `.workbench`, installs the core and MCP locks, checks the runtime and writes a new client entry. Without `--write-config` it prints the configuration for review. An existing client file is never overwritten. Use `--runtime /absolute/path/to/python` to reuse a compatible environment. Use `--profile engineering` for the engineering dependencies after provisioning native tools as described in [installation](installation.md). For a manual environment install `assets/mcp.lock` together with the chosen profile using pip hash verification.
+
+| Option | Project settings | Format |
+| --- | --- | --- |
+| `codex` | `.codex/config.toml` | [Codex project MCP table](https://developers.openai.com/codex/mcp/) |
+| `claude` | `.mcp.json` | [Claude Code MCP servers](https://code.claude.com/docs/en/mcp) |
+| `cursor` | `.cursor/mcp.json` | [Cursor project tools](https://cursor.com/docs/context/mcp) |
+| `copilot` | `.vscode/mcp.json` | [VS Code server discovery](https://code.visualstudio.com/docs/copilot/customization/mcp-servers) |
+
+Review paths before trusting the workspace. Settings contain machine-specific absolute paths. When merging a configuration, add just the named entry to the existing table or object. Avoid duplicate servers. The server runs locally over standard input and output. It does not expose a listening port. Client discovery, trust prompts and timeouts depend on the client edition and policy. Test before using a remote workspace.
+
+### Give the server a reviewed input
+
+The setup output identifies the interpreter, skill directory and study workspace. In the target project, use the printed interpreter and skill paths for `PY` and `S`. With the default Codex layout in a POSIX shell, run the following commands.
+
+```bash
+PY="$PWD/.workbench/python-core-6.2.0/bin/python"
+S="$PWD/.agents/skills/mechanical-design-workbench"
+cd .workbench/studies
+"$PY" "$S/scripts/workbench.py" seed cooling thermal
+"$PY" "$S/scripts/workbench.py" plan cooling
+```
+
+On Windows the virtual environment interpreter is `Scripts/python.exe`. Inspect the case, methods and ranges before copying `input_sha256`. Add two strings to the server argument array, `"--allow"` and `"cooling=INPUT_SHA256"`, replacing the digest. Restart that project server after a change. Repeat the pair for additional reviewed studies. An incorrect startup digest stops the server. A later change to an input invalidates authorization until reviewed again. Keep executable permissions and client settings outside agent write access when using a managed host.
+
+| Tool | Result |
+| --- | --- |
+| `capabilities` | Version, examples and authorized study IDs |
+| `analyze_brief` | Extracted quantities, wording, method suggestions and unresolved questions |
+| `plan_study` | Input digest, case coverage, methods, objectives and authorization |
+| `run_study` | Fresh run with selected candidate or infeasibility, record digest and review holds |
+| `verify_record` | Integrity and model decision check against a supplied record digest |
+| `study_history` | Locally consistent runs and unverified entries |
+| `compare_records` | Input, parameter and matched metric differences for one study |
+
+The server accepts one solve at a time with a 600-second subprocess timeout. Use the direct CLI and host-level process controls for long analyses. The host must protect its own environment. The agent may read plans and history for any study in its workspace. Use one isolated workspace per project. See [workspace guidance](../references/workspace.md) for CLI commands and record semantics.
+
+Test the integration in a core plus MCP environment with `python tools/test_protocol.py`. This launches the installed server from each generated client format using the official Python SDK, including a negative authorization check. It does not automate vendor desktop applications.
 
 ## Set up the target environment
 
 From the target project's root, set `S` to the installation path printed by the installer. This example uses a Codex project. Select a fresh environment name if this one exists.
 
 ```bash
-S="$PWD/.agents/skills/mechanical-machine-design"
+S="$PWD/.agents/skills/mechanical-design-workbench"
 python3.12 -m venv .venv-workbench
 . .venv-workbench/bin/activate
 python -m pip install --require-hashes -r "$S/requirements.lock"
@@ -39,10 +93,10 @@ Tell the agent which interpreter to use if its shell starts outside the virtual 
 
 ## Give the agent a useful brief
 
-Start with the decision and a deliverable. Use the skill picker or name `mechanical-machine-design` in your request. Here is a self-contained task for the core profile.
+Start with the decision and a deliverable. Use the skill picker or name `mechanical-design-workbench` in your request. Here is a self-contained task for the core profile.
 
 ```text
-Use mechanical-machine-design and the enclosure cooling example.
+Use mechanical-design-workbench and the enclosure cooling example.
 Keep the original file unchanged. Compare all five options in both environments.
 First use the original temperature limit, then repeat with a 70 °C limit.
 Run and verify both cases. Show the least cooling that works in each case,
@@ -62,7 +116,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-skill = Path(".agents/skills/mechanical-machine-design").resolve()
+skill = Path(".agents/skills/mechanical-design-workbench").resolve()
 cli = skill / "scripts/machine.py"
 case = skill / "assets/cases/design-thermal.json"
 run_folder = Path("runs/heat-01")

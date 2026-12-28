@@ -163,7 +163,7 @@ def write_exchange(out):
     check(code.endswith("END_FUNCTION_BLOCK\n"),"unexpected FB terminator")
     add=ET.SubElement
     root=ET.Element("project",xmlns="http://www.plcopen.org/xml/tc6_0201")
-    add(root,"fileHeader",companyName="",productName="Mechanical Machine Design",productVersion="1",
+    add(root,"fileHeader",companyName="",productName="Mechanical Design Workbench",productVersion="1",
         creationDateTime=datetime.now(timezone.utc).isoformat(timespec="seconds"))
     info=add(add(root,"contentHeader",name="MachineSequence"),"coordinateInfo")
     for diagram in ("fbd","ld","sfc"): add(add(info,diagram),"scaling",x="1",y="1")

@@ -74,8 +74,36 @@ jobs:
           python -m pip check
           python -m ruff check --select E9,F821,F822,F823 scripts tests tools
           python tools/check_repository.py
+          node tools/test_studies.js
+  protocol:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install core tools and MCP with hash verification
+        run: |
+          python -m pip install --require-hashes -r requirements.lock -r assets/mcp.lock
+          python -m pip check
+          python scripts/machine.py doctor
+      - name: Launch the four project integrations with the MCP client
+        run: python tools/test_protocol.py
+      - name: Check brief extraction, independent references and review records
+        run: python -m unittest discover -s tests -p test_workbench.py -v
   package:
-    needs: [quality, core, engineering]
+    needs: [quality, core, engineering, protocol]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -100,7 +128,7 @@ jobs:
             dest="$RUNNER_TEMP/$kind"
             python -m zipfile -e dist/*-"$kind"-*.zip "$dest"
             (
-              cd "$dest/mechanical-machine-design"
+              cd "$dest/mechanical-design-workbench"
               python scripts/machine.py doctor
               python scripts/machine.py run assets/cases/design-thermal.json "$dest/run"
               python scripts/machine.py verify assets/cases/design-thermal.json "$dest/run"
@@ -113,7 +141,7 @@ jobs:
           python tools/install_skill.py --project "$project" --harness codex
           python tools/install_skill.py --project "$project" --harness codex --check
           cd "$project"
-          skill=".agents/skills/mechanical-machine-design"
+          skill=".agents/skills/mechanical-design-workbench"
           casefile="$skill/assets/cases/design-thermal.json"
           python "$skill/scripts/machine.py" run "$casefile" study --details > receipt.json
           digest=$(python -c 'import json; print(json.load(open("receipt.json"))["manifest_sha256"])')
@@ -122,7 +150,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: mechanical-machine-design-${{ github.sha }}
+          name: mechanical-design-workbench-${{ github.sha }}
           path: dist/
           if-no-files-found: error
           retention-days: 14

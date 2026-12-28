@@ -1,0 +1,14 @@
+{
+  "checks": [
+    {
+      "metric": "stress",
+      "method": "axial_stress",
+      "tolerance": 1e-07
+    },
+    {
+      "metric": "extension",
+      "method": "axial_extension",
+      "tolerance": 1e-09
+    }
+  ]
+}

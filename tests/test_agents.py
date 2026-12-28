@@ -34,12 +34,22 @@ class AgentWorkflow(unittest.TestCase):
         return json.loads(p.stdout)
 
     def test_harness_paths(self):
-        for harness, folder in (("codex", ".agents"), ("claude", ".claude"), ("copilot", ".github")):
+        for harness, folder in (
+            ("codex", ".agents"),
+            ("claude", ".claude"),
+            ("copilot", ".github"),
+            ("cursor", ".cursor"),
+        ):
             with self.subTest(harness=harness):
                 r = install_skill.install(self.project, harness)
                 path = Path(r["path"])
-                self.assertEqual(path, self.project / folder / "skills" / "mechanical-machine-design")
-                self.assertIn("name: mechanical-machine-design", (path / "SKILL.md").read_text())
+                self.assertEqual(
+                    path,
+                    self.project / folder / "skills" / "mechanical-design-workbench",
+                )
+                self.assertIn(
+                    "name: mechanical-design-workbench", (path / "SKILL.md").read_text()
+                )
                 for n in [
                     "LICENSE",
                     "agents/openai.yaml",
@@ -50,9 +60,12 @@ class AgentWorkflow(unittest.TestCase):
                 ]:
                     self.assertEqual((ROOT / n).read_bytes(), (path / n).read_bytes())
                 self.assertEqual(
-                    install_skill.install(self.project, harness, True)["status"], "VERIFIED"
+                    install_skill.install(self.project, harness, True)["status"],
+                    "VERIFIED",
                 )
-        self.assertEqual(install_skill.install(self.project, "agents")["status"], "UNCHANGED")
+        self.assertEqual(
+            install_skill.install(self.project, "agents")["status"], "UNCHANGED"
+        )
 
     def test_no_clobber_or_linked_target(self):
         path = Path(install_skill.install(self.project, "codex")["path"])
@@ -61,7 +74,9 @@ class AgentWorkflow(unittest.TestCase):
             install_skill.install(self.project, "codex")
         self.assertEqual((path / "SKILL.md").read_text(), "local customization")
         if sys.platform != "win32":
-            (self.project / ".github").symlink_to(self.project / ".agents", target_is_directory=True)
+            (self.project / ".github").symlink_to(
+                self.project / ".agents", target_is_directory=True
+            )
             with self.assertRaisesRegex(ValueError, "linked"):
                 install_skill.install(self.project, "copilot")
 
@@ -117,7 +132,9 @@ class AgentWorkflow(unittest.TestCase):
             screen={
                 "requirements": [
                     dict(id="low", expr="diameter+offset", unit="mm", op=">=", limit=8),
-                    dict(id="high", expr="diameter+offset", unit="mm", op="<=", limit=11),
+                    dict(
+                        id="high", expr="diameter+offset", unit="mm", op="<=", limit=11
+                    ),
                 ]
             },
             objectives=[dict(id="smallest", expr="diameter", unit="mm", sense="min")],
@@ -134,7 +151,10 @@ class AgentWorkflow(unittest.TestCase):
         low, high = summary["governing"]
         self.assertEqual(low["loads"], ["cold", "alsoCold"])
         self.assertEqual(high["loads"], ["hot"])
-        self.assertEqual((low["actual"], low["margin"], high["actual"], high["margin"]), (9, 1, 11, 0))
+        self.assertEqual(
+            (low["actual"], low["margin"], high["actual"], high["margin"]),
+            (9, 1, 11, 0),
+        )
         self.assertNotIn("details", runcheck.verify(src, folder))
 
     def test_infeasible_summary(self):

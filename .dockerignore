@@ -32,3 +32,5 @@
 !engineering.lock
 !tools/install_skill.py
 !tools/skill-files.txt
+!docs/index.html
+!docs/studies.js

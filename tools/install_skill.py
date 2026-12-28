@@ -9,8 +9,14 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "mechanical-machine-design"
-TARGETS = {"codex": ".agents", "claude": ".claude", "copilot": ".github", "agents": ".agents"}
+NAME = "mechanical-design-workbench"
+TARGETS = {
+    "codex": ".agents",
+    "claude": ".claude",
+    "copilot": ".github",
+    "agents": ".agents",
+    "cursor": ".cursor",
+}
 TOP = {"SKILL.md", "LICENSE", "requirements.lock", "engineering.lock"}
 DIRECTORIES = {"agents", "assets", "references", "scripts"}
 
@@ -54,14 +60,16 @@ def compare(source, destination, paths):
         found.add(rel.as_posix())
     difference = found.symmetric_difference(paths)
     if difference:
-        raise ValueError("Unexpected or missing skill files " + str(sorted(difference)[:4]))
+        raise ValueError(
+            "Unexpected or missing skill files " + str(sorted(difference)[:4])
+        )
     for name in paths:
         file = destination / name
         if not file.is_file() or file.read_bytes() != (source / name).read_bytes():
             raise ValueError(f"Modified installation file {name}")
 
 
-def install(project, harness, check=False, source=ROOT):
+def install(project, harness, check=False, source=ROOT, migrate=False):
     project = project.resolve(strict=True)
     if not project.is_dir():
         raise ValueError("Choose an existing project directory")
@@ -69,7 +77,32 @@ def install(project, harness, check=False, source=ROOT):
     destination = project / TARGETS[harness] / "skills" / NAME
     for p in (destination.parent.parent, destination.parent, destination):
         if p.is_symlink() or (p.exists() and not p.is_dir()):
-            raise ValueError(f"Use a real project directory without linked skill paths: {p}")
+            raise ValueError(
+                f"Use a real project directory without linked skill paths: {p}"
+            )
+    legacy = destination.with_name("mechanical-machine-design")
+    backup = project / (".workbench-backup-" + TARGETS[harness].lstrip(".") + "-6.1")
+    if legacy.is_symlink() or (legacy.exists() and not legacy.is_dir()):
+        raise ValueError("Linked or invalid legacy skill")
+    if any(
+        hasattr(d, "is_junction") and d.is_junction()
+        for d in (destination.parent.parent, destination.parent, destination, legacy)
+    ):
+        raise ValueError("Redirected installation directory")
+    if legacy.exists() and not migrate:
+        raise ValueError(
+            "Review the legacy skill, then pass --migrate to preserve it outside agent discovery"
+        )
+    if migrate and (
+        check
+        or destination.exists()
+        or not legacy.is_dir()
+        or backup.exists()
+        or backup.is_symlink()
+    ):
+        raise ValueError(
+            "Migration needs a single existing legacy folder and unused backup and target paths"
+        )
     if destination.exists():
         compare(source, destination, paths)
         status = "VERIFIED" if check else "UNCHANGED"
@@ -86,9 +119,18 @@ def install(project, harness, check=False, source=ROOT):
             compare(source, stage, paths)
             if destination.exists() or destination.is_symlink():
                 raise ValueError("Destination appeared during installation")
-            stage.rename(destination)
-        status = "INSTALLED"
-    version = json.loads((destination / "assets/runtime.json").read_text(encoding="utf-8"))["version"]
+            if migrate:
+                legacy.rename(backup)
+            try:
+                stage.rename(destination)
+            except OSError:
+                if migrate and not legacy.exists():
+                    backup.rename(legacy)
+                raise
+        status = "MIGRATED" if migrate else "INSTALLED"
+    version = json.loads(
+        (destination / "assets/runtime.json").read_text(encoding="utf-8")
+    )["version"]
     return dict(
         status=status,
         name=NAME,
@@ -96,19 +138,29 @@ def install(project, harness, check=False, source=ROOT):
         path=str(destination),
         version=version,
         files=len(paths),
+        backup=str(backup) if migrate else None,
     )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", required=True, type=Path, help="existing target project")
+    parser.add_argument(
+        "--project", required=True, type=Path, help="existing target project"
+    )
     parser.add_argument("--harness", required=True, choices=sorted(TARGETS))
     parser.add_argument(
-        "--check", action="store_true", help="verify the installed files without writing"
+        "--check",
+        action="store_true",
+        help="verify the installed files without writing",
+    )
+    parser.add_argument(
+        "--migrate",
+        action="store_true",
+        help="preserve legacy skill in a separate local backup",
     )
     args = parser.parse_args()
     try:
-        result = install(args.project, args.harness, args.check)
+        result = install(args.project, args.harness, args.check, migrate=args.migrate)
     except (OSError, ValueError, KeyError, RuntimeError) as exc:
         print(json.dumps(dict(status="INSTALLATION_ERROR", reason=str(exc))))
         return 1

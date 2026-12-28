@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Open mechanical design tools for engineers and AI agents. Explore load cases, editable CAD and traceable design decisions.">
+<title>Mechanical Design Workbench · Engineering handbook</title>
+<style>
+:root{--navy:#092437;--ink:#143147;--soft:#536b7c;--teal:#006e67;--line:#d6e2e5;--paper:#f2f6f6}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,sans-serif}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:4px}a:hover{color:#113b5b}h1,h2,h3,p{margin:0 0 14px}
+h1,h2,h3{line-height:1.13;letter-spacing:-.035em;text-wrap:balance}h1{font-size:clamp(2.3rem,5vw,4.6rem);max-width:16ch}
+h2{font-size:clamp(1.7rem,3.3vw,2.6rem)}h3{font-size:1.4rem}header,footer{background:var(--navy);color:#f5fcfc}
+.wrap{max-width:1180px;width:91%;margin:auto}nav,.links,#switch,.row,footer .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+nav,footer .wrap{justify-content:space-between;padding:22px 0}nav{border-bottom:1px solid #335165}nav a,footer a,header a{color:#d0efed}
+header a:hover,footer a:hover{color:white}nav strong{display:flex;align-items:center;gap:10px;letter-spacing:-.03em}nav svg{width:30px}
+.hero{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:5%;padding:64px 0 74px}
+.hero p{color:#c9d9e2;font-size:1.12rem;max-width:49ch;margin:24px 0 32px}
+.hero figure{margin:0;position:relative;background:repeating-linear-gradient(0deg,#17405855 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,#17405855 0 1px,transparent 1px 28px);border:1px solid #34536a;border-radius:12px;overflow:hidden}
+figure img{display:block;width:100%;aspect-ratio:1.33;object-fit:cover;object-position:right center}
+figcaption{font-size:.83rem;color:#cae1e5;padding:12px 18px;border-top:1px solid #335165}
+.kicker{font:700 .76rem/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;color:var(--teal);margin-bottom:16px}
+header .kicker{color:#64dace}.button,button{cursor:pointer;font:inherit;font-weight:650;padding:10px 17px;border-radius:7px;text-decoration:none;border:1px solid var(--line);background:white;color:var(--ink)}
+.button{background:#67e3cf;color:#092c3a;border:none}header .button:hover{background:#aff9eb;color:#092c3a}
+main>section{padding:55px 0}button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+.row{justify-content:space-between;margin-bottom:22px}.row h2{margin:0}#switch{gap:6px}
+#switch button:hover,#reset:hover{border-color:var(--teal)}.lab{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 40px #0e394508}
+.grid{display:grid;grid-template-columns:38% 62%}.controls,.results{padding:clamp(18px,3vw,34px)}
+.controls{border-right:1px solid var(--line)}.controls p,details p,.card p,#formula{color:var(--soft)}
+label{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin:24px 0 4px}
+output{color:var(--teal);font-variant-numeric:tabular-nums}input{width:100%;accent-color:var(--teal);min-height:25px;margin:0}
+#reset{font-size:.86rem;padding:6px 14px;margin:20px 0 0}.data{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.95rem}
+th,td{padding:13px 9px;border-bottom:1px solid var(--line)}th{font-size:.8rem;color:var(--soft)}.chosen{background:#dff7f0;color:#00524d;font-weight:700}
+#choice{color:var(--teal);font-size:1.8rem;margin:3px 0 16px;font-weight:700;letter-spacing:-.03em}#choice[data-empty=true]{color:#983918}
+.results .kicker{margin-bottom:2px}details{border-top:1px solid var(--line);padding:20px 30px}summary{cursor:pointer;font-weight:650}details p{margin-top:14px}
+code,pre{font: .91rem/1.6 ui-monospace,monospace}pre{background:var(--navy);color:#daf6ee;padding:20px;overflow:auto;border-radius:10px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}.card{background:white;border:1px solid var(--line);padding:25px;border-radius:12px;display:flex;flex-direction:column}.card a{margin-top:auto;font-weight:650}
+#guides{padding-top:12px}.aside{font-size:.88rem;margin-top:16px;color:var(--soft)}footer{font-size:.9rem}
+@media(max-width:850px){.grid,.hero,.cards{grid-template-columns:1fr}.hero{padding:35px 0;gap:30px}.hero figure{max-width:510px}.controls{border:0;border-bottom:1px solid var(--line)}h1{max-width:none}.links{gap:14px}main>section{padding:35px 0}nav{gap:14px}#switch button{font-size:.9rem;padding:8px 13px}}
+</style>
+<script defer src="studies.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+<nav><strong><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#68ddcb" stroke-width="2"><path d="M16 2 29 9v14l-13 7-13-7V9z"/><circle cx="16" cy="16" r="6"/><path d="M16 6v5m0 10v5M6 16h5m10 0h5"/></g></svg>Mechanical Design Workbench</strong><div class="links"><a href="#lab">Try a study</a><a href="#guides">Guides</a><a href="https://github.com/kunalmalvi/mechanical-design-workbench">GitHub ↗</a></div></nav>
+<section class="hero"><div><div class="kicker">Engineering handbook &nbsp; / &nbsp; 6.2.0</div>
+<h1>What changes the design decision?</h1>
+<p>Change a load, a tolerance or a temperature. See which options still work, then use the same methods in a project with your AI agent or Python.</p>
+<div class="links"><a class="button" href="#lab">Explore examples ↓</a><a href="https://github.com/kunalmalvi/mechanical-design-workbench/releases/tag/v6.2.0">Get the workbench</a></div></div>
+<figure><img src="workbench.svg" alt="Exploded mechanical section, calculation mesh and response curve"><figcaption>From geometry and calculations to a traceable review.</figcaption></figure></section></div></header>
+<main class="wrap">
+<section id="lab"><div class="row"><h2>Design studies</h2><div id="switch" role="group" aria-label="Select a calculation"><button>Cooling</button><button>Fit</button><button>Strength</button></div></div>
+<noscript>Enable JavaScript to use the calculators. The written guides below work without it.</noscript>
+<div class="lab"><div class="grid">
+<section class="controls"><h3 id="title"></h3><p id="question"></p>
+<label for="x0"><span id="label0"></span><output id="v0" for="x0"></output></label><input type="range" id="x0">
+<label for="x1"><span id="label1"></span><output id="v1" for="x1"></output></label><input type="range" id="x1">
+<button id="reset">Restore defaults</button></section>
+<section class="results"><div class="kicker">Selected option</div><div id="choice" aria-live="polite"></div>
+<div class="data" tabindex="0" role="region" aria-label="Calculated options"><table><thead><tr><th>Option</th><th id="metric">Value</th><th>Margin</th><th>Decision</th></tr></thead><tbody id="records"></tbody></table></div></section>
+</div><details><summary>Assumptions, equations and source case</summary><p id="describe"></p><p id="formula"></p><a id="case">Open the original Python input on GitHub ↗</a></details></div>
+<p class="aside">These educational calculations run in your browser. Decisions use unrounded values. The complete engineering studies require the local tools and a review of your actual operating conditions.</p>
+</section>
+<section id="guides"><div class="kicker">Field guides</div><h2>Bring your own project</h2>
+<div class="cards">
+<article class="card"><h3>Connect your agent</h3><p>Install project instructions and configure a local tool server for Codex, Claude Code, Cursor or VS Code with Copilot.</p><a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/docs/agents.md">Agent setup →</a></article>
+<article class="card"><h3>Run a calculation</h3><p>Choose a runtime, check the installed libraries and reproduce a known result before you use a new model.</p><a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/docs/installation.md">Installation →</a></article>
+<article class="card"><h3>Compare revisions</h3><p>Retain independent receipts, check each load case and identify what changed between two designs.</p><a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/references/workspace.md">Study workflow →</a></article>
+<article class="card"><h3>Prepare drawings</h3><p>Measure reopened solids, inspect holes and compare manufacturing rules against a checked cut profile.</p><a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/references/manufacturing.md">Manufacturing →</a></article>
+<article class="card"><h3>Investigate failures</h3><p>Review material assumptions, tolerance budgets and failure modes alongside test evidence.</p><a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/references/design.md">Engineering review →</a></article>
+<article class="card"><h3>Explore all methods</h3><p>Find modelling, simulation, PLC, inspection and design-for-X workflows by the decision you need to make.</p><a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/docs/index.md">Complete handbook →</a></article>
+</div></section></main>
+<footer><div class="wrap"><span>Mechanical Design Workbench · MIT</span><a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/docs/release.md">Verify a signed release ↗</a></div></footer>
+</body></html>

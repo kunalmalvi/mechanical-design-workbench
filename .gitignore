@@ -25,3 +25,10 @@ runs-plate/
 /.agents/skills/mechanical-machine-design/
 /.claude/skills/mechanical-machine-design/
 /.github/skills/mechanical-machine-design/
+/.cursor/skills/mechanical-machine-design/
+/.agents/skills/mechanical-design-workbench/
+/.claude/skills/mechanical-design-workbench/
+/.github/skills/mechanical-design-workbench/
+/.cursor/skills/mechanical-design-workbench/
+.workbench/
+/.workbench-backup-*/

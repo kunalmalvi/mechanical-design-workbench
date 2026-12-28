@@ -1,0 +1,138 @@
+{
+  "checks": [
+    {
+      "metric": "web",
+      "method": "reference",
+      "values": {
+        "nominal": [
+          16,
+          "mm"
+        ]
+      },
+      "tolerance": 1e-08,
+      "basis": "Reference drawing dimension from 32 mm centres less 12 and 4 mm radii at the nominated 24 mm opening."
+    }
+  ],
+  "plate": {
+    "occurrence": "Cover01",
+    "spec": {
+      "drawing": "PNL01",
+      "title": "Inspection cover",
+      "revision": "A",
+      "material": "Sheet stock study",
+      "size_mm": [
+        160,
+        96,
+        3
+      ],
+      "holes": [
+        {
+          "id": "H1",
+          "x_mm": 15,
+          "y_mm": 15,
+          "diameter_mm": 9
+        },
+        {
+          "id": "H2",
+          "x_mm": 145,
+          "y_mm": 15,
+          "diameter_mm": 9
+        },
+        {
+          "id": "H3",
+          "x_mm": 145,
+          "y_mm": 81,
+          "diameter_mm": 9
+        },
+        {
+          "id": "H4",
+          "x_mm": 15,
+          "y_mm": 81,
+          "diameter_mm": 9
+        },
+        {
+          "id": "P1",
+          "x_mm": 48,
+          "y_mm": 48,
+          "diameter_mm": 8
+        },
+        {
+          "id": "P2",
+          "x_mm": 112,
+          "y_mm": 48,
+          "diameter_mm": 8
+        },
+        {
+          "id": "C1",
+          "x_mm": 80,
+          "y_mm": 48,
+          "diameter_mm": {
+            "calc": "port",
+            "unit": "mm"
+          }
+        }
+      ],
+      "process": {
+        "kind": "sheet",
+        "basis": "Illustrative limits for software verification only",
+        "min_edge_mm": 5,
+        "min_web_mm": 6,
+        "min_bore_mm": 4,
+        "stock_mm": 3
+      }
+    }
+  },
+  "quotes": {
+    "currency": "INR",
+    "items": {
+      "Cover": {
+        "unit_cost": 175,
+        "source": "Illustrative cost per finished part for this example"
+      }
+    }
+  },
+  "review": {
+    "project": "Inspection cover",
+    "revision": "01",
+    "risks": [
+      {
+        "id": "R01",
+        "function": "Maintain access",
+        "mode": "Opening below required size",
+        "effect": "Inspection tool cannot enter",
+        "cause": "Burr or profile error",
+        "prevention": "Include edge finishing in the process plan",
+        "detection": "Gauge the finished opening",
+        "action": "Run first article inspection",
+        "owner": "Manufacturing engineer",
+        "due": "Before tooling acceptance",
+        "verification": "Record calibrated go-gauge result",
+        "safety_related": false
+      }
+    ]
+  },
+  "stack": {
+    "terms": [
+      {
+        "name": "port",
+        "coefficient": 1,
+        "nominal_mm": {
+          "calc": "port",
+          "unit": "mm"
+        },
+        "lower_mm": {
+          "calc": "port - 0.1*port/24",
+          "unit": "mm"
+        },
+        "upper_mm": {
+          "calc": "port + 0.1*port/24",
+          "unit": "mm"
+        }
+      }
+    ],
+    "limits_mm": [
+      20,
+      25
+    ]
+  }
+}

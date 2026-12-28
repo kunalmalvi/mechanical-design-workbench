@@ -1,5 +1,5 @@
 ---
-name: mechanical-machine-design
+name: mechanical-design-workbench
 description: Use for mechanical engineering from a brief, drawing, design file or test result. Design and improve parts, mechanisms, machines and automated systems. Compare alternatives, create parametric CAD, STEP, DXF, drawings and BOMs, and verify outputs. Covers FEA, CFD, dynamics, custom physics, thermal loads, material and standards selection, GD&T, tolerances, DFMEA, DFMA, DFR, DFC, DFS, DFU, industrial automation, offline PLC logic and IEC 61131-3, electronics, firmware, prototype video and PDF review. Use for calculations, troubleshooting, simulation, redesign and evidence-based handoff across equipment families.
 ---
 
@@ -14,6 +14,10 @@ Deliver usable, reproducible engineering work. Act on the actual design. Run the
 3. For supported studies, create a job-specific case from the user's requirements, then run `python "$S/scripts/machine.py" run CASE NEW_RUN --details`. Check with `python "$S/scripts/machine.py" verify CASE NEW_RUN --sha256 DIGEST --details` using the recorded manifest digest. For controlled work follow [operations](references/operations.md) and use a separately retained contract. For other work use the applicable standalone tool or write and test a project-specific model.
 4. Inspect the actual artifacts. Independently check a governing quantity or the exported geometry. If the design fails, preserve it, explain the cause and change only permitted variables in a fresh revision. Never relax an acceptance limit just to pass.
 5. Explain the conclusion first in everyday language. Give the controlling conditions, values, units, margins and source files. Distinguish observations, estimates, simulated predictions and measured validation. Include editable outputs, commands to reproduce, and the next useful physical check.
+
+## Plan and deliver a recorded study
+
+For a natural-language brief, repeated revisions, automated tool use or a multi-file handoff, follow [Engineering workspace](references/workspace.md). Run `workbench.py brief` to extract source-linked quantities and possible methods, then review units, load cases, physical assumptions and acceptance directions. Turn confirmed requirements into a project-specific case. Preserve ambiguous constraints as open questions. Use `plan` and the reviewed input digest with `solve`. Keep the record digest independently, run `verify`, open the linked files and report all review holds. For follow-up revisions, compare the actual inputs, governing conditions and checks. Use the optional local MCP tools for the same workflow when available.
 
 ## Choose the work and evidence
 

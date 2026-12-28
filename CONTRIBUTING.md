@@ -45,3 +45,7 @@ git ls-files -- SKILL.md LICENSE requirements.lock engineering.lock agents asset
 ```
 
 Inspect the diff. The installer and archive builder use this inventory to keep personal working files out of project copies. See [agent integration](docs/agents.md) for an end-to-end exercise.
+
+## Integration checks
+
+In a Python 3.12 environment with the core and MCP locks, run `python tools/test_protocol.py` for project installation and tool exchange. Exercise the three browser examples with `node tools/test_studies.js`. The documentation site publishes static files from `docs/`. Keep its numerical assumptions and defaults aligned with the example inputs. Rebuild the optional MCP lock with `uv pip compile --universal --python-version 3.12 --no-header --no-annotate --generate-hashes -c requirements.lock assets/mcp.in -o assets/mcp.lock`. Review changes and exercise Windows, macOS and Linux before publishing.

@@ -25,7 +25,7 @@ def num(v):
 def render(path, body, size, holes, c, failures, digest):
     doc = Canvas(str(path), pagesize=(420 * mm, 297 * mm), invariant=1)
     doc.setTitle(c["drawing"] + "  " + c["title"])
-    doc.setAuthor("Mechanical Machine Design")
+    doc.setAuthor("Mechanical Design Workbench")
 
     def box(x, y, w, h, color):
         doc.setFillColor(HexColor(color))

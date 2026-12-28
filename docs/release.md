@@ -4,7 +4,7 @@ Use this procedure to distribute a tested revision to a controlled engineering w
 
 ## Existing checkouts
 
-The [GitHub repository](https://github.com/kunalmalvi/mechanical-design-workbench) and [Docker package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-design-workbench) now share the name `mechanical-design-workbench`. Update Docker commands and deployment files to use `ghcr.io/kunalmalvi/mechanical-design-workbench`. Both paths serve the same 6.1.0 image. Future versions will use the new path. The skill identifier, ZIP filenames and extracted folder retain `mechanical-machine-design` for compatibility.
+Version 6.2 unifies the repository, package, skill and new ZIP filenames under `mechanical-design-workbench`. The old Docker name remains available for 6.1.0. New releases use `ghcr.io/kunalmalvi/mechanical-design-workbench`. [Migrate your local skill](agents.md#migrate-from-61) before running the new integration.
 
 If your Git remote points to the old upstream repository, run `git remote -v` to check its name and protocol. For an HTTPS upstream named `origin`, update it from inside your checkout.
 
@@ -21,12 +21,26 @@ Open [GitHub Releases](https://github.com/kunalmalvi/mechanical-design-workbench
 
 | File | Use |
 | --- | --- |
-| `mechanical-machine-design-skill-6.1.0.zip` | Extract the skill folder into an [agent's discovery directory](agents.md#add-the-skill-to-another-project). |
-| `mechanical-machine-design-source-6.1.0.zip` | Set up a development environment or use the project installer. |
+| `mechanical-design-workbench-skill-6.2.0.zip` | Extract the skill folder into an [agent's discovery directory](agents.md#add-the-skill-to-another-project). |
+| `mechanical-design-workbench-source-6.2.0.zip` | Set up a development environment or use the project installer. |
 | `release.json` | Check the source tree, member hashes and runtime profiles. |
 | `SHA256SUMS` | Check both ZIPs and the inventory for changes. |
 
-Run `sha256sum -c SHA256SUMS` in that folder. Expect three `OK` results. Compare the hashes with a separately trusted record when authenticity matters. Match the `source_tree` field to `git rev-parse 'v6.1.0^{tree}'` in a verified checkout with tags. Use the matching version throughout.
+Run `sha256sum -c SHA256SUMS` in that folder. Expect three `OK` results. Compare the hashes with a separately trusted record when authenticity matters. Match the `source_tree` field to `git rev-parse 'v6.2.0^{tree}'` in a verified checkout with tags. Use the matching version throughout.
+
+## Verify signed provenance
+
+Starting with 6.2.0, the publication workflow uses GitHub artifact attestations for the project archives, release inventory, checksum file and exact container digest. The signatures bind the files to the workflow identity. They do not validate a machine, a model or a supplier. Use an authenticated GitHub CLI with attestation support and check the publisher and expected source revision in the output.
+
+```bash
+repo=kunalmalvi/mechanical-design-workbench
+for f in mechanical-design-workbench-{skill,source}-6.2.0.zip SHA256SUMS release.json; do
+  gh attestation verify "$f" -R "$repo" || exit 1
+done
+gh attestation verify oci://ghcr.io/kunalmalvi/mechanical-design-workbench:6.2.0 -R "$repo"
+```
+
+For controlled installations substitute the digest from the release notes for the Docker tag. Review the [publication workflow](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/publish.yml), the linked verification run and the release tree. GitHub-generated source archives are outside this procedure. See the [verification reference](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).
 
 ## Run the container
 
@@ -35,7 +49,7 @@ The [GitHub Container Registry package](https://github.com/kunalmalvi/mechanical
 Run these commands in Bash on Linux from a writable directory. The bind mount keeps your report after the container exits.
 
 ```bash
-image=ghcr.io/kunalmalvi/mechanical-design-workbench:6.1.0
+image=ghcr.io/kunalmalvi/mechanical-design-workbench:6.2.0
 docker pull "$image"
 docker run --rm --network none "$image" doctor
 out=$(mktemp -d "$PWD/study.XXXXXXXX")
@@ -71,7 +85,7 @@ Record names and decisions in the organization's controlled system. The software
 
 1. Select the intended release and review its linked verification run. For pre-release evaluation, use the successful main run directly. CI artifacts have a requested retention period of 14 days. Keep public software bundles free of customer and production data.
 2. [Check the public downloads](#download-a-release) or unpack the outer CI artifact in a clean directory. Confirm that `release.json` identifies the reviewed Git tree. Obtain expected digests from a trusted record separate from the working copy. Run `sha256sum -c SHA256SUMS` there. Stop on discrepancies.
-3. Extract the desired source or skill archive to an empty location. Both contain a `mechanical-machine-design` directory. Keep them separate and use the matching full distribution for runtime setup.
+3. Extract the desired source or skill archive to an empty location. Both contain a `mechanical-design-workbench` directory. Keep them separate and use the matching full distribution for runtime setup.
 4. Follow [installation](installation.md). Record platform, revision, Python, locks and native tools. Run the example and an independent benchmark relevant to the deployment.
 5. Keep project data outside the installation. Restrict software writes. Allocate resources and set runtime limits for expensive studies before starting them.
 

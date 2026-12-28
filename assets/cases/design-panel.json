@@ -1,0 +1,165 @@
+{
+  "machine": "Inspection cover",
+  "component": "PNL01",
+  "configuration": "port",
+  "revision": "01",
+  "component_revision": "A",
+  "basis": "Illustrative dimensions and process rules. Maximize circular access within a declared edge distance. No structural load case.",
+  "parameters": {
+    "port": [
+      "mm",
+      18,
+      20,
+      24,
+      28,
+      32
+    ]
+  },
+  "constants": {
+    "pitch": [
+      32,
+      "mm"
+    ],
+    "adjacent": [
+      8,
+      "mm"
+    ]
+  },
+  "loads": {
+    "nominal": {}
+  },
+  "screen": {
+    "requirements": [
+      {
+        "id": "web",
+        "expr": "pitch-(port+adjacent)/2",
+        "unit": "mm",
+        "op": ">=",
+        "limit": 16
+      },
+      {
+        "id": "access",
+        "expr": "port",
+        "unit": "mm",
+        "op": ">=",
+        "limit": 20
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "opening",
+      "expr": "port",
+      "unit": "mm",
+      "sense": "max"
+    }
+  ],
+  "assembly": {
+    "definitions": [
+      {
+        "id": "Cover",
+        "revision": "A",
+        "material": "Sheet stock study",
+        "features": [
+          {
+            "shape": "box",
+            "size_mm": [
+              160,
+              96,
+              3
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": 9,
+            "length_mm": 5,
+            "action": "cut",
+            "at_mm": [
+              15,
+              15,
+              -1
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": 9,
+            "length_mm": 5,
+            "action": "cut",
+            "at_mm": [
+              145,
+              15,
+              -1
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": 9,
+            "length_mm": 5,
+            "action": "cut",
+            "at_mm": [
+              145,
+              81,
+              -1
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": 9,
+            "length_mm": 5,
+            "action": "cut",
+            "at_mm": [
+              15,
+              81,
+              -1
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": 8,
+            "length_mm": 5,
+            "action": "cut",
+            "at_mm": [
+              48,
+              48,
+              -1
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": 8,
+            "length_mm": 5,
+            "action": "cut",
+            "at_mm": [
+              112,
+              48,
+              -1
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": {
+              "calc": "port",
+              "unit": "mm"
+            },
+            "length_mm": 5,
+            "action": "cut",
+            "at_mm": [
+              80,
+              48,
+              -1
+            ]
+          }
+        ],
+        "density_kg_m3": 7850,
+        "profile_axis": "Z"
+      }
+    ],
+    "occurrences": [
+      {
+        "id": "Cover01",
+        "part": "Cover"
+      }
+    ],
+    "mates": []
+  }
+}

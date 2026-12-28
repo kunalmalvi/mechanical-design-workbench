@@ -10,6 +10,10 @@ Use a separate Python 3.12 virtual environment for each profile. Linux x86-64 is
 
 Install one lock directly in a fresh environment. See [pip hash checking](https://pip.pypa.io/en/stable/topics/secure-installs/). For an unavailable wheel or hash, preserve the failure and qualify a suitable build for the target platform.
 
+## Platform coverage
+
+The verification matrix exercises a core numerical study, its saved evidence, negative authorization, the project-local installer and the stdio client on Python 3.12 on Ubuntu, Windows and macOS. The full native CAD, FEA and PLC profile is qualified in the Ubuntu engineering job. See [run results](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml) for the exact revision and runner images. Install the [optional tool server](agents.md#connect-the-local-tool-server) separately.
+
 ## Core
 
 ```bash
@@ -21,7 +25,7 @@ python scripts/machine.py doctor --profile core
 python tools/suite.py core
 ```
 
-Expect 60 passes and 28 declared engineering skips. The core suite assumes an isolated environment without optional tools on PATH. The container downloads packages at build time. Its test process runs as an unprivileged user with the network disabled.
+Expect 69 passes and 29 declared engineering skips. The core suite assumes an isolated environment without optional tools on PATH. The container downloads packages at build time. Its test process runs as an unprivileged user with the network disabled.
 
 ```bash
 docker build -t machine-core .
@@ -62,7 +66,7 @@ python scripts/machine.py doctor --profile engineering
 python tools/suite.py engineering
 ```
 
-Expect all 88 tests to pass. Confirm the solver distribution, native libraries and material data before applying results to a product. The engineering profile does not provision proprietary suites, physical PLC targets, OpenFOAM, FreeCAD, KiCad, ngspice or firmware toolchains. See [external tool setup](../references/toolchain.md) for the applications your job needs.
+Expect all 98 tests to pass. Confirm the solver distribution, native libraries and material data before applying results to a product. The engineering profile does not provision proprietary suites, physical PLC targets, OpenFOAM, FreeCAD, KiCad, ngspice or firmware toolchains. See [external tool setup](../references/toolchain.md) for the applications your job needs.
 
 ## Acceptance and other platforms
 

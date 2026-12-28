@@ -43,7 +43,7 @@ def solve(c,out,base):
     scale=max(v*10.**k for k in range(-10,10) for v in (1.,2.,2.5,5.) if v*10.**k<=s)
     filename=out/"arrangement.pdf"
     doc=canvas.Canvas(str(filename),pagesize=(420*mm,297*mm))
-    doc.setTitle(c["title"]); doc.setAuthor("Mechanical Machine Design")
+    doc.setTitle(c["title"]); doc.setAuthor("Mechanical Design Workbench")
     ink="#172F42"; accent="#006D71"; gray="#758997"
     doc.scale(mm,mm)
     def label(x,y,t,h=3,bold=False,color=ink,center=False,width=150):

@@ -24,6 +24,7 @@ assets/cases/design-channel.json
 assets/cases/design-fit.json
 assets/cases/design-isolator.json
 assets/cases/design-link.json
+assets/cases/design-panel.json
 assets/cases/design-sources.json
 assets/cases/design-stand.json
 assets/cases/design-thermal.json
@@ -56,7 +57,13 @@ assets/cases/top.json
 assets/cases/twin.json
 assets/cases/viewer.json
 assets/cases/wireline.json
+assets/handoffs/fit.json
+assets/handoffs/link.json
+assets/handoffs/panel.json
+assets/handoffs/thermal.json
 assets/icon.svg
+assets/mcp.in
+assets/mcp.lock
 assets/runtime.json
 assets/schemas/design.schema.json
 engineering.lock
@@ -77,7 +84,9 @@ references/project.md
 references/systems.md
 references/toolchain.md
 references/verification.md
+references/workspace.md
 requirements.lock
+scripts/agent_server.py
 scripts/align.py
 scripts/assembly.py
 scripts/batch.py
@@ -108,9 +117,12 @@ scripts/firmware.py
 scripts/flow.py
 scripts/foam.py
 scripts/freecad_check.py
+scripts/handoff.py
 scripts/holechart.py
 scripts/human.py
 scripts/identity.py
+scripts/independent.py
+scripts/intake.py
 scripts/joint.py
 scripts/lattice.py
 scripts/lifecycle.py
@@ -156,3 +168,4 @@ scripts/twin.py
 scripts/units.py
 scripts/viewer.py
 scripts/wireline.py
+scripts/workbench.py

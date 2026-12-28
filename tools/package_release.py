@@ -11,7 +11,7 @@ import zipfile
 from install_skill import inventory, DIRECTORIES, TOP as SKILL_TOP
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "mechanical-machine-design"
+NAME = "mechanical-design-workbench"
 TOP = {
     ".dockerignore",
     ".gitattributes",

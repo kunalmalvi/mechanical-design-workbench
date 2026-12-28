@@ -1,5 +1,13 @@
 # Change history
 
+## 6.2.0
+
+- Renamed the portable skill, installed directories and software archives to `mechanical-design-workbench`. The installer can preserve the 6.1 directory in a separate backup.
+- Added a local MCP server with explicit solve permissions, four project configuration formats and hash-locked dependency setup.
+- Added English brief extraction, case planning, independent checks, revision comparisons and an HTML review record. Solver decisions and open review actions remain separate.
+- Added a manufacturing example that checks the selected STEP against a dimensioned part specification, with a cut profile, parts costs, tolerances and failure review.
+- Added interactive browser examples, cross-platform protocol tests and signed build provenance. Keep historical runs with their original software. The implementation inventory changes with this release.
+
 ## 6.1.0
 
 - Added repository instructions and a project-local installer for coding agents. The portable skill includes both dependency locks.
