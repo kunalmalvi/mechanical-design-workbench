@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import sys
+import asyncio
 import subprocess
 from threading import Lock
 
@@ -53,17 +54,25 @@ def server(workspace, permitted):
         return dict(p, authorized=allowed.get(study) == p["input_sha256"])
 
     @service.tool()
-    def run_study(study: str, input_sha256: str) -> dict[str, object]:
+    async def run_study(study: str, input_sha256: str) -> dict[str, object]:
         """Solve an explicitly authorized input digest in a fresh revision. Retain all the review findings."""
         check(
             study in allowed and input_sha256 == allowed[study],
             "host authorization required",
         )
+        return await asyncio.to_thread(execute_study, study, input_sha256)
+
+    def execute_study(study: str, input_sha256: str) -> dict[str, object]:
+        # The worker owns the lock until its child exits, even if the client disconnects.
         check(busy.acquire(blocking=False), "another job is running")
         try:
+            # Isolate child handles from the client's live stdio channel, including
+            # on Windows where an inherited synchronous input pipe can block.
             result = subprocess.run(
                 [
                     sys.executable,
+                    "-X",
+                    "utf8",
                     "-B",
                     str(Path(wb.__file__).resolve()),
                     "--workspace",
@@ -72,16 +81,19 @@ def server(workspace, permitted):
                     wb.key(study),
                     input_sha256,
                 ],
+                stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 encoding="utf-8",
                 errors="replace",
                 timeout=600,
                 cwd=Path(wb.__file__).resolve().parent,
+                close_fds=True,
             )
             if result.returncode not in (0, 3):
                 raise ValueError(
-                    "Study failed. Inspect the local workspace. " + result.stdout[-400:]
+                    "Study failed. Inspect the local workspace. "
+                    + (result.stdout or result.stderr)[-400:]
                 )
             return json.loads(result.stdout.splitlines()[-1])
         finally:

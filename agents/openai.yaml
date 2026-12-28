@@ -1,9 +1,15 @@
 interface:
-  display_name: "Mechanical Design Workbench"
-  short_description: "Design, simulate and check mechanical systems with evidence"
-  default_prompt: "Use $mechanical-design-workbench to turn my requirements into an editable design. Check alternatives and deliver verified files, limits and next tests."
-  icon_small: "./assets/icon.svg"
-  icon_large: "./assets/icon.svg"
+  display_name: Mechanical Design Workbench
+  short_description: Design, simulate and check mechanical systems with evidence
+  default_prompt: Use $mechanical-design-workbench to turn my requirements into an
+    editable design. Check alternatives and deliver verified files, limits and next
+    tests.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
 policy:
-  products: [chatgpt, codex, api, atlas]
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
   allow_implicit_invocation: true

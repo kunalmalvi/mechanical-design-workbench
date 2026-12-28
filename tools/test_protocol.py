@@ -1,5 +1,6 @@
 """Exercise a real project-local stdio server through the official MCP client."""
 
+from datetime import timedelta
 import asyncio
 import json
 from pathlib import Path
@@ -35,7 +36,12 @@ async def exercise(project):
         server = StdioServerParameters(
             command=detail["command"], args=detail["args"], cwd=project
         )
-        async with stdio_client(server) as streams, ClientSession(*streams) as client:
+        async with (
+            stdio_client(server) as streams,
+            ClientSession(
+                *streams, read_timeout_seconds=timedelta(seconds=120)
+            ) as client,
+        ):
             await client.initialize()
             tools = (await client.list_tools()).tools
             assert {t.name for t in tools} == {
@@ -52,6 +58,7 @@ async def exercise(project):
             )
 
             async def call(tool, **values):
+                print(harness, tool, flush=True)
                 res = await client.call_tool(tool, values)
                 assert not res.isError, str(res.content)[:500]
                 return res.structuredContent
@@ -92,7 +99,7 @@ async def exercise(project):
                     diff["case_changes"] == []
                     and diff["metrics"][0]["delta_actual"] == 0
                 )
-            print(harness, "stdio passed")
+            print(harness, "stdio passed", flush=True)
 
 
 if __name__ == "__main__":
