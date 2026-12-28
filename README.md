@@ -100,7 +100,7 @@ Open `runs/stand-01/report.html`. Follow the assembly link to inspect the select
 
 ## Verification and scope
 
-The [verification workflow](.github/workflows/verification.yml) checks the documentation, dependencies and example inputs, runs the core suite offline and requires every engineering test to pass. It rebuilds both distributions, compares the archives and runs the cooling example from each extracted copy. See [the test plan](tools/test-plan.txt) and [release guide](docs/release.md).
+The [verification workflow](https://github.com/kunalmalvi/mechanical-machine-design/blob/main/.github/workflows/verification.yml) checks the documentation, dependencies and example inputs, runs the core suite offline and requires every engineering test to pass. It rebuilds both distributions, compares the archives and runs the cooling example from each extracted copy. See [the test plan](tools/test-plan.txt) and [release guide](docs/release.md).
 
 > [!IMPORTANT]
 > Results apply to the declared model and inputs. Review assumptions, uncertainty, physical tests and applicable standards before fabrication or operation. Keep PLC tests offline. External solvers and vendor tools require separate installation and qualification.
