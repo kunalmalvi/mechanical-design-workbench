@@ -3,3 +3,5 @@
 *.jpg -text
 *.pdf -text
 *.zip -text
+*.webp -text
+*.woff -text

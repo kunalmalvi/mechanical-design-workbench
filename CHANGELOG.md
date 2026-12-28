@@ -1,5 +1,10 @@
 # Change history
 
+## Unreleased
+
+- Redesigned the public workspace and README. Added guided briefs, local drafts, calculators, comparison by mandatory limits and a searchable handbook.
+- The website changes apply to the live site and main branch. Existing engineering models, release archives and study records are unchanged.
+
 ## 6.2.0
 
 - Renamed the portable skill, installed directories and software archives to `mechanical-design-workbench`. The installer can preserve the 6.1 directory in a separate backup.

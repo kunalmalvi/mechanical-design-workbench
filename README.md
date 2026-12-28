@@ -1,67 +1,145 @@
-# ![Mechanical Design Workbench](docs/workbench.svg)
+[![Mechanical Design Workbench — From a rough idea to a design you can check. Open the interactive workspace.](docs/media/workbench.jpg)](https://kunalmalvi.github.io/mechanical-design-workbench/)
 
-[![Engineering verification](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml) · [MIT license](LICENSE) · [Python 3.12](docs/installation.md) · [Release notes](CHANGELOG.md)
+<div align="center">
 
-**Bring an idea, a drawing or a problem you want to solve.** Mechanical Design Workbench gives an AI agent the instructions and tools to design parts and machines, run calculations, compare options and show you the evidence. You can also run the Python tools yourself.
+**[Open the workbench](https://kunalmalvi.github.io/mechanical-design-workbench/)**　·　**[Get the AI skill](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.2.0/mechanical-design-workbench-skill-6.2.0.zip)**　·　**[Read the handbook](docs/index.md)**　·　**[Download v6.2.0](https://github.com/kunalmalvi/mechanical-design-workbench/releases/tag/v6.2.0)**
 
-**[Try live examples](https://kunalmalvi.github.io/mechanical-design-workbench/)** · **[Download v6.2.0](https://github.com/kunalmalvi/mechanical-design-workbench/releases/tag/v6.2.0)** · [Use with an AI agent](#use-with-an-ai-agent) · [Run with Docker](#run-with-docker) · [Try Python](#quick-start)
+[![Engineering verification](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml)　[MIT license](LICENSE)　·　[Python 3.12](docs/installation.md)　·　[Signed builds](docs/release.md#verify-signed-provenance)
 
-## What would you like to do?
+</div>
 
-| Start with a question | What you can get back |
+**What would you build if you could test your ideas before cutting the first part?**
+
+Start with a sketch, a measurement or a question in everyday words. Mechanical Design Workbench helps you turn it into a plan, explore alternatives and see what could go wrong. With the local tools, you or your AI agent can build editable models, run simulations and check the files that come back.
+
+## Pick a starting point
+
+| [<img src="docs/media/design.webp" width="92" alt="">](https://kunalmalvi.github.io/mechanical-design-workbench/#design) | [<img src="docs/media/check.webp" width="92" alt="">](https://kunalmalvi.github.io/mechanical-design-workbench/#check) | [<img src="docs/media/fix.webp" width="92" alt="">](https://kunalmalvi.github.io/mechanical-design-workbench/#fix) | [<img src="docs/media/compare.webp" width="92" alt="">](https://kunalmalvi.github.io/mechanical-design-workbench/#compare) |
+| :---: | :---: | :---: | :---: |
+| **[Design something](https://kunalmalvi.github.io/mechanical-design-workbench/#design)** | **[Check a design](https://kunalmalvi.github.io/mechanical-design-workbench/#check)** | **[Fix a problem](https://kunalmalvi.github.io/mechanical-design-workbench/#fix)** | **[Compare options](https://kunalmalvi.github.io/mechanical-design-workbench/#compare)** |
+| What should it do? | Will it fit and last? | Why did it fail? | Which choice meets my limits? |
+
+**Try it in your browser.** No account, installation or API key required.
+
+- [**Describe your project**](https://kunalmalvi.github.io/mechanical-design-workbench/). Choose plain language or engineering detail. Answer what you know and keep the rest as open questions.
+- [**Change a number**](https://kunalmalvi.github.io/mechanical-design-workbench/#calculators). Explore weight, torque, power, speed, pressure, clearance and cost. See the formula and what happens when an input changes.
+- [**Make a decision**](https://kunalmalvi.github.io/mechanical-design-workbench/#compare). Compare up to four options against your own limits. A cheaper design that fails a requirement drops out. Ties and failed searches stay visible.
+- [**Take it with you**](https://kunalmalvi.github.io/mechanical-design-workbench/#plan). Add results to the plan, save a draft to reopen later or copy a brief for your AI agent.
+
+The browser uses local calculations and English keyword suggestions. Your entries stay in the tab until you save or share them. CAD generation, simulations and file reviews run in your own engineering environment.
+
+## What can you do with the full workbench?
+
+<table>
+<tr><td width="50%" valign="top">
+
+### Build a design you can edit
+
+Change a dimension and regenerate a part or assembly. Check interference through motion, reopen the exported solid and compare its geometry with the specification.
+
+[Parametric CAD](references/cad.md) · [Drawings and DXF](references/manufacturing.md) · [STEP and BOM](docs/recipes.md)
+
+</td><td width="50%" valign="top">
+
+### Find the condition that matters
+
+Explore force, vibration, temperature and flow. Compare predictions against hand calculations, known solutions or measurements. See which operating condition controls the result.
+
+[Simulation methods](references/analysis.md) · [Benchmarks](references/verification.md)
+
+</td></tr>
+<tr><td valign="top">
+
+### Learn from the options that failed
+
+Search a range of dimensions, materials or operating points. See why candidates were rejected. If the leading option fails a later check, the study can try the next eligible one.
+
+[Design studies](references/machine-studies.md) · [Search and verification](references/operations.md)
+
+</td><td valign="top">
+
+### See what it takes to make and maintain
+
+Trace tolerance build-up, assembly steps, cost, reliability and repair access. Record failure modes, safeguards and unresolved actions before a design review.
+
+[Materials and DFMEA](references/design.md) · [Design for X](references/dfx.md) · [Cost and assembly](references/dfx-tools.md)
+
+</td></tr>
+<tr><td valign="top">
+
+### Test the unexpected
+
+What if a sensor stops responding? Exercise controller logic offline, compare expected and actual signals, and record what still needs checking on the physical equipment.
+
+[PLC testing](references/plc.md) · [Electronics and firmware](references/toolchain.md)
+
+</td><td valign="top">
+
+### Follow the evidence
+
+Trace a finding to a drawing, PDF page or moment in a test video. Compare revisions, inspect changed margins and verify whether an exported file has changed.
+
+[Inspect evidence](references/inspection.md) · [Compare revisions](references/workspace.md#revisions-and-independent-evidence)
+
+</td></tr>
+</table>
+
+**Have a different problem?** Start with the function, interfaces and limits in the [general design guide](references/general-design.md). You can write a project-specific calculation, geometry model or test when the supplied examples do not fit. The [architecture guide](docs/architecture.md) explains how to extend the tools.
+
+## Give your AI agent an engineering task
+
+Copy this into an agent with access to your project and the workbench. Replace the first line with your own question or use the brief from the [project planner](https://kunalmalvi.github.io/mechanical-design-workbench/).
+
+```text
+I want to make this design lighter without losing strength or making it harder to repair.
+
+Use mechanical-design-workbench. First explain how the design works and
+what needs to stay fixed. Ask about missing inputs that could change the choice.
+Compare at least two practical options under the same conditions.
+Run the available checks and independently verify the most important result.
+Show me what failed, what changed and what still needs a physical test.
+Return the editable files and the commands needed to repeat the work.
+```
+
+A useful review should let someone else **repeat the calculation, inspect the model and challenge the choice**. The [recorded workflow](references/workspace.md) keeps inputs, trials, checks and outstanding actions together. A design can meet every modeled limit and still have an open review hold.
+
+| Ask for | Inspect |
 | --- | --- |
-| **“Can we build this?”** | A design brief, alternative concepts, editable models and a list of missing information. |
-| **“Will it fit, move and hold up?”** | Clearance and motion checks, strength calculations and a comparison of the conditions that matter most. |
-| **“Why is it getting hot, vibrating or failing?”** | A review of drawings, simulation results or test footage, likely causes and a test to tell them apart. |
-| **“Can we make it simpler or less expensive?”** | Options compared by material use, part count, manufacturing effort, cost and service access. |
-| **“What happens if a sensor or actuator fails?”** | Offline control tests, expected responses and a record of what still needs checking on the actual equipment. |
-| **“What changed, and is it ready for review?”** | A comparison between revisions, a parts list, supporting files and unresolved risks. |
+| **A model you can change** | Source parameters, exported geometry, assembly viewer and parts list |
+| **A decision you can explain** | Selected dimensions, rejected trials, limiting loads, margin and uncertainty |
+| **A manufacturing review** | Drawings, cut profile, tolerances, cost assumptions and outstanding risks |
+| **A repeatable check** | Input snapshot, solver identity, run receipt and revision comparison |
 
-Start with a single question or work through a complete system. The [design guide](references/general-design.md) explains how to choose or build a model for a new problem.
+The [inspection cover study](assets/cases/design-panel.json) demonstrates the drawing and manufacturing workflow. The [interactive lab](https://kunalmalvi.github.io/mechanical-design-workbench/#lab) lets you try three smaller calculations immediately.
 
 ## Use with an AI agent
 
-**Want your agent to run and check a study?** [Connect the local MCP server](docs/agents.md#connect-the-local-tool-server) to Codex, Claude Code, Cursor or VS Code with Copilot. Your project controls which inputs can run. Ask the agent to compare revisions, explain failed candidates and show the original evidence.
+**[Choose your agent and get the setup command →](https://kunalmalvi.github.io/mechanical-design-workbench/#install)**
 
-**Upgrading from 6.1?** [Preserve your project’s existing skill](docs/agents.md#migrate-from-61) before installing the renamed folder.
+| You have | Start here |
+| --- | --- |
+| A compatible skills directory | Extract the [portable skill ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.2.0/mechanical-design-workbench-skill-6.2.0.zip) and [set up your runtime](docs/installation.md). |
+| Codex, Claude Code, Cursor or VS Code with Copilot | Get the [full source ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.2.0/mechanical-design-workbench-source-6.2.0.zip) and [connect local tools using MCP](docs/agents.md#connect-the-local-tool-server). |
+| A checkout of this repository | Open the folder with your agent. Start with [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) or [SKILL.md](SKILL.md). |
+| An existing 6.1 installation | [Back up and migrate the old directory](docs/agents.md#migrate-from-61). Keep older evidence with its original software. |
 
-**Already have a skills directory?** Download the [portable skill ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.2.0/mechanical-design-workbench-skill-6.2.0.zip) and extract it there. For the installer, tests and handbook, choose the [full source ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.2.0/mechanical-design-workbench-source-6.2.0.zip). [Check your downloads](docs/release.md#download-a-release) before use.
+[Verify the downloads](docs/release.md#verify-signed-provenance) before installation. The local server can inspect a project and prepare a plan by default. Running a study requires explicit permission for the reviewed inputs.
 
-**Working in this repository?** Open it in a coding agent with file and terminal access. Follow [setup](docs/installation.md), then ask the agent to use [SKILL.md](SKILL.md). The repository includes [AGENTS.md](AGENTS.md) and [Claude Code instructions](CLAUDE.md).
+<details>
+<summary><strong>Install only the skill files into an existing project</strong></summary>
 
-**Working in your own project?** From a checkout of this repository, replace the path below with your existing project directory. Choose one command.
+From the source directory, choose the command for your agent. Replace the example path with your project directory.
 
 ```bash
-# Codex
 python3.12 tools/install_skill.py --project /path/to/project --harness codex
-
-# Claude Code
 python3.12 tools/install_skill.py --project /path/to/project --harness claude
-
-# Cursor
 python3.12 tools/install_skill.py --project /path/to/project --harness cursor
-
-# GitHub Copilot
 python3.12 tools/install_skill.py --project /path/to/project --harness copilot
 ```
 
-The installer copies the skill into your project and preserves existing customizations by stopping on differences. [Set up the runtime and verify the installation](docs/agents.md). The agent needs the relevant libraries and tools to perform the work.
+The installer preserves existing customizations by stopping on differences. [Check the installation and prepare the engineering tools](docs/agents.md).
 
-### Give your agent a starting point
-
-Paste this request alongside a design brief or files you want reviewed.
-
-```text
-Use mechanical-design-workbench to help me improve this design.
-Start by explaining what it must do and what we can change.
-Identify any missing information that could change the decision.
-Compare practical options under the same conditions. Run the relevant
-checks and independently verify the most important result.
-Show me what you recommend, why other options fell short, and what
-still needs testing. Include the editable files and how to rerun the work.
-```
-
-No project files yet? [Try a complete example prompt](docs/agents.md#give-the-agent-a-useful-brief). If no option meets the requirements, the agent should explain why and keep the failed trials for review.
+</details>
 
 ## Run with Docker
 
@@ -71,7 +149,7 @@ Explore the [example studies](#example-studies) without setting up Python. This 
 docker run --rm --network none ghcr.io/kunalmalvi/mechanical-design-workbench:6.2.0 examples
 ```
 
-[Run a study and save the report](docs/release.md#run-the-container) · [View the package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-design-workbench)
+[Run a study and save the report](docs/release.md#run-the-container) · [View the package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-design-workbench/1860217294?tag=6.2.0)
 
 The image includes the core numerical tools for Linux x86-64. For CAD, finite element analysis and PLC compilation, follow the [engineering setup](docs/installation.md).
 
@@ -106,21 +184,9 @@ Use a fresh output directory for each calculation. The `--details` option return
 
 </details>
 
-## What comes back from a study?
-
-A [recorded study](references/workspace.md) keeps the original inputs, every trial, the chosen option and the checks behind it together. Open `index.html` in the run folder to see the governing loads, independent comparisons and unresolved questions.
-
-| Start here | What the tool produces |
-| --- | --- |
-| [Engineering brief](references/workspace.md#start-a-study) | Candidate disciplines, quantities tied to source text and missing assumptions to review |
-| [Manufacturing example](assets/cases/design-panel.json) | Checked STEP model, parts list, general arrangement, dimensioned drawing, DXF, tolerance stack, cost and DFMEA register |
-| [Design revision](references/workspace.md#revisions-and-independent-evidence) | Changes to inputs, selected parameters, margins, load cases and review holds |
-
-[Browse the engineering handbook](docs/index.md) · [Verify signed downloads](docs/release.md#verify-signed-provenance)
-
 ## Example studies
 
-Choose a case to explore. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
+These nine exercises show how to ask different engineering questions. [Explore the methods](docs/index.md) or choose a case to reproduce. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
 
 | Study | Engineering question | Profile |
 | --- | --- | --- |
@@ -159,4 +225,4 @@ The [verification workflow](https://github.com/kunalmalvi/mechanical-design-work
 
 A useful contribution starts with a reproducible engineering question. Include units, an independent reference and an acceptance tolerance. See [contributing](CONTRIBUTING.md), [architecture](docs/architecture.md) and the [case schema](assets/schemas/design.schema.json). Use the [private reporting process](SECURITY.md) for sensitive issues.
 
-The project’s original code, documentation and examples are available under the [MIT License](LICENSE). Third-party tools, datasets, standards and supplier material retain their own terms. See [design references](references/manufacturing.md#design-references) for related work.
+The project’s original code, documentation and examples are available under the [MIT License](LICENSE). The bundled Inter font uses the [SIL Open Font License](docs/media/OFL.txt). Third-party tools, datasets, standards and supplier material retain their own terms. See [design references](references/manufacturing.md#design-references) for related work.

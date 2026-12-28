@@ -26,11 +26,14 @@
 !tools/suite.py
 !tools/test-plan.txt
 !LICENSE
-!docs/workbench.svg
+!docs/*.svg
+!docs/*.css
+!docs/*.js
+!docs/media/
+!docs/media/**
 !AGENTS.md
 !CLAUDE.md
 !engineering.lock
 !tools/install_skill.py
 !tools/skill-files.txt
 !docs/index.html
-!docs/studies.js

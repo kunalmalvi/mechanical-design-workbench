@@ -1,74 +1,445 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Open mechanical design tools for engineers and AI agents. Explore load cases, editable CAD and traceable design decisions.">
-<title>Mechanical Design Workbench · Engineering handbook</title>
-<style>
-:root{--navy:#092437;--ink:#143147;--soft:#536b7c;--teal:#006e67;--line:#d6e2e5;--paper:#f2f6f6}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,sans-serif}
-a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:4px}a:hover{color:#113b5b}h1,h2,h3,p{margin:0 0 14px}
-h1,h2,h3{line-height:1.13;letter-spacing:-.035em;text-wrap:balance}h1{font-size:clamp(2.3rem,5vw,4.6rem);max-width:16ch}
-h2{font-size:clamp(1.7rem,3.3vw,2.6rem)}h3{font-size:1.4rem}header,footer{background:var(--navy);color:#f5fcfc}
-.wrap{max-width:1180px;width:91%;margin:auto}nav,.links,#switch,.row,footer .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-nav,footer .wrap{justify-content:space-between;padding:22px 0}nav{border-bottom:1px solid #335165}nav a,footer a,header a{color:#d0efed}
-header a:hover,footer a:hover{color:white}nav strong{display:flex;align-items:center;gap:10px;letter-spacing:-.03em}nav svg{width:30px}
-.hero{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:5%;padding:64px 0 74px}
-.hero p{color:#c9d9e2;font-size:1.12rem;max-width:49ch;margin:24px 0 32px}
-.hero figure{margin:0;position:relative;background:repeating-linear-gradient(0deg,#17405855 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,#17405855 0 1px,transparent 1px 28px);border:1px solid #34536a;border-radius:12px;overflow:hidden}
-figure img{display:block;width:100%;aspect-ratio:1.33;object-fit:cover;object-position:right center}
-figcaption{font-size:.83rem;color:#cae1e5;padding:12px 18px;border-top:1px solid #335165}
-.kicker{font:700 .76rem/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;color:var(--teal);margin-bottom:16px}
-header .kicker{color:#64dace}.button,button{cursor:pointer;font:inherit;font-weight:650;padding:10px 17px;border-radius:7px;text-decoration:none;border:1px solid var(--line);background:white;color:var(--ink)}
-.button{background:#67e3cf;color:#092c3a;border:none}header .button:hover{background:#aff9eb;color:#092c3a}
-main>section{padding:55px 0}button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
-.row{justify-content:space-between;margin-bottom:22px}.row h2{margin:0}#switch{gap:6px}
-#switch button:hover,#reset:hover{border-color:var(--teal)}.lab{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 40px #0e394508}
-.grid{display:grid;grid-template-columns:38% 62%}.controls,.results{padding:clamp(18px,3vw,34px)}
-.controls{border-right:1px solid var(--line)}.controls p,details p,.card p,#formula{color:var(--soft)}
-label{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin:24px 0 4px}
-output{color:var(--teal);font-variant-numeric:tabular-nums}input{width:100%;accent-color:var(--teal);min-height:25px;margin:0}
-#reset{font-size:.86rem;padding:6px 14px;margin:20px 0 0}.data{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.95rem}
-th,td{padding:13px 9px;border-bottom:1px solid var(--line)}th{font-size:.8rem;color:var(--soft)}.chosen{background:#dff7f0;color:#00524d;font-weight:700}
-#choice{color:var(--teal);font-size:1.8rem;margin:3px 0 16px;font-weight:700;letter-spacing:-.03em}#choice[data-empty=true]{color:#983918}
-.results .kicker{margin-bottom:2px}details{border-top:1px solid var(--line);padding:20px 30px}summary{cursor:pointer;font-weight:650}details p{margin-top:14px}
-code,pre{font: .91rem/1.6 ui-monospace,monospace}pre{background:var(--navy);color:#daf6ee;padding:20px;overflow:auto;border-radius:10px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}.card{background:white;border:1px solid var(--line);padding:25px;border-radius:12px;display:flex;flex-direction:column}.card a{margin-top:auto;font-weight:650}
-#guides{padding-top:12px}.aside{font-size:.88rem;margin-top:16px;color:var(--soft)}footer{font-size:.9rem}
-@media(max-width:850px){.grid,.hero,.cards{grid-template-columns:1fr}.hero{padding:35px 0;gap:30px}.hero figure{max-width:510px}.controls{border:0;border-bottom:1px solid var(--line)}h1{max-width:none}.links{gap:14px}main>section{padding:35px 0}nav{gap:14px}#switch button{font-size:.9rem;padding:8px 13px}}
-</style>
-<script defer src="studies.js"></script>
-</head>
-<body>
-<header><div class="wrap">
-<nav><strong><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#68ddcb" stroke-width="2"><path d="M16 2 29 9v14l-13 7-13-7V9z"/><circle cx="16" cy="16" r="6"/><path d="M16 6v5m0 10v5M6 16h5m10 0h5"/></g></svg>Mechanical Design Workbench</strong><div class="links"><a href="#lab">Try a study</a><a href="#guides">Guides</a><a href="https://github.com/kunalmalvi/mechanical-design-workbench">GitHub ↗</a></div></nav>
-<section class="hero"><div><div class="kicker">Engineering handbook &nbsp; / &nbsp; 6.2.0</div>
-<h1>What changes the design decision?</h1>
-<p>Change a load, a tolerance or a temperature. See which options still work, then use the same methods in a project with your AI agent or Python.</p>
-<div class="links"><a class="button" href="#lab">Explore examples ↓</a><a href="https://github.com/kunalmalvi/mechanical-design-workbench/releases/tag/v6.2.0">Get the workbench</a></div></div>
-<figure><img src="workbench.svg" alt="Exploded mechanical section, calculation mesh and response curve"><figcaption>From geometry and calculations to a traceable review.</figcaption></figure></section></div></header>
-<main class="wrap">
-<section id="lab"><div class="row"><h2>Design studies</h2><div id="switch" role="group" aria-label="Select a calculation"><button>Cooling</button><button>Fit</button><button>Strength</button></div></div>
-<noscript>Enable JavaScript to use the calculators. The written guides below work without it.</noscript>
-<div class="lab"><div class="grid">
-<section class="controls"><h3 id="title"></h3><p id="question"></p>
-<label for="x0"><span id="label0"></span><output id="v0" for="x0"></output></label><input type="range" id="x0">
-<label for="x1"><span id="label1"></span><output id="v1" for="x1"></output></label><input type="range" id="x1">
-<button id="reset">Restore defaults</button></section>
-<section class="results"><div class="kicker">Selected option</div><div id="choice" aria-live="polite"></div>
-<div class="data" tabindex="0" role="region" aria-label="Calculated options"><table><thead><tr><th>Option</th><th id="metric">Value</th><th>Margin</th><th>Decision</th></tr></thead><tbody id="records"></tbody></table></div></section>
-</div><details><summary>Assumptions, equations and source case</summary><p id="describe"></p><p id="formula"></p><a id="case">Open the original Python input on GitHub ↗</a></details></div>
-<p class="aside">These educational calculations run in your browser. Decisions use unrounded values. The complete engineering studies require the local tools and a review of your actual operating conditions.</p>
-</section>
-<section id="guides"><div class="kicker">Field guides</div><h2>Bring your own project</h2>
-<div class="cards">
-<article class="card"><h3>Connect your agent</h3><p>Install project instructions and configure a local tool server for Codex, Claude Code, Cursor or VS Code with Copilot.</p><a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/docs/agents.md">Agent setup →</a></article>
-<article class="card"><h3>Run a calculation</h3><p>Choose a runtime, check the installed libraries and reproduce a known result before you use a new model.</p><a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/docs/installation.md">Installation →</a></article>
-<article class="card"><h3>Compare revisions</h3><p>Retain independent receipts, check each load case and identify what changed between two designs.</p><a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/references/workspace.md">Study workflow →</a></article>
-<article class="card"><h3>Prepare drawings</h3><p>Measure reopened solids, inspect holes and compare manufacturing rules against a checked cut profile.</p><a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/references/manufacturing.md">Manufacturing →</a></article>
-<article class="card"><h3>Investigate failures</h3><p>Review material assumptions, tolerance budgets and failure modes alongside test evidence.</p><a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/references/design.md">Engineering review →</a></article>
-<article class="card"><h3>Explore all methods</h3><p>Find modelling, simulation, PLC, inspection and design-for-X workflows by the decision you need to make.</p><a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/docs/index.md">Complete handbook →</a></article>
-</div></section></main>
-<footer><div class="wrap"><span>Mechanical Design Workbench · MIT</span><a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/docs/release.md">Verify a signed release ↗</a></div></footer>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Plan a mechanical project in plain language. Explore a moving assembly, calculate with your own numbers, compare ideas and prepare a brief for an AI agent."
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:title" content="Mechanical Design Workbench" />
+    <meta
+      property="og:description"
+      content="From a rough idea to a design you can check. Free, open-source tools for mechanical projects."
+    />
+    <meta
+      property="og:image"
+      content="https://kunalmalvi.github.io/mechanical-design-workbench/media/workbench.jpg"
+    />
+    <title>Mechanical Design Workbench</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="site.css" />
+    <script defer src="workspace.js"></script>
+    <script defer src="calculators.js"></script>
+    <script defer src="studies.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#workspace"
+          ><img width="36" height="38" src="mark.svg" alt="" />Mechanical Design Workbench</a
+        >
+        <nav aria-label="Main">
+          <a href="#workspace">Workspace</a><a href="#calculators">Calculators</a
+          ><a href="#compare">Compare</a><a href="#guides">Guides</a>
+        </nav>
+        <div class="headlinks">
+          <a class="git" aria-label="GitHub" href="https://github.com/kunalmalvi/mechanical-design-workbench"
+            ><i data-icon="git"></i>GitHub</a
+          ><a class="btn primary small" href="#install">Get the skill <i data-icon="download"></i></a>
+        </div>
+      </div>
+    </header>
+    <noscript
+      ><p class="wrap">
+        Enable JavaScript for the interactive tools or
+        <a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/docs/index.md"
+          >read the engineering handbook</a
+        >.
+      </p></noscript
+    >
+    <main id="main" tabindex="-1">
+      <div id="workspace" class="page">
+        <div class="hero">
+          <div class="wrap split">
+            <div class="intro">
+              <div class="eyebrow"><span class="signal"></span>Open-source engineering</div>
+              <h1>What are you<br /><span>working on?</span></h1>
+              <p>
+                Describe an idea, a design or a problem. Get a step-by-step plan you can use yourself or share
+                with an AI agent.
+              </p>
+              <form id="start">
+                <label class="sr" for="idea">Describe your project in your own words</label>
+                <textarea
+                  id="idea"
+                  spellcheck="false"
+                  rows="2"
+                  maxlength="6000"
+                  placeholder="I want to build a folding desk for a small space…"
+                ></textarea>
+                <div class="line">
+                  <button type="button" id="example" class="bare">
+                    <i data-icon="shuffle"></i>Try an example</button
+                  ><button class="btn primary" type="submit">Build my plan <i data-icon="arrow"></i></button>
+                </div>
+              </form>
+              <div class="notice">
+                <i data-icon="lock"></i>No sign-up. Work stays in this tab.<button
+                  class="bare link"
+                  id="open"
+                >
+                  Open draft
+                </button>
+              </div>
+              <input type="file" id="import" accept=".json,application/json" hidden />
+              <p class="hint invalid" id="import-error" role="alert"></p>
+            </div>
+            <figure class="assembly">
+              <div class="stage">
+                <svg class="draft" viewBox="0 0 700 588" fill="none" aria-hidden="true">
+                  <g stroke="#9eb5d6" stroke-width="1" stroke-dasharray="9 5 2 5">
+                    <path d="M8 497 684 91M214 180l200 337M49 320 359 134M319 543l290-174" />
+                    <ellipse rx="109" ry="182" transform="translate(220 367) rotate(-31)" />
+                    <ellipse rx="110" ry="180" transform="translate(550 164) rotate(-31)" />
+                  </g>
+                  <g stroke="#7e9fcf" stroke-width="1.3">
+                    <path
+                      d="M106 150h14m-7-7v14M481 460h14m-7-7v14M358 56h14m-7-7v14M639 351h14m-7-7v14M318 532h14m-7-7v14M60 448h14m-7-7v14"
+                    />
+                  </g>
+                </svg>
+                <img
+                  id="drive"
+                  alt="Exploded view of a planetary gearbox with a blue ring, three gears, output shaft and fasteners"
+                  src="media/drive-10.webp"
+                  width="1240"
+                  height="1042"
+                  fetchpriority="high"
+                />
+                <div class="labels">
+                  <svg class="leaders" viewBox="0 0 700 588" fill="none" aria-hidden="true">
+                    <g stroke="currentColor" stroke-width="1.35">
+                      <path d="M430 164 331 65H213M300 246 219 165H112M275 398l98 89h113" />
+                    </g>
+                    <g fill="currentColor" stroke="white" stroke-width="2">
+                      <circle cx="430" cy="164" r="5" />
+                      <circle cx="300" cy="246" r="5" />
+                      <circle cx="275" cy="398" r="5" />
+                    </g>
+                  </svg>
+                  <button class="part" data-part="0">Ring gear</button
+                  ><button class="part" data-part="1">Planet gears</button
+                  ><button class="part" data-part="2">Front plate</button>
+                </div>
+                <div class="tip" hidden>
+                  <button class="bare" aria-label="Close explanation" id="tipclose">
+                    <i data-icon="x"></i></button
+                  ><strong></strong>
+                  <p></p>
+                </div>
+              </div>
+              <figcaption>
+                <button id="play" class="bare"><i data-icon="play"></i><span>Assemble</span></button>
+                <input
+                  type="range"
+                  aria-label="Gearbox separation"
+                  min="0"
+                  max="10"
+                  step="1"
+                  value="10"
+                  id="separation"
+                />
+                <button class="bare" id="about" aria-label="About the illustration">
+                  <i data-icon="info"></i>
+                </button>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+        <section class="wrap section tasks">
+          <div class="line">
+            <h2>Start with a task</h2>
+            <a href="#guides">Browse all guides <i data-icon="arrow"></i></a>
+          </div>
+          <div class="taskgrid" id="tasks"></div>
+        </section>
+        <section class="wrap section tools">
+          <h2>Work with your own numbers</h2>
+          <div class="toolgrid">
+            <a href="#calculators"
+              ><i data-icon="calculator"></i>
+              <h3>Quick calculations</h3>
+              <p>Estimate weight, movement, power, cost and more. Change units as you go.</p>
+              <span>Open calculators →</span></a
+            >
+            <a href="#compare"
+              ><i data-icon="compare"></i>
+              <h3>Compare alternatives</h3>
+              <p>Set your own limits, rule out unsuitable choices and see which option leads.</p>
+              <span>Compare options →</span></a
+            >
+            <a href="#lab"
+              ><i data-icon="tune"></i>
+              <h3>Explore a worked example</h3>
+              <p>Move a slider to see how a change in temperature, fit or force affects the result.</p>
+              <span>Try the interactive lab →</span></a
+            >
+          </div>
+        </section>
+      </div>
+
+      <section class="page wrap inner" id="plan" hidden>
+        <a class="back" href="#workspace">← Workspace</a>
+        <div class="line plan-head">
+          <h1>Your project plan</h1>
+          <div class="actions">
+            <button id="saveDraft" class="btn">Save draft</button
+            ><button id="fresh" class="bare link">New project</button>
+          </div>
+        </div>
+        <p class="lead">
+          Start with what you know. Select what matters or try keyword suggestions in English. Save a draft
+          before closing this tab.
+        </p>
+        <div class="columns">
+          <div class="sheet">
+            <label for="brief">What are you working on?</label
+            ><textarea
+              rows="4"
+              spellcheck="false"
+              id="brief"
+              maxlength="6000"
+              placeholder="Describe the idea or the problem in your own words."
+            ></textarea>
+            <div class="line">
+              <label for="task">Your goal</label
+              ><button class="bare link" id="rescan"><i data-icon="refresh"></i>Suggest again</button>
+            </div>
+            <select id="task"></select>
+            <fieldset>
+              <legend>What might matter?</legend>
+              <div id="chips"></div>
+            </fieldset>
+            <button class="bare link jump" id="jump">Jump to next steps ↓</button>
+            <h2>Fill in what you know</h2>
+            <p>Skip any question. It will stay open in the brief.</p>
+            <div id="questions"></div>
+            <div id="notes"></div>
+          </div>
+          <div class="summary sheet" tabindex="-1" id="summary">
+            <div class="line">
+              <h2>Next steps</h2>
+              <select id="level" aria-label="Explanation level">
+                <option value="plain">Plain language</option>
+                <option value="detail">Engineering detail</option>
+              </select>
+            </div>
+            <ol id="steps"></ol>
+            <div id="related"></div>
+            <div class="actions">
+              <button id="copy" class="btn primary"><i data-icon="copy"></i>Copy AI brief</button
+              ><button class="btn" id="download"><i data-icon="download"></i>Save plan</button>
+            </div>
+            <p class="hint" id="feedback" role="status"></p>
+            <details>
+              <summary>Preview the full brief</summary>
+              <textarea class="readback" readonly id="preview" aria-label="Full brief" rows="12"></textarea>
+            </details>
+            <p class="hint">
+              Saved as plain text. Copy the brief to a <a href="#install">connected AI agent</a> for modeling
+              or simulation. Check the assumptions first.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page wrap inner" id="calculators" hidden>
+        <a class="back" href="#workspace">← Workspace</a>
+        <h1>Quick calculations</h1>
+        <p class="lead">
+          Try the starting values or replace them with your own. The answer updates as you type.
+        </p>
+        <div class="pills" id="calc-menu"></div>
+        <div class="columns">
+          <div class="sheet" id="inputs">
+            <h2 id="calc-question"></h2>
+            <div id="fields"></div>
+            <button id="clearCalc" class="bare link"><i data-icon="refresh"></i>Restore example</button>
+          </div>
+          <div class="sheet result">
+            <div class="eyebrow" id="result-name"></div>
+            <output id="answer" aria-live="polite"></output>
+            <div id="extra"></div>
+            <div id="whatif" hidden></div>
+            <h3>How it works</h3>
+            <p id="equation"></p>
+            <p id="limits"></p>
+            <div class="actions">
+              <button class="btn primary" id="addCalc">Add to my plan <i data-icon="arrow"></i></button
+              ><button class="btn" id="saveCalc">Save result</button>
+            </div>
+          </div>
+        </div>
+        <p class="hint">
+          Want to see what works across several conditions? <a href="#lab">Explore the interactive lab →</a>
+        </p>
+      </section>
+
+      <section class="page wrap inner" id="compare" hidden>
+        <a class="back" href="#workspace">← Workspace</a>
+        <h1>Compare your options</h1>
+        <p class="lead">
+          Name the options and enter the same units across each row. Choose your priority. A failed limit
+          rules an option out, even if it wins on price.
+        </p>
+        <div class="sheet">
+          <div class="line">
+            <h2>Your decision table</h2>
+            <button id="compareReset" class="bare link"><i data-icon="refresh"></i>Restore example</button>
+          </div>
+          <p>
+            Start with the example below or <button class="bare link" id="blank">start blank</button>. Leave
+            limits empty for preferences. Limits include the boundary.
+          </p>
+          <div id="comparison"></div>
+          <div class="actions">
+            <button class="btn" id="newRow">+ Measurement</button
+            ><button class="btn" id="newOption">+ Option</button>
+          </div>
+          <div class="outcome">
+            <h3 id="winner" aria-live="polite"></h3>
+            <div id="breakdown"></div>
+          </div>
+          <div class="actions">
+            <button id="addCompare" class="btn primary">Add to my plan <i data-icon="arrow"></i></button
+            ><button id="saveCompare" class="btn">Save comparison</button>
+          </div>
+        </div>
+        <p class="hint">
+          This comparison uses only your entries. Check every mandatory requirement and any conflicting
+          evidence before choosing a design.
+        </p>
+      </section>
+
+      <section id="lab" class="page wrap inner" hidden>
+        <a class="back" href="#calculators">← Calculators</a>
+        <h1>Interactive lab</h1>
+        <p class="lead">
+          Try three worked examples. Move the sliders and watch which options still meet the limits.
+        </p>
+        <div class="pills" id="switch" role="group" aria-label="Select a calculation">
+          <button>Cooling</button><button>Fit</button><button>Strength</button>
+        </div>
+        <div class="sheet">
+          <div class="columns">
+            <section class="controls">
+              <h2 id="title"></h2>
+              <p id="question"></p>
+              <label for="x0"><span id="label0"></span><output id="v0" for="x0"></output></label
+              ><input type="range" id="x0" />
+              <label for="x1"><span id="label1"></span><output id="v1" for="x1"></output></label
+              ><input type="range" id="x1" />
+              <button id="reset" class="bare link"><i data-icon="refresh"></i>Restore defaults</button>
+            </section>
+            <section class="results">
+              <div class="eyebrow">Selected option</div>
+              <div id="choice" aria-live="polite"></div>
+              <div class="data" tabindex="0" role="region" aria-label="Calculated options">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Option</th>
+                      <th id="metric">Value</th>
+                      <th>Margin</th>
+                      <th>Decision</th>
+                    </tr>
+                  </thead>
+                  <tbody id="records"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+          <details>
+            <summary>Assumptions, equations and source case</summary>
+            <p id="describe"></p>
+            <p id="formula"></p>
+            <a id="case">Open the original Python input on GitHub ↗</a>
+          </details>
+        </div>
+        <p class="hint">
+          These educational examples use unrounded values for decisions. Use your actual data and check the
+          model before drawing engineering conclusions.
+        </p>
+      </section>
+
+      <section class="page wrap inner" id="guides" hidden>
+        <a class="back" href="#workspace">← Workspace</a>
+        <h1>Explore the handbook</h1>
+        <p class="lead">Find a starting point by topic, task or tool. The complete guides open on GitHub.</p>
+        <input
+          type="search"
+          id="search"
+          aria-label="Search guides"
+          placeholder="Search for drawings, vibration, cost, PLC, CAD…"
+        />
+        <div id="guide-results" class="toolgrid"></div>
+      </section>
+
+      <section class="page wrap inner" id="install" hidden>
+        <a class="back" href="#workspace">← Workspace</a>
+        <h1>Bring the workbench to your AI agent</h1>
+        <p class="lead">
+          Use the browser tools on their own, or install the open-source skill to run engineering software in
+          a project you control.
+        </p>
+        <div class="columns">
+          <div class="sheet">
+            <h2>Install the portable skill</h2>
+            <p>
+              For a compatible agent that already has a skills directory, extract the verified skill ZIP
+              there. Your agent still needs a shell and the tools for your project.
+            </p>
+            <a
+              class="btn primary"
+              href="https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.2.0/mechanical-design-workbench-skill-6.2.0.zip"
+              ><i data-icon="download"></i>Download skill · v6.2.0</a
+            >
+            <p><a data-doc="docs/release.md#verify-signed-provenance">Verify your download →</a></p>
+            <p><a data-doc="docs/agents.md#migrate-from-61">Updating from 6.1 →</a></p>
+          </div>
+          <div class="sheet">
+            <h2>Connect local tools</h2>
+            <p>
+              From the full source folder with Python 3.12, replace the example path with your existing
+              project directory.
+            </p>
+            <label for="agent">Choose your agent</label
+            ><select id="agent">
+              <option value="codex">Codex</option>
+              <option value="claude">Claude Code</option>
+              <option value="cursor">Cursor</option>
+              <option value="copilot">VS Code + Copilot</option>
+            </select>
+            <pre id="command"></pre>
+            <a
+              href="https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.2.0/mechanical-design-workbench-source-6.2.0.zip"
+              >Get source ZIP ↗</a
+            >
+            · <a data-doc="docs/agents.md#connect-the-local-tool-server">Follow setup ↗</a>
+          </div>
+        </div>
+        <p class="hint">
+          Local tools can inspect and plan. Solves need explicit permission for the reviewed input. CAD, FEA
+          and PLC require the <a data-doc="docs/installation.md#engineering">engineering setup</a>.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div>
+          <strong>Mechanical Design Workbench</strong>
+          <p>Review assumptions and validate real designs before fabrication or use.</p>
+        </div>
+        <div class="actions">
+          <a data-doc="docs/workspace.md">Workspace help</a><a data-doc="LICENSE">MIT license</a
+          ><a data-doc="CONTRIBUTING.md">Contribute</a
+          ><a href="https://github.com/kunalmalvi/mechanical-design-workbench/releases">Releases ↗</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

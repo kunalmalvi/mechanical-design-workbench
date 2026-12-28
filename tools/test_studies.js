@@ -23,3 +23,5 @@ assert.equal(evaluateStudy(2,1000,11).rows[2].value,"10.00 MPa / 3.00 µm");
 assert.equal(evaluateStudy(2,1800,6).selected,-1);
 assert.throws(()=>evaluateStudy(0,NaN,66),RangeError);
 console.log("All three interactive examples and slider domains passed.");
+
+require("./test_workspace");

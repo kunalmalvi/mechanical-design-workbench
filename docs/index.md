@@ -2,7 +2,7 @@
 
 [Repository overview](../README.md) · [Skill entry point](../SKILL.md) · [Worked examples](recipes.md) · [Release history](../CHANGELOG.md)
 
-[Try interactive studies](https://kunalmalvi.github.io/mechanical-design-workbench/) · [Local agent tools](agents.md#connect-the-local-tool-server) · [Revision workflow](../references/workspace.md)
+[Browser workspace](https://kunalmalvi.github.io/mechanical-design-workbench/) · [Interactive studies](https://kunalmalvi.github.io/mechanical-design-workbench/#lab) · [Using the workspace](workspace.md) · [Local agent tools](agents.md#connect-the-local-tool-server) · [Revision workflow](../references/workspace.md)
 
 ## Start with the decision
 
