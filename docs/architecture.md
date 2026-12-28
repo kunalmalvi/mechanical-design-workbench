@@ -1,0 +1,59 @@
+# Architecture and extensions
+
+The software runs as local processes. A study is a bounded calculation over explicit inputs. A project is a sequence of evidence reviews. You can use a single calculation independently. See [operations](../references/operations.md) for commands.
+
+```mermaid
+flowchart TD
+    A["Define function, interfaces and load cases"] --> B["Specify variables, limits and objectives"]
+    B --> C["Freeze a contract for controlled work"]
+    B --> D["Run an exploratory study"]
+    C --> E["Screen candidates across loads"]
+    D --> E
+    E --> F{"Feasible candidate?"}
+    F -->|No| G["Retain rejected trials and reasons"]
+    F -->|Yes| H["Check the highest ranked remaining option"]
+    H -->|Rejected| I{"More options?"}
+    I -->|Yes| H
+    I -->|No| G
+    H -->|Accepted| J["Repeat screening and verify records"]
+    J --> K["Review the selected configuration and submit evidence"]
+```
+
+## Responsibilities
+
+| Layer | Implementation | Contract |
+| --- | --- | --- |
+| Automation | [machine.py](../scripts/machine.py) | One design case, a fresh destination, optional independent contract and machine-readable outcome |
+| File handling | [caseio.py](../scripts/caseio.py) | Strict JSON, dependencies, script hashes and a completion manifest |
+| Exploration | [design.py](../scripts/design.py) and [engineering_math.py](../scripts/engineering_math.py) | Dimensioned expressions, discrete alternatives, load cases, registered adapters and ordered objectives |
+| Geometry | [assembly.py](../scripts/assembly.py) | Configured articles, assembly checks and exchange evidence |
+| Evidence | [identity.py](../scripts/identity.py) and [runcheck.py](../scripts/runcheck.py) | Compare inputs, output inventory and reported decisions with recorded checks |
+| Revision and measurement | [design_audit.py](../scripts/design_audit.py) | Review changes or compare observations with predictions |
+| Handoff | [project.py](../scripts/project.py) | Sequential reviews, evidence history, stale decisions and the current ledger |
+
+## Data and decision model
+
+The [study schema](../assets/schemas/design.schema.json) checks structure. Runtime validation handles formulas, quantities, solver fields and allowed combinations. The number of candidate designs multiplied by the number of load cases is limited to 5,000 per batch. The search ranks enumerated designs by objectives in order. A finite grid cannot establish a global optimum over a continuous domain.
+
+Every load must meet each applicable requirement. A `<=` limit uses the maximum observed value and a `>=` limit uses the minimum. Give two-sided bounds distinct IDs. Preserve those directions when binding project checks.
+
+| Record | Read it for |
+| --- | --- |
+| `case.json` and original dependencies | Actual inputs and basis for their identity |
+| `candidates.csv` and `search/` | Rejection reasons, parameters and trial outputs |
+| `result.json` and `report.html` | Status, selected folder, ranking and model limits |
+| `requirements.csv` and selected trial folders | Values, margins and repeat calculations |
+| `manifest.json` | Inventory, solver, timing, version information and checksums |
+| `FAILED.json` or a missing manifest | Failed or interrupted work requiring investigation |
+
+Keep completed run folders immutable. Store annotations separately. A manifest lists selected installed versions. Retain independent native tool and environment records. A receipt relies on an independently retained digest. Validation requires external engineering evidence.
+
+Project writes use an advisory local lock. The ledger is a derived view. Refresh it before use. Several files can change in one operation without a database transaction. Serialize writes and take backups at rest. See [recovery](release.md).
+
+## Extend the system
+
+1. Define the function, load paths, interfaces, validity range and benchmark. Use [new case data](../references/general-design.md) where existing physics suffices.
+2. For new physics implement a reviewed `solve(case, out, base)` with explicit units, bounds, dependencies and failure reports. See [the stepped beam solver](../scripts/stepped_beam.py). Keep optional native imports out of the core path.
+3. Prove the standalone solver first. To integrate with design studies, register a fixed adapter name in design.py, specify output units and update the schema. Restrict geometry-dependent work to validation. Never load modules or shell commands supplied by a case.
+4. Add successful, infeasible, invalid and changed-input cases. Compare with independent calculations or measurements. Check limiting behaviour, unit conversion and convergence.
+5. Follow [the contribution procedure](../CONTRIBUTING.md). Publish limits and identify checks requiring a supplier, a different solver or a physical test.

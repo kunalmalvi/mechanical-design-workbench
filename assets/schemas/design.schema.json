@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mechanical design study",
+  "description": "Structural validation. Runtime checks apply to units, formulas, references, solver inputs, assembly details and admissible combinations.",
+  "type":"object","additionalProperties":false,
+  "required":["machine","component","revision","component_revision","configuration","basis","parameters","constants","loads","screen","objectives"],
+  "dependentRequired":{"catalog_file":["choices","catalog_issue"],"choices":["catalog_file","catalog_issue"],"catalog_issue":["choices","catalog_file"]},
+  "properties":{
+    "machine":{"$ref":"#/$defs/text"},"component":{"$ref":"#/$defs/text"},"revision":{"$ref":"#/$defs/text"},
+    "component_revision":{"$ref":"#/$defs/text"},"configuration":{"$ref":"#/$defs/text"},"basis":{"$ref":"#/$defs/text"},
+    "parameters":{"type":"object","additionalProperties":{"type":"array","minItems":2,"prefixItems":[{"$ref":"#/$defs/text"}],"items":{"type":"number"}}},
+    "constants":{"$ref":"#/$defs/quantities"},
+    "loads":{"type":"object","minProperties":1,"additionalProperties":{"$ref":"#/$defs/quantities"}},
+    "definitions":{"type":"object"},"assembly":{"type":"object"},"resources":{"type":"object"},
+    "catalog_file":{"$ref":"#/$defs/text"},"catalog_issue":{"$ref":"#/$defs/text"},"choices":{"type":"array","minItems":1,"items":{"type":"object"}},
+    "basis_files":{"type":"array","items":{"$ref":"#/$defs/text"}},"evidence_identity":{"type":"object"},
+    "screen":{"$ref":"#/$defs/phase"},"validation":{"$ref":"#/$defs/phase"},
+    "objectives":{"type":"array","minItems":1,"items":{
+      "type":"object","additionalProperties":false,"required":["id","expr","unit","sense"],
+      "properties":{"id":{"$ref":"#/$defs/text"},"expr":{"$ref":"#/$defs/text"},"unit":{"$ref":"#/$defs/text"},"sense":{"enum":["min","max"]}}
+    }}
+  },
+  "$defs":{
+    "text":{"type":"string","pattern":"\\S"},
+    "quantities":{"type":"object","additionalProperties":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[{"type":"number"},{"$ref":"#/$defs/text"}]}},
+    "phase":{"type":"object","additionalProperties":false,"required":["requirements"],"properties":{
+      "requirements":{"type":"array","minItems":1,"items":{
+        "type":"object","additionalProperties":false,"required":["id","expr","unit","op","limit"],
+        "properties":{"id":{"$ref":"#/$defs/text"},"expr":{"$ref":"#/$defs/text"},"unit":{"$ref":"#/$defs/text"},"op":{"enum":["<=",">="]},"limit":{"type":"number"}}
+      }},
+      "analyses":{"type":"array","items":{
+        "type":"object","additionalProperties":false,"required":["id","solver","case","read"],
+        "properties":{
+          "id":{"$ref":"#/$defs/text"},"case":{"type":"object"},
+          "solver":{"enum":["process","stack","dynamics","thermal","servo","flow","joint","wireline","commission","cam","plc","twin","robot","stepped_beam","convergence","modal","solid","sweep"]},
+          "read":{"type":"object","additionalProperties":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/text"}}}
+        }
+      }}
+    }}
+  }
+}

@@ -7,6 +7,14 @@ description: General mechanical engineering, machine design, analysis and automa
 
 Deliver usable, reproducible engineering work. Act on the actual design. Run the relevant tools and check the exported artifacts. Match the scope to the request. A single calculation, supplier substitution, drawing review or solver diagnosis can be completed independently. For an end-to-end machine, apply the seven reviews below.
 
+## Choose the work and evidence
+
+- **One calculation or review** — use the applicable method. Inspect actual inputs and deliver the governing result, assumptions, uncertainty and open issues.
+- **Design or redesign** — read [Run and verify a design](references/operations.md) and [General design workflow](references/general-design.md). Use machine.py run and verify for supported studies. Check the [input schema](assets/schemas/design.schema.json) and the physical model separately. Retain rejected trials and compare governing load cases.
+- **System handoff** — use [Project records](references/project.md). Freeze numeric contracts before solving. Confirm the selected machine, component, revision and configuration. Refresh with project.py check. Explain unresolved hazards and validation needs.
+
+Use machine.py --version and machine.py doctor for environment checks. Keep project outputs outside the installation. Distinguish an infeasible design from a failed calculation. Review the actual exported artifacts and evidence before claiming success.
+
 ## Start from the engineering problem
 
 Use the same process for an unfamiliar product, a single component or an entire line. The supplied cases demonstrate methods. They never set the scope, design values or machine families the user can request. Start from the required function, interfaces, load paths and failure modes. Preserve the user's existing design tools and formats when practical.

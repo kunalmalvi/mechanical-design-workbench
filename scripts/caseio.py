@@ -1,6 +1,7 @@
 """Shared, strict case-file runner. Keep failed runs distinct from successful output."""
 
-import argparse, os, hashlib, importlib.metadata, json, math, platform, shutil
+import argparse, os, hashlib, importlib.metadata, json, math, platform, shutil, tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -43,6 +44,7 @@ def load(path):
         Path(path).read_text(encoding="utf-8-sig"),
         object_pairs_hook=distinct,
         parse_constant=lambda x: scalar(x),
+        parse_float=lambda x: scalar(float(x)),
     )
 
 
@@ -81,10 +83,12 @@ def dependencies(cfg, base, solver_name, out=None):
     paths = paths + [v for k, v in cfg.items() if k in fields_for_inputs and isinstance(v, str)]
     if solver_name in ("design.py", "assembly.py"):
         from engineering_math import resources
-        paths.extend(resources(cfg,base).values())
+
+        paths.extend(resources(cfg, base).values())
     if solver_name == "design_audit.py":
         from design_audit import originals
-        paths.extend(originals(cfg,base,out))
+
+        paths.extend(originals(cfg, base, out))
     if solver_name == "plc_trace.py":
         paths.extend([cfg["expected"], cfg["observed"]])
     if solver_name in ("align.py", "motion.py"):
@@ -123,16 +127,51 @@ def dependencies(cfg, base, solver_name, out=None):
     return {(base / r).resolve() for r in paths}
 
 
+def atomic_publish(path, data):
+    with tempfile.NamedTemporaryFile(
+        dir=path.parent, delete=False, mode="w", encoding="utf-8"
+    ) as stream:
+        json.dump(data, stream, allow_nan=False, indent=2)
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(stream.name, path)
+
+
+def inventory(folder):
+    names = set()
+
+    def fail(error):
+        raise error
+
+    for root, dirs, files in os.walk(folder, onerror=fail):
+        for name in dirs + files:
+            p = Path(root) / name
+            check(not p.is_symlink(), "linked output " + name)
+        for name in files:
+            p = Path(root) / name
+            check(p.is_file(), "nonregular output")
+            if p != folder / "manifest.json":
+                names.add(str(p.relative_to(folder)))
+    return names
+
+
 def run(solve):
     ap = argparse.ArgumentParser(description=solve.__doc__)
     ap.add_argument("case", type=Path)
     ap.add_argument("out", type=Path, help="new output directory")
     a = ap.parse_args()
-    before = sha(a.case)
-    cfg = load(a.case)
+    print(execute(solve, a.case, a.out))
+
+
+def execute(solve, case, output):
+    a = argparse.Namespace(case=Path(case), out=Path(output))
+    started = datetime.now(timezone.utc)
     a.out.mkdir(parents=True, exist_ok=False)
-    shutil.copyfile(a.case, a.out / "case.json")
     try:
+        before = sha(a.case)
+        shutil.copyfile(a.case, a.out / "case.json")
+        cfg = load(a.out / "case.json")
+        check(isinstance(cfg, dict), "case must be a JSON object")
         main = Path(solve.__code__.co_filename).resolve()
         solver_name = main.name
         paths = dependencies(cfg, a.case.resolve().parent, solver_name, a.out)
@@ -160,6 +199,8 @@ def run(solve):
         dump(a.out / "result.json", result)
         versions = {}
         for dep in (
+            "gmsh",
+            "meshio",
             "mujoco",
             "scikit-image",
             "simpy",
@@ -192,26 +233,29 @@ def run(solve):
             paths == dependencies(load(a.case), a.case.resolve().parent, solver_name, a.out),
             "input set changed during execution",
         )
-        dump(
+        check(
+            not (a.out / "FAILED.json").exists() and not (a.out / "manifest.json").exists(),
+            "reserved completion marker",
+        )
+        files = {name: sha(a.out / name) for name in sorted(inventory(a.out))}
+        atomic_publish(
             a.out / "manifest.json",
             {
+                "format": 2,
+                "started_utc": started.isoformat(),
+                "finished_utc": datetime.now(timezone.utc).isoformat(),
+                "platform": dict(system=platform.system(), machine=platform.machine()),
                 "python": platform.python_version(),
                 "packages": versions,
                 "solver": Path(solve.__code__.co_filename).name,
                 "inputs_sha256": digests,
                 "scripts_sha256": source_hashes,
                 "evidence": evidence,
-                "case_source": os.path.relpath(a.case.resolve(), a.out.resolve())
-                if identity
-                else None,
-                "files_sha256": {
-                    str(p.relative_to(a.out)): sha(p)
-                    for p in sorted(a.out.rglob("*"))
-                    if p.is_file()
-                },
+                "case_source": os.path.relpath(a.case.resolve(), a.out.resolve()) if identity else None,
+                "files_sha256": files,
             },
         )
-        print((a.out / "result.json").resolve())
+        return (a.out / "result.json").resolve()
     except Exception as exc:
-        dump(a.out / "FAILED.json", {"error": str(exc)})
+        atomic_publish(a.out / "FAILED.json", dict(kind=type(exc).__name__, error=str(exc)))
         raise

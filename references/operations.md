@@ -1,0 +1,56 @@
+# Run and verify a design
+
+Use [general design](general-design.md) to adapt these methods to a new component or system. Each result is limited to the declared model. The examples exercise software. Independent project requirements, physical evidence and appropriate engineering approvals remain necessary.
+
+## First use
+
+Set S to the absolute directory containing SKILL.md. Use a separate workspace for project data. The skill carries instructions, code, [version inventory](../assets/runtime.json) and example data. Install Python 3.12 and the matching repository requirements.lock for core or engineering.lock for engineering. Native applications and hardware are provisioned separately.
+
+```bash
+python "$S/scripts/machine.py" --version
+python "$S/scripts/machine.py" doctor --profile core
+python "$S/scripts/machine.py" examples
+mkdir -p work
+cp "$S/assets/cases/design-thermal.json" work/heat.json
+python "$S/scripts/machine.py" run work/heat.json work/run-01
+python "$S/scripts/machine.py" verify work/heat.json work/run-01
+```
+
+Expect D0003 from five cooling options. Inspect work/run-01/report.html and requirements.csv. The hot case reaches approximately 75.09 °C against 76 °C. To test rejection, copy this exercise, set the hotspot limit to 30 °C and use a new directory. Expect exit 3 and no selected configuration. Keep actual acceptance criteria under revision control.
+
+The environment check covers the Python series, pinned distributions and key imports. The engineering check also looks for CalculiX, a C compiler, MatIEC and its library. Use [tool discovery](toolchain.md) and an independent benchmark for each required external tool.
+
+## Automation interface
+
+machine.py runs design studies. Standalone solvers retain their individual commands. Check their engineering results separately. The new command emits a JSON record on stdout. Capture stderr separately. Help, version and argument parsing use Python CLI conventions.
+
+| Exit | Meaning | Action |
+| --- | --- | --- |
+| 0 | Successful operation. For run or verify, a selected option met the declared checks. | Review margins, inputs and model boundaries. |
+| 2 | Request error such as an existing destination | Correct the command or use a new run folder. |
+| 3 | Completed calculation without a feasible option | Review rejected trials and authorized variables. |
+| 4 | Missing requirements, runtime error or invalid solver input | Inspect diagnostics and FAILED.json when present. |
+| 5 | Contract, run contents or verification failed | Suspend the decision and locate trusted originals. |
+
+Read checked, selected, candidates and manifest_sha256. Keep the digest in an independent controlled record and pass it to verify with --sha256. Retain a separately approved contract. Check contract_checked and receipt_checked to determine which comparisons took place. Matching checksums cannot authenticate an approver.
+
+## Controlled workflow
+
+Start from the unchanged heat case above. Freeze the contract before solving. Use this pattern with your actual five identity fields and reviewed source files.
+
+```bash
+cat > work/identity.json <<'JSON'
+{"machine":"Enclosure heat rejection","revision":"01","component":"TA04","component_revision":"A","configuration":"comparison","solver":"design.py"}
+JSON
+python "$S/scripts/identity.py" work/heat.json work/identity.json work/locked.json work/contract.json
+python "$S/scripts/machine.py" run work/locked.json work/review-01 --contract work/contract.json
+python "$S/scripts/machine.py" verify work/locked.json work/review-01 --contract work/contract.json
+```
+
+For this example bind selected.metrics.hotspot in degC with an upper limit. Follow [evidence identity](evidence-identity.md) and [project reviews](project.md). Run project.py check PROJECT for a complete handoff. It refreshes the ledger and returns 3 for an open, failed, stale or blocked review. Status is informational. These commands cannot authorize commissioning.
+
+## Verification boundary
+
+The verifier compares the original case, input dependencies, Python script inventory, output files and checksums. It checks candidate records, selected parameters, margins across loads, repeated screening and assembly summaries where present. It does not independently solve the physics. Check the solver logs, environment, supplier data and physical measurements. Use a fresh directory for a numerical rerun.
+
+Preserve source locations relative to the run. Store notes outside generated folders. Extra files, missing files and linked outputs invalidate the inventory. Keep a single writer on local storage. Archive older runs with their original software. Start a successor review with new contracts and format 2 manifests before relying on this verifier. Recheck the implementation whenever scripts change.

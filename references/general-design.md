@@ -26,6 +26,8 @@ If no solver matches, derive the governing equations and implement the missing m
 
 ## Run a study
 
+Use [operations](operations.md) for verified runs, environment checks and automation. Direct solver commands below require explicit inspection of result status.
+
 Use the [toolchain](toolchain.md) and a fresh working directory. Set S to the directory containing SKILL.md. A formula-only study needs the core environment. CAD, meshes, drawings, commissioned simulations and external solvers require the relevant engineering tools.
 
 ```bash
@@ -36,7 +38,7 @@ python "$S/scripts/design.py" design-link.json link
 python "$S/scripts/design.py" design-channel.json passage
 ```
 
-Open report.html and candidates.csv. result.json identifies the selected folder. Inside it inspect screen/checks.csv, repeat/checks.csv, and any validation or assembly records. Every attempted calculation keeps its inputs and output. Each screen case runs on every enumerated design, followed by downstream checks in priority order. Rejected geometry remains in its trial folder for diagnosis. Use only the selected paths from result.json for review. NO_FEASIBLE_OPTION leaves selected null. An exception produces FAILED.json and no usable manifest. Inspect verification_failures and the checks even if a command exits successfully.
+Open report.html and candidates.csv. result.json identifies the selected folder. Inside it inspect screen/checks.csv, repeat/screen/checks.csv, and any validation or assembly records. Every attempted calculation keeps its inputs and output. Each screen case runs on every enumerated design, followed by downstream checks in priority order. Rejected geometry remains in its trial folder for diagnosis. Use only the selected paths from result.json for review. NO_FEASIBLE_OPTION leaves selected null. An exception produces FAILED.json and no usable manifest. Inspect verification_failures and the checks even if a command exits successfully.
 
 ## Create an unrelated design
 
@@ -108,7 +110,7 @@ For a prismatic article set profile_axis to local X, Y or Z. The runner orients 
 
 ## Change control and test evidence
 
-Run design_audit.py with the five current identity fields and current giving the study output directory relative to the case. Keep intact study directories and their input files together. For revision comparison add prior and reason. Use different revision or configuration identifiers. Inspect changes.csv and recheck.csv. The tool conservatively lists all selected metrics for review. Compare geometry with change.py and reopen dependent work under lifecycle.py. A change review stays open until reviewed.
+Run design_audit.py with the five current identity fields and current giving the study output directory relative to the case. Place the audit case at the common project root containing the study directories and original dependencies. Preserve their relative paths. For revision comparison add prior and reason. Use different revision or configuration identifiers. Inspect changes.csv and recheck.csv. The tool conservatively lists all selected metrics for review. Compare geometry with change.py and reopen dependent work under lifecycle.py. A change review stays open until reviewed.
 
 For comparison against physical evidence supply measurements_csv, origin, basis and limits. Each limit is an object with load, id, unit and max_error. The CSV header in order is machine,revision,component,component_revision,configuration,load,id,unit,observed,uncertainty,instrument,record. Use one row per identified observation. The acceptance statistic is absolute prediction error plus the supplied nonnegative absolute uncertainty, in the same unit as the check. Treat uncertainty as a declared bound. Each requested measurement must be present. Use exercise for numerical tests. Only measured data from a traceable test can support a physical comparison. A label alone cannot establish authenticity. Correlate synchronized channels and calibrated video measurements separately as needed.
 

@@ -19,3 +19,6 @@ assets/cases/*.step
 *_out/.openmdao_out
 *_out/coloring_files/
 runs-plate/
+
+.ruff_cache/
+.venv-*/

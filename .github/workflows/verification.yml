@@ -54,11 +54,63 @@ jobs:
           cmake --build matiec-build --target iec2c --parallel 2
           echo "$PWD/matiec-build/bin" >> "$GITHUB_PATH"
           echo "MATIEC_LIB=$PWD/matiec/lib" >> "$GITHUB_ENV"
-      - name: Require every engineering test
+      - name: Verify the environment and every engineering test
         run: |
-          python - <<'PY'
-          import unittest
-          result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover("tests"))
-          if not result.wasSuccessful() or result.skipped or result.testsRun < 70:
-              raise SystemExit("Engineering suite failed or incomplete")
-          PY
+          python scripts/machine.py doctor --profile engineering
+          python tools/suite.py engineering
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Check code, documentation, dependencies and study schemas
+        run: |
+          python -m pip install --require-hashes -r tools/requirements.lock
+          python -m pip check
+          python -m ruff check --select E9,F821,F822,F823 scripts tests tools
+          python tools/check_repository.py
+  package:
+    needs: [quality, core, engineering]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Rebuild and compare both packages
+        run: |
+          python tools/package_release.py dist
+          python tools/package_release.py "$RUNNER_TEMP/rebuilt"
+          diff -r dist "$RUNNER_TEMP/rebuilt"
+          (cd dist && sha256sum -c SHA256SUMS)
+      - name: Verify both distributions outside the checkout
+        run: |
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip check
+          for kind in source skill
+          do
+            dest="$RUNNER_TEMP/$kind"
+            python -m zipfile -e dist/*-"$kind"-*.zip "$dest"
+            (
+              cd "$dest/mechanical-machine-design"
+              python scripts/machine.py doctor
+              python scripts/machine.py run assets/cases/design-thermal.json "$dest/run"
+              python scripts/machine.py verify assets/cases/design-thermal.json "$dest/run"
+            )
+          done
+      - name: Store verified software bundles
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: mechanical-machine-design-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14

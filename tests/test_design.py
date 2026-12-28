@@ -139,7 +139,9 @@ class Study(unittest.TestCase):
         locked = self.root / "locked.json"
         lock = identity.freeze(path, dict(ident(c), solver="design.py"), locked)
         r = self.execute(locked, "result")
-        row = dict(metric="selected.metrics.hotspot", unit="degC", topic="thermal", evidence=lock)
+        row = dict(
+            metric="selected.metrics.hotspot", op="<=", unit="degC", topic="thermal", evidence=lock
+        )
 
         def get():
             return project.case_value(

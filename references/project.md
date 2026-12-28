@@ -12,6 +12,7 @@ python3 "$S/scripts/project.py" topics
 python3 "$S/scripts/project.py" init machine_project criteria.json
 python3 "$S/scripts/project.py" review machine_project gate1.json --gate 1
 python3 "$S/scripts/project.py" status machine_project
+python3 "$S/scripts/project.py" check machine_project
 ```
 
 Create criteria.json from the actual job with string fields machine, revision, basis and a checks array. Give each check a unique simple ID, topic, testable criterion and source or calculation basis. Include all topics printed by topics. Split each material requirement into distinct checks where needed. Use a quantitative record wherever a measurement or calculation is possible. Examples of individual checks follow.
@@ -25,6 +26,10 @@ Create criteria.json from the actual job with string fields machine, revision, b
 ```
 
 Use a numeric JSON metric path from the actual solver result, including nested fields or zero-based indices such as frequencies_Hz.0. Operators are <, <=, ==, >= and >. Write explicit conversions into a project calculation when needed. The ledger uses units.py to identify common suffixes and contextual units. Set source_unit on unfamiliar dimensional metrics. Pint performs supported conversions, while contradictory declarations and incompatible dimensions stay open. Unknown unlabeled metrics still require manual unit confirmation. Do not use implicit exchange rates. Verify metric meaning, currency, dimensional conventions and reference volumes separately. Use a distinct acceptance range or error limit for floating-point comparisons. Topic bom must compare reconcile.py issue_count to zero. Require coverage of mass, quotations or target cost with additional checks when contractual.
+
+For selected.metrics.NAME the study stores the governing value across all loads. Upper limits store the maximum and support < or <=. Lower limits store the minimum and support > or >=. A mismatched direction or equality leaves the row open. For a two-sided range, use two named requirements on the same expression. Earlier selected metric decisions without the direction check become STALE. Reproduce and review under current contracts.
+
+Use [operations](operations.md) to automate handoff. The check command returns 3 while any gate is incomplete. Keep one writer on local storage. Do not add files to completed runs. Put review comments in a separate folder.
 
 Keep state/machine_requirements.json unchanged. Start a new revision if requirements change. Populate state/standard_catalog_db.json with one record per buy ID including manufacturer, mpn, source, revision, date, ratings, interfaces and selection evidence. Keep dimensions and reference frames in 03_structural_frame_mcad/master_params.json and derive the project-specific CAD script from it. The empty catalog and parameter containers at initialization are explicitly unverified. Store output, drawings and exports in the corresponding numbered folders printed by topics.
 

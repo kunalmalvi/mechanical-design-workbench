@@ -24,7 +24,9 @@ def originals(c, base, out=None):
         m = load(folder / "manifest.json")
         for rel in m["inputs_sha256"]:
             item = (folder / rel).resolve()
-            check(item.is_relative_to(base.resolve()) and item.is_file(), "preserve local input records")
+            check(
+                item.is_relative_to(base.resolve()) and item.is_file(), "preserve local input records"
+            )
             paths.append(item)
         for path in folder.rglob("*"):
             check(not path.is_symlink(), "linked file in evidence")
@@ -33,7 +35,7 @@ def originals(c, base, out=None):
     return paths
 
 
-def read(folder):
+def read(folder, base):
     m = load(folder / "manifest.json")
     check(
         m["solver"] == "design.py" and not (folder / "FAILED.json").exists(),
@@ -55,7 +57,7 @@ def read(folder):
     for name, digest in m["inputs_sha256"].items():
         p = (folder / name).resolve()
         check(
-            p.is_relative_to(folder.resolve().parent) and sha(p) == digest,
+            p.is_relative_to(base.resolve()) and sha(p) == digest,
             "modified or external source " + name,
         )
     result = load(folder / "result.json")
@@ -81,12 +83,12 @@ def solve(c, out, base):
     check(("prior" in c) != ("measurements_csv" in c), "choose a change or measurement study")
     fields(c, common + (" prior reason" if "prior" in c else " measurements_csv basis origin limits"))
     current = base / c["current"]
-    case, chosen, manifest = read(current)
+    case, chosen, manifest = read(current, base)
     for k in common.split()[:-1]:
         check(case[k] == txt(c[k]), "wrong design identity " + k)
     if "prior" in c:
         txt(c["reason"])
-        old, former, archive = read(base / c["prior"])
+        old, former, archive = read(base / c["prior"], base)
         check(all(old[k] == case[k] for k in ("machine", "component")), "unrelated design")
         check(
             any(old[k] != case[k] for k in ("revision", "component_revision", "configuration")),
@@ -160,7 +162,8 @@ def solve(c, out, base):
             check(all(r[k] == case[k] for k in common.split()[:-1]), "measurement identity mismatch")
             key = (r["load"], r["id"])
             check(
-                key in accepted and (key, txt(r["record"])) not in seen, "duplicate or wrong observation"
+                key in accepted and (key, txt(r["record"])) not in seen,
+                "duplicate or wrong observation",
             )
             seen.add((key, r["record"]))
             ref = reference[key]

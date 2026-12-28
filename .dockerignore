@@ -17,3 +17,11 @@
 **/*.pyc
 **/*.step
 **/*.log
+!CONTRIBUTING.md
+!SECURITY.md
+!CHANGELOG.md
+!docs/
+!docs/*.md
+!tools/
+!tools/suite.py
+!tools/test-plan.txt

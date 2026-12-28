@@ -1,0 +1,38 @@
+# Engineering handbook
+
+[Repository overview](../README.md) · [Skill entry point](../SKILL.md) · [Worked examples](recipes.md) · [Release history](../CHANGELOG.md)
+
+## Start with the decision
+
+| Goal | Read | Deliverable |
+| --- | --- | --- |
+| Set up the software | [Installation](installation.md) | Verified environment and numerical benchmark |
+| Automate calculations | [Operations](../references/operations.md) | Separate outcomes for selection, infeasibility, execution failure and evidence failure |
+| Design a new product or mechanism | [General design](../references/general-design.md) | Model limits, alternatives and verification plan |
+| Compare coupled applications | [Machine studies](../references/machine-studies.md) | Trial records, governing loads and independent checks |
+| Hand over a complete system | [Evidence identity](../references/evidence-identity.md) and [project reviews](../references/project.md) | Controlled criteria, source records and a refreshed ledger |
+| Maintain a deployed copy | [Architecture](architecture.md) and [release procedure](release.md) | Rebuildable packages and a recovery plan |
+
+## Workflows
+
+| Work | Entry points |
+| --- | --- |
+| Process loads, cams, forming and motion | [Industrial processes](../references/industrial.md) · [Drives and machine elements](../references/systems.md) |
+| Parametric solids, STEP, interference and drawings | [CAD and mechanisms](../references/cad.md) |
+| Plate features, machining and cut rules, DXF, STL and remeshed FEA faces | [Manufacturing geometry](../references/manufacturing.md) |
+| Structural, modal, thermal and fluid analysis | [Analysis methods](../references/analysis.md) |
+| Materials, tolerances, capability and DFMEA | [Design review](../references/design.md) |
+| Manufacturing, assembly, reliability, cost, service, safety, security and usability | [Design for X](../references/dfx.md) · [Calculations and cases](../references/dfx-tools.md) |
+| PLC I/O, Structured Text, PLCopen XML and scan comparisons | [Offline PLC workflows](../references/plc.md) |
+| PCB, circuit simulation, firmware and virtual hardware | [External tools](../references/toolchain.md) |
+| Motion clearance, optimization, quality, production, PLC co-simulation and lifecycle records | [Benchmarks and use cases](../references/verification.md) |
+| Drawing, PDF and test-video evidence | [Inspection](../references/inspection.md) |
+
+## Review a result
+
+1. Confirm the machine, component, revision, configuration and assumptions against the source documents.
+2. Reconcile the governing load, units and margin in the report with the per-load records. Check the least favourable credible combination. Evaluate missing scenarios separately.
+3. Verify the run against independent records. Inspect the exported article and actual solver output. Identify uncertainties and unverified interfaces.
+4. Assign each open issue a reviewer, closure evidence and affected decision. Preserve superseded results and identify the successor revision.
+
+See [contributing](../CONTRIBUTING.md) for changes and [security](../SECURITY.md) for untrusted files or suspected integrity failures.

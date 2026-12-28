@@ -30,6 +30,10 @@ def read(file):
 
 def publish(c, out, result, history, base):
     a = result["selected"]
+    labels = {
+        "objective_" + o["id"]: f"objective {o['id']} ({o['unit']}, {o['sense']})"
+        for o in c["objectives"]
+    }
     title = fmt(c["machine"])
     style = """body{font:16px/1.5 system-ui;color:#162e40;margin:auto;max-width:1160px;padding:3vw}
     h1{font-size:clamp(26px,4vw,52px);line-height:1.1;margin:14px 0}
@@ -102,7 +106,7 @@ def publish(c, out, result, history, base):
         table(
             [
                 {
-                    k: v
+                    labels.get(k, k): v
                     for k, v in row.items()
                     if k in ("id", "status", "reasons", "screen_frontier") or k.startswith("objective_")
                 }
