@@ -8,16 +8,18 @@ import re
 import subprocess
 import tempfile
 import zipfile
+from install_skill import inventory, DIRECTORIES, TOP as SKILL_TOP
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "mechanical-machine-design"
-SKILL = {"agents", "assets", "scripts", "references"}
 TOP = {
     ".dockerignore",
     ".gitattributes",
     ".gitignore",
     "Dockerfile",
     "LICENSE",
+    "AGENTS.md",
+    "CLAUDE.md",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
     "README.md",
@@ -53,7 +55,7 @@ def reviewed_files():
             raise ValueError(f"Unexpected tree entry {name}")
         if path.is_absolute() or ".." in path.parts or (ROOT / name).resolve() != ROOT / name:
             raise ValueError(f"Unsafe path {name}")
-        if name not in TOP and path.parts[0] not in SKILL | {".github", "docs", "tools", "tests"}:
+        if name not in TOP and path.parts[0] not in DIRECTORIES | {".github", "docs", "tools", "tests"}:
             raise ValueError(f"Review distribution rules for {name}")
         files[name] = oid
     required = TOP | {
@@ -62,6 +64,8 @@ def reviewed_files():
         "assets/runtime.json",
         "references/operations.md",
         "tools/suite.py",
+        "tools/install_skill.py",
+        "tools/skill-files.txt",
         "tools/test-plan.txt",
     }
     if required - files.keys():
@@ -108,11 +112,13 @@ def build(destination):
     version = info["version"]
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
         raise ValueError("Unexpected software version")
-    skill = {
-        n: data
-        for n, data in source.items()
-        if n in ("SKILL.md", "LICENSE") or n.split("/")[0] in SKILL
-    }
+    paths = inventory(ROOT)
+    expected = {n for n in source if n in SKILL_TOP or n.split("/")[0] in DIRECTORIES}
+    if expected != set(paths):
+        raise ValueError(
+            "Update tools/skill-files.txt for " + str(sorted(expected.symmetric_difference(paths)))
+        )
+    skill = {n: source[n] for n in paths}
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
         stage = Path(tmp) / "bundles"
         stage.mkdir()

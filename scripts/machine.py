@@ -93,6 +93,11 @@ def arguments():
         q.add_argument("case", type=Path, help="original design JSON")
         q.add_argument("folder", type=Path, help="run directory")
         q.add_argument("--contract", type=Path, help="independently retained evidence contract")
+        q.add_argument(
+            "--details",
+            action="store_true",
+            help="include checked governing loads, margins, parameters and evidence paths in JSON",
+        )
         if cmd == "verify":
             q.add_argument("--sha256", help="independently retained manifest digest")
     return p.parse_args()
@@ -138,7 +143,9 @@ def entry(args):
                 status="EXECUTION_FAILED", runner_exit=proc.returncode, folder=str(args.folder)
             )
     try:
-        r = verify(args.case, args.folder, expected, getattr(args, "sha256", None))
+        r = verify(
+            args.case, args.folder, expected, getattr(args, "sha256", None), details=args.details
+        )
     except Exception as exc:
         return 5, dict(status="VERIFICATION_FAILED", reason=str(exc))
     return (0 if r["checked"] else 3), r

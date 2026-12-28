@@ -106,6 +106,18 @@ jobs:
               python scripts/machine.py verify assets/cases/design-thermal.json "$dest/run"
             )
           done
+      - name: Exercise a fresh agent project outside the source tree
+        run: |
+          project="$RUNNER_TEMP/agent workspace"
+          mkdir "$project"
+          python tools/install_skill.py --project "$project" --harness codex
+          python tools/install_skill.py --project "$project" --harness codex --check
+          cd "$project"
+          skill=".agents/skills/mechanical-machine-design"
+          casefile="$skill/assets/cases/design-thermal.json"
+          python "$skill/scripts/machine.py" run "$casefile" study --details > receipt.json
+          digest=$(python -c 'import json; print(json.load(open("receipt.json"))["manifest_sha256"])')
+          python "$skill/scripts/machine.py" verify "$casefile" study --details --sha256 "$digest"
       - name: Store verified software bundles
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

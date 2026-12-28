@@ -1,30 +1,62 @@
 # ![Mechanical Design Workbench](docs/workbench.svg)
 
-[![Engineering verification](https://github.com/kunalmalvi/mechanical-machine-design/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/kunalmalvi/mechanical-machine-design/actions/workflows/verification.yml) · [MIT license](LICENSE) · [Python 3.12](docs/installation.md) · [What’s new in 6.0](CHANGELOG.md)
+[![Engineering verification](https://github.com/kunalmalvi/mechanical-machine-design/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/kunalmalvi/mechanical-machine-design/actions/workflows/verification.yml) · [MIT license](LICENSE) · [Python 3.12](docs/installation.md) · [What’s new in 6.1](CHANGELOG.md)
 
-**Mechanical Design Workbench** is an open-source AI skill and Python toolkit for mechanical engineering. Define what a design must do, compare alternatives across load cases and trace the final choice back to the calculations, CAD files and rejected options.
+**Bring an idea, a drawing or a problem you want to solve.** Mechanical Design Workbench gives an AI agent the instructions and tools to design parts and machines, run calculations, compare options and show you the evidence. You can also run the Python tools yourself.
 
-[Quick start](#quick-start) · [Use the AI skill](#use-the-ai-skill) · [Example studies](#example-studies) · [Engineering handbook](docs/index.md) · [Contribute](CONTRIBUTING.md)
+[Use with an AI agent](#use-with-an-ai-agent) · [Run it yourself](#quick-start) · [Explore examples](#example-studies) · [Engineering handbook](docs/index.md)
 
-## What difference can 2 mm make?
+## What would you like to do?
 
-The [two-roll stand](assets/cases/design-stand.json) shown above starts with a 150 mm bearing span. The model predicts too much roll deflection. How little can the span change while meeting a **45 µm** limit?
+| Start with a question | What you can get back |
+| --- | --- |
+| **“Can we build this?”** | A design brief, alternative concepts, editable models and a list of missing information. |
+| **“Will it fit, move and hold up?”** | Clearance and motion checks, strength calculations and a comparison of the conditions that matter most. |
+| **“Why is it getting hot, vibrating or failing?”** | A review of drawings, simulation results or test footage, likely causes and a test to tell them apart. |
+| **“Can we make it simpler or less expensive?”** | Options compared by material use, part count, manufacturing effort, cost and service access. |
+| **“What happens if a sensor or actuator fails?”** | Offline control tests, expected responses and a record of what still needs checking on the actual equipment. |
+| **“What changed, and is it ready for review?”** | A comparison between revisions, a parts list, supporting files and unresolved risks. |
 
-The study compares 44 combinations of span, bearing and drive. These three use the same bearing and drive.
+Start with a single question or work through a complete system. The [design guide](references/general-design.md) explains how to choose or build a model for a new problem.
 
-| Bearing span | Predicted worst-case deflection | Result |
-| ---: | ---: | --- |
-| 150 mm | 46.65 µm | Rejected |
-| 149 mm | 45.72 µm | Rejected |
-| **148 mm** | **44.81 µm** | **Selected · D0009** |
+## Use with an AI agent
 
-Only **0.19 µm** of predicted margin remains. That is a reason to examine uncertainty, bearing support and measured deflection before committing to hardware. The study preserves the rejected trials and generates a 31-solid STEP assembly, part records and an interactive viewer for the selected configuration.
+**Working in this repository?** Open it in a coding agent with file and terminal access. Follow [setup](docs/installation.md), then ask the agent to use [SKILL.md](SKILL.md). The repository includes [AGENTS.md](AGENTS.md) and [Claude Code instructions](CLAUDE.md).
 
-*The header is an exploded view of the selected STEP components. The entry and exit panels are hidden for clarity. The case uses illustrative loads, costs and component envelopes.*
+**Working in your own project?** From a checkout of this repository, replace the path below with your existing project directory. Choose one command.
+
+```bash
+# Codex
+python3.12 tools/install_skill.py --project /path/to/project --harness codex
+
+# Claude Code
+python3.12 tools/install_skill.py --project /path/to/project --harness claude
+
+# GitHub Copilot
+python3.12 tools/install_skill.py --project /path/to/project --harness copilot
+```
+
+The installer copies the skill into your project and preserves existing customizations by stopping on differences. [Set up the runtime and verify the installation](docs/agents.md). The agent needs the relevant libraries and tools to perform the work.
+
+### Give your agent a starting point
+
+Paste this request alongside a design brief or files you want reviewed.
+
+```text
+Use mechanical-machine-design to help me improve this design.
+Start by explaining what it must do and what we can change.
+Identify any missing information that could change the decision.
+Compare practical options under the same conditions. Run the relevant
+checks and independently verify the most important result.
+Show me what you recommend, why other options fell short, and what
+still needs testing. Include the editable files and how to rerun the work.
+```
+
+No project files yet? [Try a complete example prompt](docs/agents.md#give-the-agent-a-useful-brief). If no option meets the requirements, the agent should explain why and keep the failed trials for review.
 
 ## Quick start
 
-Start with an enclosure cooling problem. The core environment runs this study without a CAD installation or an AI account. Use Python 3.12 on Linux x86-64 or see [installation and other platforms](docs/installation.md).
+Try the Python tools on Linux x86-64 with Python 3.12. This example compares five cooling options without requiring an AI account or a CAD installation.
 
 ```bash
 git clone https://github.com/kunalmalvi/mechanical-machine-design.git
@@ -34,31 +66,28 @@ python3.12 -m venv .venv
 python -m pip install --require-hashes -r requirements.lock
 python -m pip check
 python scripts/machine.py doctor
-python scripts/machine.py run assets/cases/design-thermal.json runs/heat-01
-python scripts/machine.py verify assets/cases/design-thermal.json runs/heat-01
+python scripts/machine.py run assets/cases/design-thermal.json runs/heat-01 --details
+python scripts/machine.py verify assets/cases/design-thermal.json runs/heat-01 --details
 ```
 
-Open **`runs/heat-01/report.html`**. Of five options, **D0003** is the smallest conductance that meets the limit in both ambient conditions. At **2 W/K**, the predicted peak is **75.09 °C** against a **76 °C** limit.
+Open **`runs/heat-01/report.html`** to see the comparison. The third option is the smallest that keeps the predicted temperature under the limit in both environments.
 
-- `candidates.csv` explains why each option passed screening or was rejected.
-- `requirements.csv` gives the measured or calculated values, limits and margins for each load.
+<details>
+<summary><strong>Read the evidence or connect an automated workflow</strong></summary>
+
+The third option, `D0003`, reaches **75.09 °C** against a **76 °C** limit in the hotter environment. The next smaller option reaches **84.35 °C**.
+
+- `candidates.csv` records each option and the reasons for rejection.
+- `requirements.csv` gives the values, limits and margins for each condition.
 - `manifest.json` records file hashes, solver identity and runtime information.
 
-Use a new directory for each calculation. The `verify` command checks the saved evidence without solving the physics again. For a controlled design review, [freeze a contract before solving](references/operations.md).
+Use a fresh output directory for each calculation. The `--details` option returns JSON with the governing conditions, margins, rejection examples and file paths. The `verify` command checks the saved evidence without solving the physics again. See [agent integration](docs/agents.md#integrate-with-an-automated-runner) for a working Python example and [operations](references/operations.md) for controlled reviews.
 
-## Use the AI skill
-
-Open [SKILL.md](SKILL.md) in a compatible coding agent. Keep `scripts/`, `references/`, `assets/` and `agents/` together with it. Install the runtime for your task using the [setup guide](docs/installation.md). The skill name is `mechanical-machine-design`.
-
-Try a request with a measurable acceptance criterion.
-
-> Use the enclosure example. Keep the five conductance options and both ambient conditions, but lower the maximum temperature to 70 °C. Save a new case, run it, verify the result and explain why the previous choice fails. Show the governing condition and the remaining margin.
-
-For your own project, supply the interfaces, loads, duty cycle, allowable changes and evidence behind each limit. The [general design guide](references/general-design.md) covers unfamiliar mechanisms, custom physics and independent checks.
+</details>
 
 ## Example studies
 
-Run `python scripts/machine.py examples` to list the cases. Choose the [engineering profile](docs/installation.md#engineering) for CAD, meshing, drawing and compiled PLC examples.
+Choose a case to explore. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
 
 | Study | Engineering question | Profile |
 | --- | --- | --- |
@@ -71,20 +100,7 @@ Run `python scripts/machine.py examples` to list the cases. Choose the [engineer
 | [Return actuator](assets/cases/design-actuator.json) | How does compiled PLC logic respond when supply or permission is lost? | Engineering |
 | [Two-roll stand](assets/cases/design-stand.json) | Which combination meets deflection, drive and assembly constraints? | Engineering |
 
-<details>
-<summary><strong>Reproduce the roll-stand study</strong></summary>
-
-From the repository root, activate the engineering environment and run the following commands.
-
-```bash
-python scripts/machine.py doctor --profile engineering
-python scripts/machine.py run assets/cases/design-stand.json runs/stand-01
-python scripts/machine.py verify assets/cases/design-stand.json runs/stand-01
-```
-
-Open `runs/stand-01/report.html`. Follow the assembly link to inspect the selected solids in a WebGL 2 browser. The selected folder in `result.json` points to the corresponding `assembly/assembly.step`, `assembly/articles.csv` and `assembly/viewer.html` files. Mass remains incomplete for parts without source data.
-
-</details>
+To run another study, replace `assets/cases/design-thermal.json` in the quick start with the linked input path. Give the new run a fresh directory and use the same paths when verifying it.
 
 ## Engineering handbook
 

@@ -5,7 +5,7 @@ Use a separate Python 3.12 virtual environment for each profile. Linux x86-64 is
 | Distribution | Contents | Additional requirements |
 | --- | --- | --- |
 | Full source | Skill, dependency locks, tests, tools, examples and guides | Python and the chosen runtime |
-| Skill | Instructions, scripts, references, schema, example data and version inventory | Compatible runtime provisioned from the same release |
+| Skill | Instructions, scripts, references, schema, examples, dependency locks and version inventory | Compatible runtime provisioned from the same release |
 | Core container | Numerical runtime, examples and core tests | Docker with build-time dependencies available |
 
 Install one lock directly in a fresh environment. See [pip hash checking](https://pip.pypa.io/en/stable/topics/secure-installs/). For an unavailable wheel or hash, preserve the failure and qualify a suitable build for the target platform.
@@ -21,7 +21,7 @@ python scripts/machine.py doctor --profile core
 python tools/suite.py core
 ```
 
-Expect 52 passes and 28 declared engineering skips. The core suite assumes an isolated environment without optional tools on PATH. The container downloads packages at build time. Its test process runs as an unprivileged user with the network disabled.
+Expect 60 passes and 28 declared engineering skips. The core suite assumes an isolated environment without optional tools on PATH. The container downloads packages at build time. Its test process runs as an unprivileged user with the network disabled.
 
 ```bash
 docker build -t machine-core .
@@ -62,11 +62,11 @@ python scripts/machine.py doctor --profile engineering
 python tools/suite.py engineering
 ```
 
-Expect all 80 tests to pass. Confirm the solver distribution, native libraries and material data before applying results to a product. The engineering profile does not provision proprietary suites, physical PLC targets, OpenFOAM, FreeCAD, KiCad, ngspice or firmware toolchains. See [external tool setup](../references/toolchain.md) for the applications your job needs.
+Expect all 88 tests to pass. Confirm the solver distribution, native libraries and material data before applying results to a product. The engineering profile does not provision proprietary suites, physical PLC targets, OpenFOAM, FreeCAD, KiCad, ngspice or firmware toolchains. See [external tool setup](../references/toolchain.md) for the applications your job needs.
 
 ## Acceptance and other platforms
 
-Run the [thermal example](../README.md#first-study) and [controlled handoff exercise](../references/operations.md). Review the actual values, configuration and manifest. For an installed copy set `S` to its directory containing SKILL.md and run `python "$S/scripts/machine.py" doctor` using the same interpreter. Keep project data outside the installation.
+Run the [thermal example](../README.md#quick-start) and [controlled handoff exercise](../references/operations.md). Review the actual values, configuration and manifest. For an installed copy set `S` to its directory containing SKILL.md and run `python "$S/scripts/machine.py" doctor` using the same interpreter. Keep project data outside the installation.
 
 On Windows, `py -3.12 -m venv .venv` creates a virtual environment. Activate with `.\.venv\Scripts\Activate.ps1` in PowerShell or use a qualified Linux environment. Treat Windows, macOS, other architectures and different tool versions as separate validation targets. Check path handling, locks and numerical results on each target.
 

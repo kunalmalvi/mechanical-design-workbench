@@ -6,6 +6,7 @@
 
 | Goal | Read | Deliverable |
 | --- | --- | --- |
+| Connect a coding agent | [Agent setup](agents.md) | A project-local installation, a verified example and structured results |
 | Set up the software | [Installation](installation.md) | Verified environment and numerical benchmark |
 | Automate calculations | [Operations](../references/operations.md) | Separate outcomes for selection, infeasibility, execution failure and evidence failure |
 | Design a new product or mechanism | [General design](../references/general-design.md) | Model limits, alternatives and verification plan |

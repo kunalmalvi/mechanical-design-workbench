@@ -35,3 +35,13 @@ See [architecture](docs/architecture.md) for adapters and [release and recovery]
 ## Open-source contributions
 
 Use [issues](https://github.com/kunalmalvi/mechanical-machine-design/issues) for reproducible defects or proposed studies. To submit a change, fork the repository, create a branch and open a pull request against main. Use the [review checklist](.github/pull_request_template.md). Share only material you have permission to contribute under the [project license](LICENSE). Cite sources for reference values and keep third-party notices intact.
+
+## Portable agent distribution
+
+Update the file list when adding or removing a skill resource. Stage only reviewed files, then regenerate the inventory from tracked paths in a POSIX shell.
+
+```bash
+git ls-files -- SKILL.md LICENSE requirements.lock engineering.lock agents assets references scripts | LC_ALL=C sort > tools/skill-files.txt
+```
+
+Inspect the diff. The installer and archive builder use this inventory to keep personal working files out of project copies. See [agent integration](docs/agents.md) for an end-to-end exercise.

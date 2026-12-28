@@ -66,7 +66,66 @@ def measurements(path, phase, case):
     return data, values
 
 
-def decision(folder, case, result):
+def summarize(case, result, options, checks):
+    """Summarize records already checked by decision(). Never rank different units together."""
+    chosen = result["selected"]
+    files = dict(
+        case="case.json",
+        report="report.html",
+        candidates="candidates.csv",
+        result="result.json",
+        manifest="manifest.json",
+    )
+    rejected = [row for row in options if row["status"] == "REJECTED"]
+    summary = dict(
+        identity={
+            key: case[key]
+            for key in ("machine", "component", "revision", "component_revision", "configuration")
+        },
+        scope=result["scope"],
+        loads=list(case["loads"]),
+        rejected=len(rejected),
+        screened_only=sum(row["status"] == "SCREENED" for row in options),
+        rejection_examples=[dict(id=row["id"], reasons=row["reasons"]) for row in rejected[:3]],
+        parameters={},
+        governing=[],
+        evidence=files,
+    )
+    if chosen is None:
+        return summary
+    files["requirements"] = "requirements.csv"
+    files["trial"] = chosen["folder"]
+    for key, value in chosen["parameters"].items():
+        units = case["parameters"][key][0] if key in case["parameters"] else None
+        summary["parameters"][key] = dict(value=value, unit=units)
+    groups = {}
+    for row in checks:
+        groups.setdefault(row["id"], []).append(row)
+    for key, group in groups.items():
+        top = chosen["metrics"][key]
+        worst = [row for row in group if float(row["actual"]) == top]
+        r = worst[0]
+        summary["governing"].append(
+            dict(
+                id=key,
+                phase=r["phase"],
+                loads=[row["load"] for row in worst],
+                actual=top,
+                unit=r["unit"],
+                op=r["op"],
+                limit=float(r["limit"]),
+                margin=float(r["margin"]),
+            )
+        )
+    if "assembly" in case:
+        files.update(step=chosen["assembly"], viewer=chosen["viewer"])
+        summary["assembly"] = {
+            k: chosen[k] for k in ("solid_count", "known_mass_kg", "total_mass_kg", "unweighed")
+        }
+    return summary
+
+
+def decision(folder, case, result, details=None):
     n = count(result["candidate_count"], 1, 5000)
     options = rows(folder / "candidates.csv")
     check(
@@ -85,6 +144,8 @@ def decision(folder, case, result):
             and all(r["status"] == "REJECTED" for r in options),
             "inconsistent rejection record",
         )
+        if details is not None:
+            details.update(summarize(case, result, options, []))
         return False
     check(
         result["status"] == "CHECKED_WITHIN_MODEL"
@@ -137,6 +198,8 @@ def decision(folder, case, result):
                 a[key] == p.relative_to(folder).as_posix() and p.stat().st_size > 0,
                 "missing assembly deliverable",
             )
+    if details is not None:
+        details.update(summarize(case, result, options, combined))
     return True
 
 
@@ -159,7 +222,7 @@ def binding(source):
     return case, inputs, scripts, evidence
 
 
-def verify(source, folder, expected=None, pin=None):
+def verify(source, folder, expected=None, pin=None, *, details=False):
     source = Path(source).resolve()
     folder = Path(folder).resolve()
     manifest = folder / "manifest.json"
@@ -180,9 +243,10 @@ def verify(source, folder, expected=None, pin=None):
     for rel, h in m["files_sha256"].items():
         check(sha(folder / rel) == h, "changed output " + rel)
     result = load(folder / "result.json")
-    ok = decision(folder, case, result)
+    summary = {} if details else None
+    ok = decision(folder, case, result, summary)
     check(sha(manifest) == digest, "manifest changed during verification")
-    return dict(
+    record = dict(
         status=result["status"],
         checked=ok,
         selected=result["selected"]["id"] if ok else None,
@@ -191,3 +255,6 @@ def verify(source, folder, expected=None, pin=None):
         contract_checked=expected is not None,
         receipt_checked=pin is not None,
     )
+    if details:
+        record["details"] = summary
+    return record

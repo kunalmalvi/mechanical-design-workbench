@@ -1,9 +1,9 @@
 interface:
-  display_name: Mechanical Machine Design
-  short_description: Design, optimize and verify mechanical systems and automation
-  default_prompt: Use $mechanical-machine-design to turn my specifications into an
-    editable design, compare alternatives across load cases, run relevant checks and
-    report the decision, evidence and unresolved risks.
+  display_name: Mechanical Design Workbench
+  short_description: Design, simulate and check mechanical systems with evidence
+  default_prompt: Use $mechanical-machine-design to turn my requirements into an editable
+    design. Run appropriate checks, compare alternatives, show the governing limits
+    and deliver the files with remaining risks and next tests.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

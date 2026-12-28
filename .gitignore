@@ -22,3 +22,6 @@ runs-plate/
 
 .ruff_cache/
 .venv-*/
+/.agents/skills/mechanical-machine-design/
+/.claude/skills/mechanical-machine-design/
+/.github/skills/mechanical-machine-design/

@@ -27,3 +27,8 @@
 !tools/test-plan.txt
 !LICENSE
 !docs/workbench.svg
+!AGENTS.md
+!CLAUDE.md
+!engineering.lock
+!tools/install_skill.py
+!tools/skill-files.txt

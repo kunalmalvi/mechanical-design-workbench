@@ -1,5 +1,12 @@
 # Change history
 
+## 6.1.0
+
+- Added repository instructions and a project-local installer for coding agents. The portable skill includes both dependency locks.
+- Added optional `--details` output to design runs and verification. Reports include the selected parameters, governing loads, margins, rejection examples and artifact locations.
+- Added tests for project installation, preserving customizations, evidence failures, tied loads and infeasible designs.
+- Existing design verification binds the complete script inventory. Preserve historical runs with the matching software and issue new contracts for studies repeated on 6.1.
+
 ## 6.0.0
 
 - Added a design CLI with runtime diagnosis and separate outcomes for infeasibility, execution errors and invalid evidence.
