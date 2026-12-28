@@ -125,7 +125,62 @@ def summarize(case, result, options, checks):
     return summary
 
 
-def decision(folder, case, result, details=None):
+def verify_interfaces(folder, model, cad):
+    """Replay both measurement sets without loading a CAD kernel or trusting stored pass flags."""
+    from interfaces import assess
+    from dfx_common import unique
+
+    expected = model["mates"]
+    check(isinstance(expected, list), "missing mate list")
+    ids = set()
+    for m in expected:
+        unique(m["id"], ids)
+        check(m["a"] in cad["parts"] and m["b"] in cad["parts"], "unknown interface occurrence")
+    check(
+        not cad["interference_mm3"] and len(cad["parts"]) == cad["solids"],
+        "assembly interference or missing solid",
+    )
+    records = cad["mate_measurements"]
+    check(set(records) == {"assembly", "parts"}, "missing STEP measurement set")
+    for source, key in (("assembly", "mates"), ("parts", "part_mates")):
+        facts = records[source]
+        check(len(facts) == len(expected), "incomplete interface measurements")
+        replay = [assess(m, f) for m, f in zip(expected, facts, strict=True)]
+        check(replay == cad[key] and all(row["passed"] for row in replay), "interface check mismatch")
+        if not replay:
+            continue
+        columns = {k for row in replay for k in row}
+
+        def cell(v):
+            if isinstance(v, str) and v.lstrip().startswith(("=", "+", "-", "@")):
+                return "'" + v
+            return str(v)
+
+        text = [{k: cell(r.get(k, "")) for k in columns} for r in replay]
+        check(rows(folder / (key + ".csv")) == text, "interface table mismatch")
+    return [
+        {k: row[k] for k in ("id", "kind", "basis", "limiting", "margin_mm")} | {"source": source}
+        for source, key in (("assembly", "mates"), ("parts", "part_mates"))
+        for row in cad[key]
+    ]
+
+
+def resolved_model(case, selected, source_dir):
+    """Bind the model to the selected combination, including any catalogue parameters."""
+    from design import combinations
+    from engineering_math import resolve
+    from itertools import islice
+
+    idx = int(selected["id"][1:]) - 1
+    pair = next(islice(combinations(case, source_dir), idx, idx + 1), None)
+    check(
+        pair is not None and pair[1] == selected["parameters"],
+        "selected parameters differ from design grid",
+    )
+    return resolve(case["assembly"], pair[0])
+
+
+def decision(folder, case, result, details=None, *, source_dir=None):
     n = count(result["candidate_count"], 1, 5000)
     options = rows(folder / "candidates.csv")
     check(
@@ -192,6 +247,13 @@ def decision(folder, case, result, details=None):
             and all(a[k] == cad[k] for k in ("known_mass_kg", "total_mass_kg", "unweighed")),
             "assembly mismatch",
         )
+        model = load(trial / "assembly/model.json")
+        check(source_dir is not None or "catalog_file" not in case, "missing catalogue base")
+        check(
+            resolved_model(case, a, source_dir or folder) == model,
+            "resolved model differs from selected inputs",
+        )
+        interfaces = verify_interfaces(trial / "assembly", model, cad)
         for key, filename in [("assembly", "assembly.step"), ("viewer", "viewer.html")]:
             p = trial / "assembly" / filename
             check(
@@ -200,6 +262,11 @@ def decision(folder, case, result, details=None):
             )
     if details is not None:
         details.update(summarize(case, result, options, combined))
+        if "assembly" in case:
+            details["assembly"]["interfaces"] = interfaces
+            if interfaces:
+                for table in ("mates", "part_mates"):
+                    details["evidence"][table] = a["folder"] + "/assembly/" + table + ".csv"
     return True
 
 
@@ -244,7 +311,7 @@ def verify(source, folder, expected=None, pin=None, *, details=False):
         check(sha(folder / rel) == h, "changed output " + rel)
     result = load(folder / "result.json")
     summary = {} if details else None
-    ok = decision(folder, case, result, summary)
+    ok = decision(folder, case, result, summary, source_dir=source.parent)
     check(sha(manifest) == digest, "manifest changed during verification")
     record = dict(
         status=result["status"],

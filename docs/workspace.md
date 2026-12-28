@@ -43,4 +43,4 @@ Use the current source checkout for the updated browser tools. From its root, ru
 python -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Only serve the documentation folder. Stop with Ctrl+C. The browser tools require JavaScript. No build step or remote script is required. The pinned 6.2.0 release predates this browser redesign.
+Only serve the documentation folder. Stop with Ctrl+C. The browser tools require JavaScript. No build step or remote script is required. Use version 6.3.0 or later for this interface.

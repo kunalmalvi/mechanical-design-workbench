@@ -99,7 +99,25 @@ def publish(c, out, result, history, base):
             if a["unweighed"]:
                 html.append("<p>Mass incomplete for " + fmt(", ".join(a["unweighed"])) + ".</p>")
             if (folder / "assembly/mates.csv").exists():
-                html += ["<h2>Interface checks</h2>", table(read(folder / "assembly/mates.csv"))]
+                html.append(
+                    "<h2>Interface checks</h2><p>Margins are signed distances to the limiting requirement. Nominal rows exclude manufacturing variation. Bounded rows include only the supplied budgets.</p>"
+                )
+                for key, label in (("mates", "Assembly STEP"), ("part_mates", "Occurrence STEP files")):
+                    path = folder / ("assembly/" + key + ".csv")
+                    html.append(
+                        f'<h3>{label}</h3><a href="{a["folder"]}/assembly/{key}.csv">Full measurements</a>'
+                    )
+                    html.append(
+                        table(
+                            [
+                                {
+                                    k: r[k]
+                                    for k in ("id", "a", "b", "basis", "limiting", "margin_mm", "passed")
+                                }
+                                for r in read(path)
+                            ]
+                        )
+                    )
     html += [
         "<h2>Search history</h2>",
         '<p>Ranking uses worst-case objectives in listed order. <a href="candidates.csv">All candidates and measured values</a></p>',

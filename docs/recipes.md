@@ -2,6 +2,28 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Will the parts still fit?
+
+A hole can be larger than its pin and still leave too little room on one side. Use the [two-pin fixture](../assets/cases/design-pattern.json) in the engineering environment to compare three hole sizes. The study checks both pins in the assembly STEP and again in the individual part exports.
+
+```bash
+mkdir -p runs
+python scripts/machine.py run assets/cases/design-pattern.json runs/pattern --details
+python scripts/machine.py verify assets/cases/design-pattern.json runs/pattern --sha256 MANIFEST_SHA256 --details
+```
+
+Replace `MANIFEST_SHA256` with the independently retained `manifest_sha256` from the run. Open `runs/pattern/report.html`. Inspect `candidates.csv` and the selected `search/D0002/assembly/mates.csv` and `part_mates.csv`. All values below are in millimetres.
+
+| Bore | Diametral range | Least one-sided gap | Decision |
+| ---: | ---: | ---: | --- |
+| 10.04 | 0.024 to 0.056 | 0.001 | Below the 0.008 working gap |
+| 10.06 | 0.044 to 0.076 | 0.011 | Selected with 0.003 to spare |
+| 10.10 | 0.084 to 0.116 | — | Rejected before CAD at the 0.080 upper limit |
+
+Check the selected result by hand. Take half the minimum diametral clearance of 0.044, then subtract the 0.004 modeled offset and the additional 0.007 position allowance. Both pins retain 0.011. The shaft projects 1 mm past each end of the 12 mm bore, so shifting by 0.5 mm either way still leaves 12 mm engaged.
+
+For a recorded workspace, use `workbench.py seed fixture pattern` in the [workspace procedure](../references/workspace.md). Its [independent checks](../assets/handoffs/pattern.json) cover the diameter extremes. Check radial clearance and engagement separately as above. Replace the illustrative dimensions, requirements and bounds with your own. Review [what the model covers](../references/general-design.md#fit-and-gap-checks) and measure actual parts before relying on the predicted fit.
+
 ## Explore the mill design study
 
 Use the engineering environment. The example evaluates six catalogue combinations, retains the reasons for rejection, generates the selected roll and bearing geometry and verifies the installed gap. It uses illustrative loads and prices. Run these commands from a fresh checkout.

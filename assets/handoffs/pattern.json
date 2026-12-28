@@ -1,0 +1,14 @@
+{
+  "checks": [
+    {
+      "metric": "lowerFit",
+      "method": "fit_min",
+      "tolerance": 1e-09
+    },
+    {
+      "metric": "upperFit",
+      "method": "fit_max",
+      "tolerance": 1e-09
+    }
+  ]
+}

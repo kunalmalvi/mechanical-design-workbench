@@ -12,6 +12,7 @@ from caseio import run, check, scalar, fields
 from dfx_common import rows, unique, output, txt, nn
 from engineering_math import resources, name
 from viewer import render
+from interfaces import MATCH_MM, assess
 
 ZERO = [0, 0, 0]
 
@@ -55,7 +56,10 @@ def primitive(f, files):
         s = solids[0]
     else:
         p = [(scalar(x), scalar(y)) for x, y in rows(f["xy_mm" if op == "profile" else "rz_mm"])]
-        check(len(p) >= 3 and len(set(p)) == len(p), "unique profile vertices, implicit close")
+        check(
+            len(p) >= 3 and len(set(p)) == len(p),
+            "unique profile vertices, implicit close",
+        )
         if op == "profile":
             s = cq.Workplane("XY").polyline(p).close().extrude(scalar(f["depth_mm"], 0)).val()
         else:
@@ -85,79 +89,91 @@ def build(features, files):
     return part
 
 
-def cylinder(s, d):
-    matches = []
+def cylinders(s):
+    """Extract each complete cylinder once. Keep dimensions from the reopened solid."""
     for face in s.Faces():
-        if face.geomType() != "CYLINDER":
+        if face.geomType() != "CYLINDER" or len(face.Wires()) != 1:
             continue
         c = BRepAdaptor_Surface(face.wrapped).Cylinder()
-        if abs(2 * c.Radius() - d) > 1e-5:
-            continue
-        p = np.array(c.Location().Coord())
-        u = np.array(c.Axis().Direction().Coord())
-        ends = [np.array(v.Center().toTuple()) for v in face.Vertices()]
-        # Only use cylindrical surfaces bounded by full, normal, circular rims.
+        d = 2 * c.Radius()
         circles = [
             e
             for e in face.Edges()
             if e.geomType() == "CIRCLE"
-            and abs(e.Length() - math.pi * d) < 1e-5
-            and abs(e.radius() - d / 2) < 1e-5
+            and e.IsClosed()
+            and abs(e.Length() - math.pi * d) < MATCH_MM
+            and abs(e.radius() - d / 2) < MATCH_MM
         ]
-        if len(circles) != 2 or len(face.Wires()) != 1:
+        if len(circles) != 2:
             continue
-        axial = sorted(float((x - p) @ u) for x in ends)
-        if not axial or abs(face.Area() - math.pi * d * (axial[-1] - axial[0])) > 1e-4:
+        p = np.array(c.Location().Coord())
+        u = np.array(c.Axis().Direction().Coord())
+        centers = [np.array(e.arcCenter().toTuple()) for e in circles]
+        if any(np.linalg.norm(np.cross(x - p, u)) > MATCH_MM for x in centers):
+            continue
+        lo, hi = sorted(float((x - p) @ u) for x in centers)
+        if hi <= lo or abs(face.Area() - math.pi * d * (hi - lo)) > 1e-4:
             continue
         xyz = face.positionAt(0.5, 0.5)
         normal = face.normalAt(xyz)
         sense = float(np.dot(np.array(normal.toTuple()), np.array(xyz.toTuple()) - p))
-        matches.append((p, u, [p + u * axial[0], p + u * axial[-1]], sense))
-    check(len(matches) == 1, "select an unambiguous full cylinder by diameter")
-    return matches[0]
+        yield d, p + u * lo, u, hi - lo, sense
 
 
-def audit(parts, requirements):
-    checks = []
-    seen = set()
+def select(surfaces, mate, side):
+    d = scalar(mate[side + "_mm"], 0)
+    locator = side + "_axis_mm"
+    point = np.array(vec(mate[locator])) if locator in mate else None
+    choices = []
+    for diameter, p, u, length, sense in surfaces:
+        if abs(d - diameter) > MATCH_MM or (sense if side == "shaft" else -sense) <= 0:
+            continue
+        if point is not None and (
+            np.linalg.norm(np.cross(point - p, u)) > MATCH_MM
+            or not -MATCH_MM <= float((point - p) @ u) <= length + MATCH_MM
+        ):
+            continue
+        choices.append((diameter, p, u, length))
+    check(
+        len(choices) == 1,
+        f"{mate['id']} needs one complete {side} cylinder, found {len(choices)}. Check diameter, surface direction and {locator} in assembly coordinates.",
+    )
+    return choices[0]
+
+
+def audit(parts, requirements, measurements=None):
+    checks, seen, cache = [], set(), {}
+
+    def surface(m, key, side):
+        if key not in cache:
+            cache[key] = list(cylinders(parts[key]))
+        return select(cache[key], m, side)
+
     for m in requirements:
         key = unique(m["id"], seen)
-        mode = m["kind"]
-        check(m["a"] != m["b"], "self constraint")
-        a, b = parts[m["a"]], parts[m["b"]]
-        record = dict(id=key, a=m["a"], b=m["b"], kind=mode)
-        if mode == "distance":
-            fields(m, "id a b kind min_mm max_mm")
-            lo = nn(m["min_mm"])
-            hi = nn(m["max_mm"])
-            check(lo <= hi, "reversed distance bounds")
-            g = a.distance(b)
-            record.update(gap_mm=g, passed=lo - 1e-7 <= g <= hi + 1e-7)
+        a, b = m["a"], m["b"]
+        check(a in parts and b in parts and a != b, "two distinct occurrences required")
+        if m["kind"] == "distance":
+            facts = dict(id=key, gap_mm=parts[a].distance(parts[b]))
         else:
-            check(mode == "fit", "invalid constraint")
-            fields(m, "id a b kind shaft_mm bore_mm max_offset_mm min_overlap_mm clearance_mm")
-            d, D = [scalar(m[k], 0) for k in ("shaft_mm", "bore_mm")]
-            p, u, e, s = cylinder(a, d)
-            q, v, f, t = cylinder(b, D)
-            check(s > 0 and t < 0, "fit requires outer shaft and inner bore surfaces")
-            offset = max(float(np.linalg.norm(np.cross(x - q, v))) for x in e)
-            lo, hi = sorted(float(x @ u) for x in e)
-            left, right = sorted(float(x @ u) for x in f)
-            overlap = max(0, min(hi, right) - max(lo, left))
-            low, high = [nn(x) for x in m["clearance_mm"]]
-            check(low <= high, "reversed fit range")
-            record.update(
+            check(m["kind"] == "fit", "invalid constraint")
+            d, p, u, length = surface(m, a, "shaft")
+            D, q, v, depth = surface(m, b, "bore")
+            offset = max(float(np.linalg.norm(np.cross(x - q, v))) for x in (p, p + u * length))
+            left, right = sorted(float((x - p) @ u) for x in (q, q + v * depth))
+            facts = dict(
+                id=key,
+                shaft_mm=d,
+                bore_mm=D,
                 axis_offset_mm=offset,
-                overlap_mm=overlap,
-                diametral_mm=D - d,
-                passed=bool(
-                    offset <= nn(m["max_offset_mm"]) + 1e-7
-                    and np.linalg.norm(np.cross(u, v)) < 1e-7
-                    and overlap + 1e-7 >= scalar(m["min_overlap_mm"], 0)
-                    and low - 1e-7 <= D - d <= high + 1e-7
-                ),
+                axis_sine=float(np.linalg.norm(np.cross(u, v))),
+                shaft_length_mm=length,
+                bore_start_mm=left,
+                bore_end_mm=right,
             )
-        checks.append(record)
+        checks.append(assess(m, facts))
+        if measurements is not None:
+            measurements.append(facts)
     return checks
 
 
@@ -195,7 +211,9 @@ def flat(s, axis, folder):
     for edge in faces[0].Edges():
         if edge.geomType() == "LINE":
             space.add_line(
-                edge.startPoint().toTuple()[:2], edge.endPoint().toTuple()[:2], dxfattribs=attrs
+                edge.startPoint().toTuple()[:2],
+                edge.endPoint().toTuple()[:2],
+                dxfattribs=attrs,
             )
         elif edge.geomType() == "CIRCLE" and edge.IsClosed():
             space.add_circle(edge.arcCenter().toTuple()[:2], edge.radius(), dxfattribs=attrs)
@@ -219,7 +237,11 @@ def generate(c, out, files):
     solids = {}
     seen = set()
     for part in rows(c["definitions"]):
-        fields(part, "id material revision features", "density_kg_m3 unit_kg source profile_axis")
+        fields(
+            part,
+            "id material revision features",
+            "density_kg_m3 unit_kg source profile_axis",
+        )
         key = name(unique(part["id"], seen))
         txt(part["material"])
         txt(part["revision"])
@@ -245,22 +267,30 @@ def generate(c, out, files):
         materials[key] = defn["material"]
         articles[key] = k
     check(set(articles.values()) == set(definitions), "unused part definition")
-    check(all(re.fullmatch("#[A-Fa-f0-9]{6}", v) for v in colors.values()), "invalid color")
+    check(
+        all(re.fullmatch("#[A-Fa-f0-9]{6}", v) for v in colors.values()),
+        "invalid color",
+    )
     rgb = {k: tuple(int(v[i : i + 2], 16) / 255 for i in (1, 3, 5)) for k, v in colors.items()}
+    verified = {}
     cad = export(
         parts,
         out,
+        verified=verified,
         colors=rgb,
         material={
             k: "'" + v if v.lstrip().startswith(("=", "+", "-", "@")) else v
             for k, v in materials.items()
         },
     )
-    reopened = {k: inspect_step(out / "parts" / (k + ".step"))[0] for k in parts}
+    reopened = verified["assembly"]
     check(isinstance(c["mates"], list), "mates must be a list")
-    mates = audit(reopened, c["mates"])
+    measurements = {"assembly": [], "parts": []}
+    mates = audit(reopened, c["mates"], measurements["assembly"])
+    part_mates = audit(verified["parts"], c["mates"], measurements["parts"])
     if mates:
         output(out, "mates.csv", mates)
+        output(out, "part_mates.csv", part_mates)
     bom = []
     missing = []
     mass = 0
@@ -268,7 +298,10 @@ def generate(c, out, files):
         part = definitions[k]
         names = [s for s, p in articles.items() if p == k]
         volumes = [cad["parts"][s]["volume_mm3"] for s in names]
-        check(math.isclose(min(volumes), max(volumes), rel_tol=1e-7), "part volumes differ")
+        check(
+            math.isclose(min(volumes), max(volumes), rel_tol=1e-7),
+            "part volumes differ",
+        )
         kg = None
         if "density_kg_m3" in part:
             kg = scalar(part["density_kg_m3"], 0) * sum(volumes) * 1e-9
@@ -297,17 +330,21 @@ def generate(c, out, files):
     }
     output(out, "articles.csv", bom)
     render(reopened, out / "viewer.html", offsets, colors)
-    failures = len(cad["interference_mm3"]) + sum(not m["passed"] for m in mates)
+    failures = len(cad["interference_mm3"]) + sum(
+        not (m["passed"] and other["passed"]) for m, other in zip(mates, part_mates, strict=True)
+    )
     return dict(
         cad,
         mates=mates,
+        part_mates=part_mates,
+        mate_measurements=measurements,
         profiles=profiles,
         articles=bom,
         unweighed=missing,
         known_mass_kg=mass,
         total_mass_kg=None if missing else mass,
         verification_failures=failures,
-        scope="Nominal solid geometry and declared interfaces only. Check tolerances, retention, motion, manufacturing and loads separately.",
+        scope="Reopened assembly and occurrence solids. Only explicit interface budgets include variation. Check shape errors, retention, motion, manufacturing and loads separately.",
     )
 
 

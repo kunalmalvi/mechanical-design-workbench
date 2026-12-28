@@ -23,8 +23,7 @@ def quote_bom(bom, prices, out):
     total = Decimal(0)
     unknown = []
     check(
-        isinstance(prices["items"], dict)
-        and prices["items"].keys() <= {x["part"] for x in bom},
+        isinstance(prices["items"], dict) and prices["items"].keys() <= {x["part"] for x in bom},
         "unknown quoted item",
     )
     for part in bom:
@@ -114,6 +113,10 @@ def prepare(root, run):
                     "Resolved geometry": link(asm / "model.json"),
                 }
             )
+            result["interfaces"] = detail["assembly"]["interfaces"]
+            if result["interfaces"]:
+                links["Assembly interfaces"] = link(asm / "mates.csv")
+                links["Part interfaces"] = link(asm / "part_mates.csv")
             result["drawing"] = sheet.solve(
                 dict(
                     step="assembly.step",
@@ -129,18 +132,14 @@ def prepare(root, run):
                 result["cost"] = quote_bom(bom, spec["quotes"], out)
                 links["Parts cost"] = "review/cost.csv"
                 if result["cost"]["missing"]:
-                    holds.append(
-                        "Complete missing price sources before reporting a total."
-                    )
+                    holds.append("Complete missing price sources before reporting a total.")
             if "plate" in spec:
                 import plate
 
                 job = spec["plate"]
                 fields(job, "occurrence spec")
                 key = job["occurrence"]
-                article = next(
-                    (a for a in bom if key in a["occurrences"].split()), None
-                )
+                article = next((a for a in bom if key in a["occurrences"].split()), None)
                 check(article is not None, "unknown plate occurrence")
                 drawing = resolve(job["spec"], env)
                 check(
@@ -171,9 +170,7 @@ def prepare(root, run):
         register = review.solve(doc, out, src)
         dump(out / "register.json", register)
         links["Failure modes and engineering review"] = "review/review.html"
-        result["open_risks"] = [
-            row["id"] for row in register["risks"] if row["status"] != "verified"
-        ]
+        result["open_risks"] = [row["id"] for row in register["risks"] if row["status"] != "verified"]
         if result["open_risks"]:
             holds.append("Open failure actions require review.")
         if register["safety_or_high_severity_ids"]:
@@ -207,17 +204,15 @@ def prepare(root, run):
     page += table("Governing loads", run["details"]["governing"]) + table(
         "Independent comparisons", result["checks"]
     )
+    if result.get("interfaces"):
+        page += table("Interface margins on reopened STEP files", result["interfaces"])
+        page += "<p>Nominal rows exclude variation. Bounded rows include only the supplied dimensional and position allowances.</p>"
     if "cost" in result:
         page += table("Quoted parts only", [result["cost"]])
     if "stack" in result:
         page += table(
             "Worst-case tolerance",
-            [
-                {
-                    k: result["stack"][k]
-                    for k in ("nominal_mm", "worst_case_mm", "inside_limits")
-                }
-            ],
+            [{k: result["stack"][k] for k in ("nominal_mm", "worst_case_mm", "inside_limits")}],
         )
     page += "<h2>Review files</h2><ul>"
     for label, file in links.items():

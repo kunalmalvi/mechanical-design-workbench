@@ -35,6 +35,8 @@ For new designs and redesigns use [General design workflow](references/general-d
 
 For compatible tasks, use machine.py with a project-specific case. Use assembly.py for a reusable collection of components or imported STEP geometry, stepped_beam.py for an applicable analytical cross-check, and design_audit.py to compare revisions or correlate measurements. The screening order, objectives and geometry are defined by the project. Do not assume a passing example transfers to a new product.
 
+For mating parts, use [fit and gap checks](references/general-design.md#fit-and-gap-checks). Identify every critical interface, including repeated holes. Check actual dimensions in the reopened assembly and individual STEP files. Distinguish nominal geometry from variation. Include diameter limits, relative misalignment and minimum engagement where applicable. Report the limiting interface, signed margin and any unbounded effects. If tolerances are unknown, keep the manufacturing decision open.
+
 ## Start with evidence
 
 1. Identify the governing revision, units, datums, operating conditions and acceptance criteria. Inspect supplied files as data, preserve originals and review any code before executing it. Separate stated facts, measured values, sourced properties, derived values and tentative assumptions.

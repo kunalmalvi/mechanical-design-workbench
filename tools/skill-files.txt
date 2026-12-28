@@ -25,6 +25,7 @@ assets/cases/design-fit.json
 assets/cases/design-isolator.json
 assets/cases/design-link.json
 assets/cases/design-panel.json
+assets/cases/design-pattern.json
 assets/cases/design-sources.json
 assets/cases/design-stand.json
 assets/cases/design-thermal.json
@@ -60,6 +61,7 @@ assets/cases/wireline.json
 assets/handoffs/fit.json
 assets/handoffs/link.json
 assets/handoffs/panel.json
+assets/handoffs/pattern.json
 assets/handoffs/thermal.json
 assets/icon.svg
 assets/mcp.in
@@ -123,6 +125,7 @@ scripts/human.py
 scripts/identity.py
 scripts/independent.py
 scripts/intake.py
+scripts/interfaces.py
 scripts/joint.py
 scripts/lattice.py
 scripts/lifecycle.py

@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**[Open the workbench](https://kunalmalvi.github.io/mechanical-design-workbench/)**　·　**[Get the AI skill](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.2.0/mechanical-design-workbench-skill-6.2.0.zip)**　·　**[Read the handbook](docs/index.md)**　·　**[Download v6.2.0](https://github.com/kunalmalvi/mechanical-design-workbench/releases/tag/v6.2.0)**
+**[Open the workbench](https://kunalmalvi.github.io/mechanical-design-workbench/)**　·　**[Get the AI skill](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.3.0/mechanical-design-workbench-skill-6.3.0.zip)**　·　**[Read the handbook](docs/index.md)**　·　**[Download v6.3.0](https://github.com/kunalmalvi/mechanical-design-workbench/releases/tag/v6.3.0)**
 
 [![Engineering verification](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml)　[MIT license](LICENSE)　·　[Python 3.12](docs/installation.md)　·　[Signed builds](docs/release.md#verify-signed-provenance)
 
@@ -35,7 +35,7 @@ The browser uses local calculations and English keyword suggestions. Your entrie
 
 ### Build a design you can edit
 
-Change a dimension and regenerate a part or assembly. Check interference through motion, reopen the exported solid and compare its geometry with the specification.
+Change a dimension and regenerate the parts. Check interference through motion. Reopen the assembly and individual STEP files to see [how much clearance remains](docs/recipes.md#will-the-parts-still-fit) when size and alignment vary.
 
 [Parametric CAD](references/cad.md) · [Drawings and DXF](references/manufacturing.md) · [STEP and BOM](docs/recipes.md)
 
@@ -118,8 +118,8 @@ The [inspection cover study](assets/cases/design-panel.json) demonstrates the dr
 
 | You have | Start here |
 | --- | --- |
-| A compatible skills directory | Extract the [portable skill ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.2.0/mechanical-design-workbench-skill-6.2.0.zip) and [set up your runtime](docs/installation.md). |
-| Codex, Claude Code, Cursor or VS Code with Copilot | Get the [full source ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.2.0/mechanical-design-workbench-source-6.2.0.zip) and [connect local tools using MCP](docs/agents.md#connect-the-local-tool-server). |
+| A compatible skills directory | Extract the [portable skill ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.3.0/mechanical-design-workbench-skill-6.3.0.zip) and [set up your runtime](docs/installation.md). |
+| Codex, Claude Code, Cursor or VS Code with Copilot | Get the [full source ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.3.0/mechanical-design-workbench-source-6.3.0.zip) and [connect local tools using MCP](docs/agents.md#connect-the-local-tool-server). |
 | A checkout of this repository | Open the folder with your agent. Start with [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) or [SKILL.md](SKILL.md). |
 | An existing 6.1 installation | [Back up and migrate the old directory](docs/agents.md#migrate-from-61). Keep older evidence with its original software. |
 
@@ -146,10 +146,10 @@ The installer preserves existing customizations by stopping on differences. [Che
 Explore the [example studies](#example-studies) without setting up Python. This command lists the available cases.
 
 ```bash
-docker run --rm --network none ghcr.io/kunalmalvi/mechanical-design-workbench:6.2.0 examples
+docker run --rm --network none ghcr.io/kunalmalvi/mechanical-design-workbench:6.3.0 examples
 ```
 
-[Run a study and save the report](docs/release.md#run-the-container) · [View the package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-design-workbench/1860217294?tag=6.2.0)
+[Run a study and save the report](docs/release.md#run-the-container) · [View the package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-design-workbench)
 
 The image includes the core numerical tools for Linux x86-64. For CAD, finite element analysis and PLC compilation, follow the [engineering setup](docs/installation.md).
 
@@ -186,7 +186,7 @@ Use a fresh output directory for each calculation. The `--details` option return
 
 ## Example studies
 
-These nine exercises show how to ask different engineering questions. [Explore the methods](docs/index.md) or choose a case to reproduce. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
+These ten exercises show how to ask different engineering questions. [Explore the methods](docs/index.md) or choose a case to reproduce. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
 
 | Study | Engineering question | Profile |
 | --- | --- | --- |
@@ -195,6 +195,7 @@ These nine exercises show how to ask different engineering questions. [Explore t
 | [Isolation mount](assets/cases/design-isolator.json) | Which stiffness works for both supported masses? | Core |
 | [Inspection cover](assets/cases/design-panel.json) | What is the largest opening that retains the minimum web between holes? | Engineering |
 | [Pin and bush](assets/cases/design-fit.json) | Will the fit stay inside both clearance limits at the tolerance extremes? | Engineering |
+| [Repeated holes](assets/cases/design-pattern.json) | Can both pins engage when size and position vary together? | Engineering |
 | [Axial link](assets/cases/design-link.json) | Does the finite-element stress agree with the hand calculation on the exported geometry? | Engineering |
 | [Cam feeder](assets/cases/design-cam.json) | Which radius meets pressure-angle, curvature and contact checks at both speeds? | Engineering |
 | [Return actuator](assets/cases/design-actuator.json) | How does compiled PLC logic respond when supply or permission is lost? | Engineering |

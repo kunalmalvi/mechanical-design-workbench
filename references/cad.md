@@ -13,6 +13,8 @@ Use the user's target system if available. Confirm the actual kernel, native lic
 
 ## Use cad.py for a new machine
 
+The exporter indexes centers and bounds to shortlist possible STEP matches. Every accepted match must still pass the volume and Boolean shape tests, with one imported solid per original. The collision search sweeps the least crowded bounding-box axis before intersecting candidate solids. Dense overlaps can still require many Boolean operations. For positioned assemblies, define [fit and gap checks](general-design.md#fit-and-gap-checks) to measure both exported representations.
+
 Set PYTHONPATH to include the installed scripts folder. Import CadQuery and cad.export in the new project script. Each dictionary value must be a positioned CadQuery shape with one solid. Pass unique ASCII occurrence names and an existing clean output directory. Supply material labels only with evidence. For example, build a two-hole mounting foot from measured inputs and retain the code.
 
 ```python

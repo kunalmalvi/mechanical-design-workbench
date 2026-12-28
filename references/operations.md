@@ -34,6 +34,12 @@ machine.py runs design studies. Standalone solvers retain their individual comma
 
 Read checked, selected, candidates and manifest_sha256. Keep the digest in an independent controlled record and pass it to verify with --sha256. Retain a separately approved contract. Check contract_checked and receipt_checked to determine which comparisons took place. Matching checksums cannot authenticate an approver.
 
+## Check a selected assembly
+
+Use `--details` with run or verify. For a selected assembly inspect `details.assembly.interfaces` for the basis, limiting check and reserve in mm for each interface and STEP source. Check [the conventions](general-design.md#fit-and-gap-checks) before interpreting a nominal result. Look for missing interfaces even when all listed rows pass.
+
+During generation the CAD kernel reopens the assembly and individual positioned parts. Verification reconstructs the selected assembly input from the design grid and any declared catalogue, then recalculates the interface decisions from the saved measurements and compares both tables. This detects inconsistent records. Verification does not independently remeasure the solids. Protect the original receipt and repeat the CAD run in a new directory when independent geometry evidence is needed.
+
 ## Controlled workflow
 
 Start from the unchanged heat case above. Freeze the contract before solving. Use this pattern with your actual five identity fields and reviewed source files.

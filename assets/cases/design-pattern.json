@@ -1,0 +1,50 @@
+{
+  "machine": "Two-pin alignment fixture",
+  "component": "PAIR01",
+  "configuration": "two point registration",
+  "revision": "01",
+  "component_revision": "A",
+  "basis": "Illustrative rigid alignment at a prescribed pose. Both integral pins must engage. Independent diameter limits and bounded relative translations only. No load or process capability claim.",
+  "parameters": {"bore": ["mm", 10.04, 10.06, 10.10]},
+  "constants": {"shaft":[10,"mm"],"pinTol":[0.006,"mm"],"boreTol":[0.010,"mm"],"shift":[0.007,"mm"]},
+  "loads": {"installed": {}},
+  "screen": {"requirements": [
+    {"id":"lowerFit","expr":"bore-shaft-boreTol-pinTol","unit":"mm","op":">=","limit":0.020},
+    {"id":"upperFit","expr":"bore-shaft+boreTol+pinTol","unit":"mm","op":"<=","limit":0.080}
+  ]},
+  "objectives": [{"id":"smallest","expr":"bore","unit":"mm","sense":"min"}],
+  "assembly": {
+    "definitions": [
+      {"id":"Bridge","revision":"A","material":"Steel exercise","density_kg_m3":7850,"features":[
+        {"shape":"box","size_mm":[72,24,6],"at_mm":[-36,-12,-7]},
+        {"shape":"cylinder","diameter_mm":{"calc":"shaft","unit":"mm"},"length_mm":14.5,"at_mm":[-20,0,-1.5]},
+        {"shape":"cylinder","diameter_mm":{"calc":"shaft","unit":"mm"},"length_mm":14.5,"at_mm":[20,0,-1.5]}
+      ]},
+      {"id":"Guide","revision":"A","material":"Aluminium exercise","density_kg_m3":2700,"profile_axis":"Z","features":[
+        {"shape":"box","size_mm":[72,24,12],"at_mm":[-36,-12,0]},
+        {"shape":"cylinder","action":"cut","diameter_mm":{"calc":"bore","unit":"mm"},"length_mm":14,"at_mm":[-20,0,-1]},
+        {"shape":"cylinder","action":"cut","diameter_mm":{"calc":"bore","unit":"mm"},"length_mm":14,"at_mm":[20,0,-1]}
+      ]}
+    ],
+    "occurrences":[
+      {"id":"Tool","part":"Bridge","color":"#315ed1","explode_mm":[0,0,-24]},
+      {"id":"Receiver","part":"Guide","color":"#9bb3c6","at_mm":[0.004,0,0]}
+    ],
+    "mates":[
+      {
+        "id":"Left","kind":"fit","a":"Tool","b":"Receiver",
+        "shaft_mm":{"calc":"shaft","unit":"mm"},"bore_mm":{"calc":"bore","unit":"mm"},
+        "shaft_axis_mm":[-20,0,5],"bore_axis_mm":[-19.996,0,5],
+        "max_offset_mm":0.020,"min_overlap_mm":11.5,"clearance_mm":[0.020,0.080],
+        "variation":{"shaft_pm_mm":{"calc":"pinTol","unit":"mm"},"bore_pm_mm":{"calc":"boreTol","unit":"mm"},"radial_shift_mm":{"calc":"shift","unit":"mm"},"axial_shift_mm":0.5,"min_radial_gap_mm":0.008}
+      },
+      {
+        "id":"Right","kind":"fit","a":"Tool","b":"Receiver",
+        "shaft_mm":{"calc":"shaft","unit":"mm"},"bore_mm":{"calc":"bore","unit":"mm"},
+        "shaft_axis_mm":[20,0,5],"bore_axis_mm":[20.004,0,5],
+        "max_offset_mm":0.020,"min_overlap_mm":11.5,"clearance_mm":[0.020,0.080],
+        "variation":{"shaft_pm_mm":{"calc":"pinTol","unit":"mm"},"bore_pm_mm":{"calc":"boreTol","unit":"mm"},"radial_shift_mm":{"calc":"shift","unit":"mm"},"axial_shift_mm":0.5,"min_radial_gap_mm":0.008}
+      }
+    ]
+  }
+}

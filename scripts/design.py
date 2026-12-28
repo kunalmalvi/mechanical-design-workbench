@@ -324,7 +324,12 @@ def solve(c, out, base):
                     status="REJECTED",
                     reasons="assembly "
                     + ",".join(
-                        [v["id"] for v in cad["mates"] if not v["passed"]]
+                        [
+                            f"{source}.{v['id']}({v['failed']})"
+                            for source in ("mates", "part_mates")
+                            for v in cad[source]
+                            if not v["passed"]
+                        ]
                         + ["/".join(v["pair"]) for v in cad["interference_mm3"]]
                     ),
                 )

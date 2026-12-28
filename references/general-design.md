@@ -104,7 +104,42 @@ Use assembly.py independently with a resolved assembly object or include assembl
 
 Feature actions are add, cut and intersect. Use transformations on both features and occurrences. An action must change material and leave one valid solid. Use custom CadQuery or native feature models for complex surfaces, fillets, threads, welds, detailed bearings or constrained mechanisms. Reopen and inspect those outputs through the same verification process.
 
-Define mates as measured requirements on positioned geometry. A distance check takes id, a, b, min_mm and max_mm. A fit pairs one full shaft surface with one full cylindrical bore, discriminated by shaft_mm and bore_mm, together with max_offset_mm, min_overlap_mm and a two-element range for diametral clearance_mm. Ambiguous cylindrical faces require a clearer model. Positive-volume clashes fail independently. For motion, add swept location checks and review excluded pairs. The exploded view is illustrative.
+## Fit and gap checks
+
+Define a separate `mates` entry for each critical interface. Give it a unique `id` and name two positioned occurrences `a` and `b`. Check both STEP exports. A clean interference check alone says nothing about the remaining working clearance. Use the [two-pin case](../assets/cases/design-pattern.json) for a complete example.
+
+### Select the intended surfaces
+
+For `kind` equal to `fit`, occurrence `a` carries the external shaft and `b` the bore. Specify the nominal diameters `shaft_mm` and `bore_mm`, maximum centerline offset `max_offset_mm`, positive minimum engagement `min_overlap_mm` and inclusive diametral limits `clearance_mm`. Each selected face must be a complete cylindrical band with two circular ends. Supply `shaft_axis_mm` and `bore_axis_mm` when a diameter repeats. Each is one XYZ point in millimetres on the corresponding finite axis **after positioning**. Choose a point inside the band, away from shoulders. A missing or ambiguous match stops the study.
+
+The diameter and axis-point search tolerance is 0.00001 mm. The calculation uses the actual reopened diameters. The numerical comparison allowance of 0.000000001 mm and axis parallelism threshold of 0.000000001 in sine are software thresholds. Never count them as available process tolerance.
+
+### Bound the variation
+
+Omitting `variation` records a nominal check. When bounding a fit, include all five nonnegative entries. Use zero only where justified. Document the source of each limit and avoid counting a measured offset twice.
+
+```json
+{
+  "variation": {
+    "shaft_pm_mm": 0.006,
+    "bore_pm_mm": 0.010,
+    "radial_shift_mm": 0.007,
+    "axial_shift_mm": 0.5,
+    "min_radial_gap_mm": 0.008
+  }
+}
+```
+
+1. Let `D` and `d` be measured bore and shaft diameters. Add the two symmetric **diameter** half-widths to get `t`. Check both `D − d − t` and `D − d + t` against the specified diametral limits.
+2. Add the extra **relative radial** displacement to the measured offset. Check this sum against `max_offset_mm`. Subtract it from `(D − d − t) / 2` to get the least one-sided gap. Compare that value with `min_radial_gap_mm`.
+3. Keep the measured lengths fixed. Translate the bore interval along the shaft axis by both extremes of `axial_shift_mm`. Check the smaller intersection length against `min_overlap_mm`. This accounts for a shaft that projects past a bore.
+4. Inspect the limiting check and its signed margin in `mates.csv` and `part_mates.csv`. A negative reserve beyond numerical round-off fails. Nonparallel axes and positive-volume clashes are separate rejection reasons.
+
+For `kind` equal to `distance`, prescribe `min_mm` and `max_mm` for the nearest surfaces of two solids. Optional `variation` requires both `closing_mm` and `opening_mm`. Compare the measured gap minus closing and plus opening to the limits. A closure larger than the gap produces a negative reserve even with a zero lower limit. A nearest-surface distance cannot identify a particular pair of faces.
+
+These are rigid checks at a prescribed pose. A budget applies only to its named interface. Check the source of each position bound, dependencies across a pattern, datum errors, tilt, form, wear, heat, distortion, retention and the insertion path separately. Use a specific contact model for interference fits. Review swept clearances for motion. The exploded view is illustrative.
+
+## Flat profiles
 
 For a prismatic article set profile_axis to local X, Y or Z. The runner orients thickness along +Z, puts the bounding minimum at the origin, writes a millimetre DXF for straight segments and full circles, reopens it and verifies the extrusion against the reoriented local STEP. A blind pocket cannot pass a through-cut comparison. Review local datum, contour chart, process allowance, tool clearance, surface treatment, tolerances and inspection before generating production instructions. Use [manufacturing guidance](manufacturing.md) for additional features and process checks.
 

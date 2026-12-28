@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from identity import verify as verify_binding, validate_contract
 from contextlib import contextmanager
-from runcheck import decision, output_set
+from runcheck import decision, output_set, verify_interfaces
 from caseio import check, fields, load, scalar, sha
 
 LEGACY = [
@@ -192,10 +192,18 @@ def case_value(root, row, ev, record):
     result = load(folder / "result.json")
     if m["solver"] in ("design.py", "design_audit.py", "assembly.py", "stepped_beam.py"):
         check(result.get("verification_failures") == 0, "unresolved design or audit evidence")
+    if m["solver"] == "assembly.py":
+        verify_interfaces(folder, load(folder / "case.json"), result)
     if m["solver"] == "design.py":
         study = load(folder / "case.json")
         if m.get("format") == 2:
-            decision(folder, study, result)
+            base = None
+            if "catalog_file" in study:
+                check(m.get("case_source"), "catalogue study needs original case")
+                original = record(str(Path(name) / m["case_source"]))
+                check(sha(original) == sha(folder / "case.json"), "catalogue source mismatch")
+                base = original.resolve().parent
+            decision(folder, study, result, source_dir=base)
         if row["metric"].startswith("selected.metrics."):
             key = row["metric"].removeprefix("selected.metrics.")
             directions = [
