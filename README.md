@@ -61,10 +61,10 @@ No project files yet? [Try a complete example prompt](docs/agents.md#give-the-ag
 Explore the [example studies](#example-studies) without setting up Python. This command lists the available cases.
 
 ```bash
-docker run --rm --network none ghcr.io/kunalmalvi/mechanical-machine-design:6.1.0 examples
+docker run --rm --network none ghcr.io/kunalmalvi/mechanical-design-workbench:6.1.0 examples
 ```
 
-[Run a study and save the report](docs/release.md#run-the-container) · [View the package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-machine-design)
+[Run a study and save the report](docs/release.md#run-the-container) · [View the package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-design-workbench)
 
 The image includes the core numerical tools for Linux x86-64. For CAD, finite element analysis and PLC compilation, follow the [engineering setup](docs/installation.md).
 

@@ -9,10 +9,6 @@ on:
       run_id:
         description: Successful main verification run ID (only for publication)
         type: string
-      migrate_610:
-        description: Copy the verified 6.1.0 container to the workbench package
-        type: boolean
-        default: false
       publish:
         description: Publish new release and image (leave unchecked to test public downloads)
         type: boolean
@@ -27,12 +23,12 @@ defaults:
     shell: bash
 env:
   VERSION: ${{ inputs.version }}
-  IMAGE: ghcr.io/kunalmalvi/mechanical-machine-design
+  IMAGE: ghcr.io/kunalmalvi/mechanical-design-workbench
 
 jobs:
   publish:
     # Bind publication to this repository across renames and keep forks read-only.
-    if: inputs.publish && !inputs.migrate_610 && github.repository_id == '1513637500' && github.repository_owner_id == '45559927' && github.ref == 'refs/heads/main'
+    if: inputs.publish && github.repository_id == '1513637500' && github.repository_owner_id == '45559927' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -121,7 +117,7 @@ jobs:
             docker pull "$tag"
           fi
           ref=$(docker inspect --format '{{index .RepoDigests 0}}' "$tag")
-          [[ "$ref" =~ ^ghcr\.io/kunalmalvi/mechanical-machine-design@sha256:[0-9a-f]{64}$ ]]
+          [[ "$ref" == "$IMAGE"@* && "${ref#*@}" =~ ^sha256:[0-9a-f]{64}$ ]]
           docker pull "$ref"
           docker inspect "$ref" | jq -e --arg sha "$TARGET" --arg v "$VERSION" \
             '.[0].Config | .User == "engineering" and .Labels["org.opencontainers.image.revision"] == $sha and .Labels["org.opencontainers.image.version"] == $v'
@@ -184,7 +180,7 @@ jobs:
         run: docker logout ghcr.io
 
   public:
-    if: "!inputs.publish && !inputs.migrate_610"
+    if: "!inputs.publish"
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -203,54 +199,3 @@ jobs:
           [[ "$(docker run --rm --network none "$IMAGE:$VERSION" --version)" == "$VERSION" ]]
           docker run --rm --network none "$IMAGE:$VERSION" examples
           docker run --rm --network none "$IMAGE:$VERSION" run assets/cases/design-thermal.json /work/run --details
-
-  migrate:
-    if: inputs.migrate_610 && !inputs.publish && inputs.version == '6.1.0' && github.repository_id == '1513637500' && github.repository_owner_id == '45559927' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    permissions:
-      packages: write
-      contents: read
-    env:
-      DEST: ghcr.io/kunalmalvi/mechanical-design-workbench
-      DIGEST: sha256:d6928e49e13ee35063e16e6b4cb26bb68281958dec42d7530abe0efa0b8c163f
-    steps:
-      - name: Check the original public image by digest
-        run: |
-          if ! command -v skopeo; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends skopeo
-          fi
-          docker pull "$IMAGE@$DIGEST"
-          docker inspect "$IMAGE@$DIGEST" | jq -e '.[0].Config.Labels["org.opencontainers.image.revision"] == "bb7f097cace6d5646038a60f3af223077aaa8472"'
-          [[ "$(docker run --rm --network none "$IMAGE@$DIGEST" --version)" == "$VERSION" ]]
-      - name: Preserve all layers and the original manifest for both new tags
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          auth="$RUNNER_TEMP/registry-auth.json"
-          trap 'rm -f "$auth"' EXIT
-          echo "$GH_TOKEN" | skopeo login --authfile "$auth" --username "$GITHUB_ACTOR" --password-stdin ghcr.io
-          for tag in "$VERSION" latest; do
-            target="docker://$DEST:$tag"
-            if skopeo inspect --authfile "$auth" --raw "$target" > "$RUNNER_TEMP/manifest" 2>"$RUNNER_TEMP/inspect.log"; then
-              echo "${DIGEST#sha256:}  $RUNNER_TEMP/manifest" | sha256sum -c -
-              continue
-            fi
-            cat "$RUNNER_TEMP/inspect.log"
-            grep -Eiq 'manifest unknown|name unknown|not found|does not exist' "$RUNNER_TEMP/inspect.log"
-            skopeo copy --retry-times 3 --authfile "$auth" --preserve-digests "docker://$IMAGE@$DIGEST" "$target"
-            skopeo inspect --authfile "$auth" --raw "$target" > "$RUNNER_TEMP/manifest"
-            echo "${DIGEST#sha256:}  $RUNNER_TEMP/manifest" | sha256sum -c -
-          done
-      - name: Verify anonymous pulls from both package paths
-        run: |
-          export DOCKER_CONFIG="$RUNNER_TEMP/anonymous"
-          mkdir "$DOCKER_CONFIG"
-          for tag in "$VERSION" latest; do
-            docker pull "$DEST:$tag"
-            docker inspect "$DEST:$tag" | jq -e --arg ref "$DEST@$DIGEST" '.[0].RepoDigests | index($ref) != null'
-          done
-          docker pull "$IMAGE:$VERSION"
-          docker run --rm --network none "$DEST:$VERSION" doctor
-          docker run --rm --network none "$DEST:$VERSION" run assets/cases/design-thermal.json /work/result --details

@@ -4,7 +4,7 @@ Use this procedure to distribute a tested revision to a controlled engineering w
 
 ## Existing checkouts
 
-The GitHub repository is now [mechanical-design-workbench](https://github.com/kunalmalvi/mechanical-design-workbench). The skill identifier, ZIP filenames, extracted folder and Docker image still use `mechanical-machine-design`. Existing installations need no changes.
+The [GitHub repository](https://github.com/kunalmalvi/mechanical-design-workbench) and [Docker package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-design-workbench) now share the name `mechanical-design-workbench`. Update Docker commands and deployment files to use `ghcr.io/kunalmalvi/mechanical-design-workbench`. Both paths serve the same 6.1.0 image. Future versions will use the new path. The skill identifier, ZIP filenames and extracted folder retain `mechanical-machine-design` for compatibility.
 
 If your Git remote points to the old upstream repository, run `git remote -v` to check its name and protocol. For an HTTPS upstream named `origin`, update it from inside your checkout.
 
@@ -30,12 +30,12 @@ Run `sha256sum -c SHA256SUMS` in that folder. Expect three `OK` results. Compare
 
 ## Run the container
 
-The [GitHub Container Registry package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-machine-design) provides the core numerical profile on Linux x86-64. It starts the design CLI as a non-root user. Docker needs network access to fetch the image. The calculation runs offline. For CAD, CalculiX and PLC tools, use the [engineering profile](installation.md).
+The [GitHub Container Registry package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-design-workbench) provides the core numerical profile on Linux x86-64. It starts the design CLI as a non-root user. Docker needs network access to fetch the image. The calculation runs offline. For CAD, CalculiX and PLC tools, use the [engineering profile](installation.md).
 
 Run these commands in Bash on Linux from a writable directory. The bind mount keeps your report after the container exits.
 
 ```bash
-image=ghcr.io/kunalmalvi/mechanical-machine-design:6.1.0
+image=ghcr.io/kunalmalvi/mechanical-design-workbench:6.1.0
 docker pull "$image"
 docker run --rm --network none "$image" doctor
 out=$(mktemp -d "$PWD/study.XXXXXXXX")
