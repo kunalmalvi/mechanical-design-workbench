@@ -50,6 +50,18 @@ Keep completed run folders immutable. Store annotations separately. A manifest l
 
 Project writes use an advisory local lock. The ledger is a derived view. Refresh it before use. Several files can change in one operation without a database transaction. Serialize writes and take backups at rest. See [recovery](release.md).
 
+## Measure collision search performance
+
+In the [engineering environment](installation.md#engineering) run the [collision benchmark](../tools/benchmark_collisions.py) from the repository root.
+
+```bash
+python tools/benchmark_collisions.py --parts 500 --repeats 8
+```
+
+The script checks two known 4 mm³ overlaps, face contact and overlapping boxes with disjoint solids. It then times the exhaustive v6.2 box search and the current axis sweep on the same grid of separated cylinders. Each method gets one warm-up. Execution order alternates. The output includes raw timings, medians in seconds, environment versions and the ratio of the two medians. At 500 parts the exhaustive search considers 124,750 pairs.
+
+The timed section includes bounding boxes and collision search. It excludes geometry creation, STEP exchange and meshing. Separated parts favor the sweep. Dense assemblies with many overlapping bounds can spend most of their time on Boolean intersections. Compare timings only under similar hardware, load and model conditions. A speed ratio is a measurement for that run, never an acceptance criterion for the geometry.
+
 ## Extend the system
 
 1. Define the function, load paths, interfaces, validity range and benchmark. Use [new case data](../references/general-design.md) where existing physics suffices.

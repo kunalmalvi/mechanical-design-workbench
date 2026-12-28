@@ -3,10 +3,10 @@
 ## 6.3.0
 
 - Redesigned the public workspace and README. Added guided briefs, local drafts, calculators, comparison by mandatory limits and a searchable handbook.
-- Fixed a fit decision that could use a search diameter instead of the reopened STEP diameter. A previously accepted option near a limit can now fail. Preserve prior runs and [review the migration](docs/release.md#upgrading-from-62).
+- Fixed a fit decision that could use a search diameter instead of the reopened STEP diameter. A previously accepted option near a limit can now fail. Preserve prior runs and [review the migration](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.3.0/docs/release.md#upgrading-from-62).
 - Added location-based selection for repeated cylinders and explicit allowances for diameter, alignment, engagement and surface gaps. The new two-pin example shows why a diameter check alone can miss a bad fit.
 - Check both the assembly and individual positioned STEP files. Reports identify the governing margin. Verification reconstructs the selected input and replays the interface checks from the recorded measurements.
-- Reduced unnecessary solid comparisons and repeated STEP imports. Retained Boolean equivalence and one-to-one matching. Added eight regression tests.
+- Reduced unnecessary solid comparisons and repeated STEP imports. Retained Boolean equivalence and one-to-one matching. Added eight regression tests and a [reproducible collision benchmark](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.3.0/docs/architecture.md#measure-collision-search-performance).
 
 ## 6.2.0
 
