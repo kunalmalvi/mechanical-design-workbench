@@ -1,10 +1,10 @@
 # ![Mechanical Design Workbench](docs/workbench.svg)
 
-[![Engineering verification](https://github.com/kunalmalvi/mechanical-machine-design/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/kunalmalvi/mechanical-machine-design/actions/workflows/verification.yml) · [MIT license](LICENSE) · [Python 3.12](docs/installation.md) · [Release notes](CHANGELOG.md)
+[![Engineering verification](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml) · [MIT license](LICENSE) · [Python 3.12](docs/installation.md) · [Release notes](CHANGELOG.md)
 
 **Bring an idea, a drawing or a problem you want to solve.** Mechanical Design Workbench gives an AI agent the instructions and tools to design parts and machines, run calculations, compare options and show you the evidence. You can also run the Python tools yourself.
 
-**[Download v6.1.0](https://github.com/kunalmalvi/mechanical-machine-design/releases/tag/v6.1.0)** · [Use with an AI agent](#use-with-an-ai-agent) · [Run with Docker](#run-with-docker) · [Try Python](#quick-start) · [Engineering handbook](docs/index.md)
+**[Download v6.1.0](https://github.com/kunalmalvi/mechanical-design-workbench/releases/tag/v6.1.0)** · [Use with an AI agent](#use-with-an-ai-agent) · [Run with Docker](#run-with-docker) · [Try Python](#quick-start) · [Engineering handbook](docs/index.md)
 
 ## What would you like to do?
 
@@ -21,7 +21,7 @@ Start with a single question or work through a complete system. The [design guid
 
 ## Use with an AI agent
 
-**Already have a skills directory?** Download the [portable skill ZIP](https://github.com/kunalmalvi/mechanical-machine-design/releases/download/v6.1.0/mechanical-machine-design-skill-6.1.0.zip) and extract it there. For the installer, tests and handbook, choose the [full source ZIP](https://github.com/kunalmalvi/mechanical-machine-design/releases/download/v6.1.0/mechanical-machine-design-source-6.1.0.zip). [Check your downloads](docs/release.md#download-a-release) before use.
+**Already have a skills directory?** Download the [portable skill ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.1.0/mechanical-machine-design-skill-6.1.0.zip) and extract it there. For the installer, tests and handbook, choose the [full source ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.1.0/mechanical-machine-design-source-6.1.0.zip). [Check your downloads](docs/release.md#download-a-release) before use.
 
 **Working in this repository?** Open it in a coding agent with file and terminal access. Follow [setup](docs/installation.md), then ask the agent to use [SKILL.md](SKILL.md). The repository includes [AGENTS.md](AGENTS.md) and [Claude Code instructions](CLAUDE.md).
 
@@ -64,7 +64,7 @@ Explore the [example studies](#example-studies) without setting up Python. This 
 docker run --rm --network none ghcr.io/kunalmalvi/mechanical-machine-design:6.1.0 examples
 ```
 
-[Run a study and save the report](docs/release.md#run-the-container) · [View the package](https://github.com/kunalmalvi/mechanical-machine-design/pkgs/container/mechanical-machine-design)
+[Run a study and save the report](docs/release.md#run-the-container) · [View the package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-machine-design)
 
 The image includes the core numerical tools for Linux x86-64. For CAD, finite element analysis and PLC compilation, follow the [engineering setup](docs/installation.md).
 
@@ -73,8 +73,8 @@ The image includes the core numerical tools for Linux x86-64. For CAD, finite el
 Try the Python tools on Linux x86-64 with Python 3.12. This example compares five cooling options without requiring an AI account or a CAD installation.
 
 ```bash
-git clone https://github.com/kunalmalvi/mechanical-machine-design.git
-cd mechanical-machine-design
+git clone https://github.com/kunalmalvi/mechanical-design-workbench.git
+cd mechanical-design-workbench
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install --require-hashes -r requirements.lock
@@ -130,7 +130,7 @@ To run another study, replace `assets/cases/design-thermal.json` in the quick st
 
 ## Verification and scope
 
-The [verification workflow](https://github.com/kunalmalvi/mechanical-machine-design/blob/main/.github/workflows/verification.yml) checks the documentation, dependencies and example inputs, runs the core suite offline and requires every engineering test to pass. It rebuilds both distributions, compares the archives and runs the cooling example from each extracted copy. See [the test plan](tools/test-plan.txt) and [release guide](docs/release.md).
+The [verification workflow](https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/.github/workflows/verification.yml) checks the documentation, dependencies and example inputs, runs the core suite offline and requires every engineering test to pass. It rebuilds both distributions, compares the archives and runs the cooling example from each extracted copy. See [the test plan](tools/test-plan.txt) and [release guide](docs/release.md).
 
 > [!IMPORTANT]
 > Results apply to the declared model and inputs. Review assumptions, uncertainty, physical tests and applicable standards before fabrication or operation. Keep PLC tests offline. External solvers and vendor tools require separate installation and qualification.

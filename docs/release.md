@@ -2,9 +2,22 @@
 
 Use this procedure to distribute a tested revision to a controlled engineering workspace. Assign separate responsibility for product acceptance, physical validation and manufacturing authorization.
 
+## Existing checkouts
+
+The GitHub repository is now [mechanical-design-workbench](https://github.com/kunalmalvi/mechanical-design-workbench). The skill identifier, ZIP filenames, extracted folder and Docker image still use `mechanical-machine-design`. Existing installations need no changes.
+
+If your Git remote points to the old upstream repository, run `git remote -v` to check its name and protocol. For an HTTPS upstream named `origin`, update it from inside your checkout.
+
+```bash
+git remote set-url origin https://github.com/kunalmalvi/mechanical-design-workbench.git
+git remote -v
+```
+
+For SSH use `git@github.com:kunalmalvi/mechanical-design-workbench.git`. If `origin` points to your fork, leave it alone and update only the upstream remote.
+
 ## Download a release
 
-Open [GitHub Releases](https://github.com/kunalmalvi/mechanical-machine-design/releases) and select a version. Under **Assets**, save these four files together in an empty folder. The two automatic GitHub source archives are separate from these builds.
+Open [GitHub Releases](https://github.com/kunalmalvi/mechanical-design-workbench/releases) and select a version. Under **Assets**, save these four files together in an empty folder. The two automatic GitHub source archives are separate from these builds.
 
 | File | Use |
 | --- | --- |
@@ -17,7 +30,7 @@ Run `sha256sum -c SHA256SUMS` in that folder. Expect three `OK` results. Compare
 
 ## Run the container
 
-The [GitHub Container Registry package](https://github.com/kunalmalvi/mechanical-machine-design/pkgs/container/mechanical-machine-design) provides the core numerical profile on Linux x86-64. It starts the design CLI as a non-root user. Docker needs network access to fetch the image. The calculation runs offline. For CAD, CalculiX and PLC tools, use the [engineering profile](installation.md).
+The [GitHub Container Registry package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-machine-design) provides the core numerical profile on Linux x86-64. It starts the design CLI as a non-root user. Docker needs network access to fetch the image. The calculation runs offline. For CAD, CalculiX and PLC tools, use the [engineering profile](installation.md).
 
 Run these commands in Bash on Linux from a writable directory. The bind mount keeps your report after the container exits.
 
@@ -39,7 +52,7 @@ For your own inputs, copy the case and its referenced files into the mounted fol
 
 | Reviewer | Evidence to examine | Hold when |
 | --- | --- | --- |
-| Software maintainer | Exact revision, dependency changes and [all verification jobs](https://github.com/kunalmalvi/mechanical-machine-design/actions/workflows/verification.yml) | A job fails, coverage changes unexpectedly or archived files differ |
+| Software maintainer | Exact revision, dependency changes and [all verification jobs](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml) | A job fails, coverage changes unexpectedly or archived files differ |
 | Engineering lead | Model validity, independent calculations, loads, units and discrepancies | Required physics, material data or boundary conditions lack evidence |
 | Deployment owner | Runtime, native tools, access control, independent receipt and restore exercise | Target differs without qualification or no trusted restore point exists |
 | Project reviewer | Frozen criteria, current ledger and physical validation | A required decision remains open, failed, blocked or stale |
@@ -49,7 +62,7 @@ Record names and decisions in the organization's controlled system. The software
 ## Publish a new version
 
 1. Review the changes, update `assets/runtime.json` and `CHANGELOG.md`, and verify the intended main commit. Open the successful **Engineering verification** push run and copy the number after `/actions/runs/` in its URL.
-2. Before its artifact expires, open [Publish and verify distributions](https://github.com/kunalmalvi/mechanical-machine-design/actions/workflows/publish.yml). Select `main`, enter the version without a leading `v` and the run ID, then select **Publish new release and image**. Dispatch once.
+2. Before its artifact expires, open [Publish and verify distributions](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/publish.yml). Select `main`, enter the version without a leading `v` and the run ID, then select **Publish new release and image**. Dispatch once.
 3. The workflow checks the run, rebuilds its files, compares every byte, tests the core image and verifies a study by digest. It publishes the versioned image and GitHub Release, checks the tag and downloads, then updates `latest`. The release targets the verified commit. The publication workflow may be newer.
 4. For a new package, confirm its repository link and public visibility in package settings. Dispatch the workflow again with only the version and leave publication unchecked. This checks the release files and pulls and exercises the container without credentials.
 5. If a job fails, inspect the failing step before retrying. An existing versioned image can be reused after its revision and version pass checks. An existing Git tag blocks publication. Preserve published files, investigate mismatches and issue a new version for corrections. If only the final tag update failed, compare the release digest and versioned image before restoring `latest`.

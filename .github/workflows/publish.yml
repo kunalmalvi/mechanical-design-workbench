@@ -27,7 +27,8 @@ env:
 
 jobs:
   publish:
-    if: inputs.publish && github.repository == 'kunalmalvi/mechanical-machine-design' && github.ref == 'refs/heads/main'
+    # Bind publication to this repository across renames and keep forks read-only.
+    if: inputs.publish && github.repository_id == '1513637500' && github.repository_owner_id == '45559927' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
