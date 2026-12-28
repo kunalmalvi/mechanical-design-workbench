@@ -1,0 +1,36 @@
+name: Engineering or software defect
+description: Report an incorrect result, unusable export or reproducible failure.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a small synthetic case. Keep credentials, vendor projects, private drawings and site details out of this public report. Use SECURITY.md for sensitive issues.
+  - type: input
+    id: runtime
+    attributes:
+      label: Version and environment
+      description: Include revision, Python version, operating system, runtime profile and relevant external solver versions.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps and minimal input
+      description: Provide the command or workflow and the smallest safe input that reproduces the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result and basis
+      description: For numerical results include units, reference values and tolerance.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result and impact
+      description: Include the exit code, governing load and any affected engineering decision.
+    validations:
+      required: true

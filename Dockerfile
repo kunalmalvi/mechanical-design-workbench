@@ -3,7 +3,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 OPENMDAO_
 WORKDIR /opt/machine
 COPY requirements.lock .
 RUN python -m pip install --no-cache-dir --require-hashes -r requirements.lock && python -m pip check
-COPY SKILL.md README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md ./
+COPY LICENSE SKILL.md README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md ./
 COPY docs docs
 COPY tools/suite.py tools/test-plan.txt tools/
 COPY scripts scripts

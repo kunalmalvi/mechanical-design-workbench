@@ -25,3 +25,5 @@
 !tools/
 !tools/suite.py
 !tools/test-plan.txt
+!LICENSE
+!docs/workbench.svg

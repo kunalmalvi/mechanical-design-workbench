@@ -1,0 +1,28 @@
+name: New design study or capability
+description: Propose an analysis method, integration or example with measurable acceptance criteria.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Use illustrative, shareable inputs. Keep confidential equipment and customer details private.
+  - type: textarea
+    id: decision
+    attributes:
+      label: Engineering decision
+      description: What should someone be able to decide and what is missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Inputs and boundaries
+      description: Include loads, units, interfaces, assumptions and allowed design changes.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How could we check the result?
+      description: Suggest an independent benchmark, acceptance tolerance and a case that should fail.
+    validations:
+      required: true

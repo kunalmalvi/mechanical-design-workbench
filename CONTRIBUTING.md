@@ -31,3 +31,7 @@ uv pip compile --python-version 3.12 --no-header --no-annotate --generate-hashes
 ```
 
 See [architecture](docs/architecture.md) for adapters and [release and recovery](docs/release.md) for packaging. Keep optional libraries out of core imports. Review workflow action commits and external checksums when updating them. Report sensitive issues through [the private process](SECURITY.md).
+
+## Open-source contributions
+
+Use [issues](https://github.com/kunalmalvi/mechanical-machine-design/issues) for reproducible defects or proposed studies. To submit a change, fork the repository, create a branch and open a pull request against main. Use the [review checklist](.github/pull_request_template.md). Share only material you have permission to contribute under the [project license](LICENSE). Cite sources for reference values and keep third-party notices intact.

@@ -15,7 +15,7 @@ Record names and decisions in the organization's controlled system. The software
 
 ## Verify and deploy
 
-1. Select the successful verification run for the intended main revision. Check the source and artifact inventory. The workflow requests 14 days of retention. Preserve approved releases separately before expiry.
+1. Select the successful verification run for the intended main revision. Check the source and artifact inventory. Treat workflow logs and downloadable artifacts as public. Never include customer or production files. The workflow requests 14 days of retention. Preserve approved releases separately before expiry.
 2. Unpack the outer run artifact in a clean directory. Confirm that `release.json` identifies the reviewed Git tree. Obtain expected digests from a trusted record separate from the working copy. Run `sha256sum -c SHA256SUMS` there. Stop on discrepancies.
 3. Extract the desired source or skill archive to an empty location. Both contain a `mechanical-machine-design` directory. Keep them separate and use the matching full distribution for runtime setup.
 4. Follow [installation](installation.md). Record platform, revision, Python, locks and native tools. Run the example and an independent benchmark relevant to the deployment.
@@ -30,7 +30,7 @@ python tools/package_release.py dist
 (cd dist && sha256sum -c SHA256SUMS)
 ```
 
-The archives use fixed paths, timestamps and modes. The inventory lists source tree, profiles and member digests. The checksums cover both archives and the inventory. Keep an independent trusted digest. Provision Python and native tools separately.
+Both distributions include the project license. The archives use fixed paths, timestamps and modes. The inventory lists source tree, profiles and member digests. The checksums cover both archives and the inventory. Keep an independent trusted digest. Provision Python and native tools separately.
 
 ## Migration
 

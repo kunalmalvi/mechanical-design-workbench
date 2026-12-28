@@ -17,6 +17,7 @@ TOP = {
     ".gitattributes",
     ".gitignore",
     "Dockerfile",
+    "LICENSE",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
     "README.md",
@@ -107,7 +108,11 @@ def build(destination):
     version = info["version"]
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
         raise ValueError("Unexpected software version")
-    skill = {n: data for n, data in source.items() if n == "SKILL.md" or n.split("/")[0] in SKILL}
+    skill = {
+        n: data
+        for n, data in source.items()
+        if n in ("SKILL.md", "LICENSE") or n.split("/")[0] in SKILL
+    }
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
         stage = Path(tmp) / "bundles"
         stage.mkdir()
