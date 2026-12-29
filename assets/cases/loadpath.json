@@ -1,0 +1,22 @@
+{
+  "nodes": [
+    {
+      "id": "Base",
+      "parent": null,
+      "at_mm": [0,0,0],
+      "bolts": {
+        "xy_mm": [[-30,-20],[30,-20],[30,20],[-30,20]],
+        "shear_limit_N": 600,
+        "tension_limit_N": 1200,
+        "compression_limit_N": 1600,
+        "basis": "Illustrative equal-stiffness mount limits. Linear interaction, no preload credit."
+      }
+    },
+    {"id":"Post","parent":"Base","at_mm":[40,0,80]},
+    {"id":"Arm","parent":"Post","at_mm":[100,0,80]}
+  ],
+  "loads": [
+    {"id":"End","node":"Arm","at_mm":[120,0,80],"force_N":[0,100,-200],"couple_Nmm":[0,0,1000]},
+    {"id":"Weight","node":"Post","at_mm":[40,0,40],"force_N":[0,0,-50],"couple_Nmm":[0,0,0]}
+  ]
+}

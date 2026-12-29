@@ -18,9 +18,11 @@ assets/cases/column.json
 assets/cases/commission.json
 assets/cases/contact.json
 assets/cases/coupon.json
+assets/cases/design-access.json
 assets/cases/design-actuator.json
 assets/cases/design-cam.json
 assets/cases/design-channel.json
+assets/cases/design-drive.json
 assets/cases/design-fit.json
 assets/cases/design-isolator.json
 assets/cases/design-link.json
@@ -36,6 +38,7 @@ assets/cases/flow.json
 assets/cases/geometry.py
 assets/cases/lattice.json
 assets/cases/lifecycle.json
+assets/cases/loadpath.json
 assets/cases/locator.json
 assets/cases/locator_identity.json
 assets/cases/measurement.csv
@@ -50,6 +53,7 @@ assets/cases/production.json
 assets/cases/quality.json
 assets/cases/robot.json
 assets/cases/rs274.json
+assets/cases/stage-catalog.json
 assets/cases/stock.json
 assets/cases/studio.json
 assets/cases/sweep.json
@@ -58,6 +62,8 @@ assets/cases/top.json
 assets/cases/twin.json
 assets/cases/viewer.json
 assets/cases/wireline.json
+assets/handoffs/access.json
+assets/handoffs/drive.json
 assets/handoffs/fit.json
 assets/handoffs/link.json
 assets/handoffs/panel.json
@@ -75,6 +81,7 @@ references/design.md
 references/dfx-tools.md
 references/dfx.md
 references/evidence-identity.md
+references/functional-design.md
 references/general-design.md
 references/industrial.md
 references/inspection.md
@@ -129,6 +136,7 @@ scripts/interfaces.py
 scripts/joint.py
 scripts/lattice.py
 scripts/lifecycle.py
+scripts/loadpath.py
 scripts/machine.py
 scripts/mesh.py
 scripts/mill.py
@@ -152,6 +160,8 @@ scripts/reliability.py
 scripts/review.py
 scripts/robot.py
 scripts/runcheck.py
+scripts/selected_checks.py
+scripts/service.py
 scripts/servo.py
 scripts/sheet.py
 scripts/slider.py
@@ -167,6 +177,7 @@ scripts/thermal.py
 scripts/toolchain.py
 scripts/toolpath.py
 scripts/topology.py
+scripts/transmission.py
 scripts/twin.py
 scripts/units.py
 scripts/viewer.py

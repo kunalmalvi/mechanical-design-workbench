@@ -75,7 +75,8 @@ def check_spec(spec, stages=STAGES):
         for k in ("id", "topic", "criterion", "basis"):
             text(r[k])
         check(
-            re.fullmatch(r"[a-zA-Z0-9_-]+", r["id"]) and r["id"] not in seen, "duplicate or invalid ID"
+            re.fullmatch(r"[a-zA-Z0-9_-]+", r["id"]) and r["id"] not in seen,
+            "duplicate or invalid ID",
         )
         seen.add(r["id"])
         covered.add(r["topic"])
@@ -100,7 +101,9 @@ def check_spec(spec, stages=STAGES):
                 (r.get("metric"), r.get("op"), r.get("limit")) == ("issue_count", "==", 0),
                 "BOM check requires issue_count == 0 from reconcile.py",
             )
-    check(covered == topics, f"missing {sorted(topics - covered)}, extra {sorted(covered - topics)}")
+    check(
+        covered == topics, f"missing {sorted(topics - covered)}, extra {sorted(covered - topics)}"
+    )
 
 
 def start(root, spec):
@@ -135,7 +138,8 @@ def source(root, relative, allow_empty=False):
         "missing, empty or external evidence " + relative,
     )
     check(
-        p != root / STATE and p != root / "state/ledger.csv", "do not cite the live ledger as evidence"
+        p != root / STATE and p != root / "state/ledger.csv",
+        "do not cite the live ledger as evidence",
     )
     return p
 
@@ -146,11 +150,14 @@ def case_value(root, row, ev, record):
     check(not Path(name).is_absolute(), "use a project-relative run directory")
     folder = (root / name).resolve()
     check(
-        folder.is_relative_to(root) and not (folder / "FAILED.json").exists(), "failed or external run"
+        folder.is_relative_to(root) and not (folder / "FAILED.json").exists(),
+        "failed or external run",
     )
     m = load(record(str(Path(name) / "manifest.json")))
     check({"case.json", "result.json"} <= m["files_sha256"].keys(), "incomplete manifest")
-    check(bool(m.get("scripts_sha256")) and m.get("solver") in m["scripts_sha256"], "untracked solver")
+    check(
+        bool(m.get("scripts_sha256")) and m.get("solver") in m["scripts_sha256"], "untracked solver"
+    )
     output_set(folder, m)
     verify_binding(root, row, folder, m, load(root / REQ), record)
     if m["solver"] in ("dfx.py", "lifecycle.py"):
@@ -190,7 +197,16 @@ def case_value(root, row, ev, record):
         p = record(str(Path(name) / rel))
         check(sha(p) == digest, "changed upstream input " + rel)
     result = load(folder / "result.json")
-    if m["solver"] in ("design.py", "design_audit.py", "assembly.py", "stepped_beam.py"):
+    if m["solver"] in (
+        "design.py",
+        "design_audit.py",
+        "assembly.py",
+        "stepped_beam.py",
+        "transmission.py",
+        "loadpath.py",
+        "service.py",
+        "plate.py",
+    ):
         check(result.get("verification_failures") == 0, "unresolved design or audit evidence")
     if m["solver"] == "assembly.py":
         verify_interfaces(folder, load(folder / "case.json"), result)
@@ -269,7 +285,9 @@ def case_value(root, row, ev, record):
 
 
 def submit(root, state, spec, n, entries):
-    check(load(root / REQ) == spec and sha(root / REQ) == state["spec_sha256"], "requirements changed")
+    check(
+        load(root / REQ) == spec and sha(root / REQ) == state["spec_sha256"], "requirements changed"
+    )
     stages = STAGES if state.get("review_schema") == "dfx-1" else LEGACY
     topics = stages[n - 1][1].split()
     rows = [r for r in spec["checks"] if r["topic"] in topics]
@@ -378,7 +396,9 @@ def refresh(root, state):
         else:
             result = state["history"][idx]
             status = result["status"]
-            if result.get("evidence_schema") != 2 and any("metric" in item for item in result["items"]):
+            if result.get("evidence_schema") != 2 and any(
+                "metric" in item for item in result["items"]
+            ):
                 status = "STALE"
                 reason = "Prior numeric review requires bound evidence"
             if result.get("checked_load_bounds") is not True and any(
@@ -431,11 +451,15 @@ def refresh(root, state):
         "w", newline="", encoding="utf-8", delete=False, dir=root / "state"
     ) as f:
         w = csv.writer(f)
-        w.writerow(["gate", "gate_status", "id", "check", "actual", "unit", "op", "limit", "evidence"])
+        w.writerow(
+            ["gate", "gate_status", "id", "check", "actual", "unit", "op", "limit", "evidence"]
+        )
         for row in ledger:
             w.writerow(
                 [
-                    "'" + s if isinstance(s, str) and s.lstrip().startswith(("=", "+", "-", "@")) else s
+                    "'" + s
+                    if isinstance(s, str) and s.lstrip().startswith(("=", "+", "-", "@"))
+                    else s
                     for s in row
                 ]
             )
@@ -480,14 +504,17 @@ def operate(root, args):
     current = refresh(root, state)
     if args.action == "review":
         check(
-            args.gate is not None and args.gate <= current, "review only the current or an earlier gate"
+            args.gate is not None and args.gate <= current,
+            "review only the current or an earlier gate",
         )
         submit(root, state, spec, args.gate, load(args.input))
         refresh(root, state)
     print(json.dumps(state["summary"], indent=2))
     if args.action == "check" and current <= 7:
         return 3
-    return 2 if args.action == "review" and state["history"][-1]["status"] not in ("PASS", "NA") else 0
+    return (
+        2 if args.action == "review" and state["history"][-1]["status"] not in ("PASS", "NA") else 0
+    )
 
 
 if __name__ == "__main__":

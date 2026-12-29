@@ -104,7 +104,7 @@ def dependencies(cfg, base, solver_name, out=None):
         )
     if solver_name == "dfx.py":
         paths.extend(cfg.get("attachments", {}).values())
-    if solver_name == "sweep.py":
+    if solver_name in ("sweep.py", "service.py"):
         paths.extend(p["step"] for p in cfg["bodies"])
     if solver_name in ("viewer.py", "studio.py"):
         paths.extend(p["step"] for p in cfg["parts"])

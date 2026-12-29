@@ -2,6 +2,43 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Choose components for a drive
+
+Run the [drive study](../assets/cases/design-drive.json) in either profile. Keep the [catalogue](../assets/cases/stage-catalog.json) beside the case. This teaching dataset uses illustrative matched sets and prices. It contains no vendor recommendation.
+
+```bash
+mkdir -p runs
+python scripts/machine.py run assets/cases/design-drive.json runs/drive --details
+python scripts/machine.py verify assets/cases/design-drive.json runs/drive --sha256 MANIFEST_SHA256 --details
+```
+
+Replace `MANIFEST_SHA256` with the saved digest from the run. Open `runs/drive/report.html`. The study tests 18 combinations at two operating points. It minimizes the quoted sets' cost first, then gear width. The selected combination `D0010` uses `Set20`, `Mount600` and a 12 mm face width.
+
+Under the heavier load, 18 N·m acting at a 20 mm pitch radius gives 900 N tangential force. The two shafts deliver equal and opposite transverse loads to the frame. Their combined mounting couple is 72 N·m. Each site in the symmetric pattern carries about 322 N, exceeding the 280 N option. Inspect the bearing, shaft, interface and bolt tables under `search/D0010/screen/heavy/stage`. See [calculation assumptions and limits](../references/functional-design.md#size-a-supported-drive).
+
+## Design for service access
+
+Run this [editable study](../assets/cases/design-access.json) in the engineering profile. The example compares twelve thickness and opening combinations. A simple strip calculation screens bending and deflection. The exported STEP then goes through process and tool-path checks.
+
+```bash
+mkdir -p runs
+python scripts/machine.py run assets/cases/design-access.json runs/access --details
+python scripts/machine.py verify assets/cases/design-access.json runs/access --sha256 MANIFEST_SHA256 --details
+```
+
+Use the independent digest of this run in place of `MANIFEST_SHA256`. Open `runs/access/report.html`.
+
+| Candidate | What the reviewer learns |
+| --- | --- |
+| 4 mm stock | The assumed edge strip exceeds the stress and deflection limits. |
+| 6 mm stock, 19 mm opening | The bore falls below the 20 mm process minimum. |
+| 6 mm stock, 20 mm opening | The tool touches the opening. The required clearance is 0.5 mm. |
+| 6 mm stock, 22 mm opening | Both withdrawals and the tool insertion clear. The conservative lower bound is about 0.609 mm. |
+
+Review `search/D0007/validation/working/process/detail.pdf` for the part and `withdraw/segments.csv` in the same working folder for clearance evidence. The lid moves clear before the tool enters. The cartridge comes out last and goes back first. The [route model](../references/functional-design.md#ordered-access) assumes rigid translation after release of fasteners. Seating, retention and operator access remain open.
+
+To capture either example as a recorded project use `workbench.py seed gearbox drive` or `workbench.py seed servicejob access` in the [workspace procedure](../references/workspace.md). The handoff includes independent checks. Revisit those references when inputs change.
+
 ## Will the parts still fit?
 
 A hole can be larger than its pin and still leave too little room on one side. Use the [two-pin fixture](../assets/cases/design-pattern.json) in the engineering environment to compare three hole sizes. The study checks both pins in the assembly STEP and again in the individual part exports.

@@ -40,6 +40,10 @@ Use `--details` with run or verify. For a selected assembly inspect `details.ass
 
 During generation the CAD kernel reopens the assembly and individual positioned parts. Verification reconstructs the selected assembly input from the design grid and any declared catalogue, then recalculates the interface decisions from the saved measurements and compares both tables. This detects inconsistent records. Verification does not independently remeasure the solids. Protect the original receipt and repeat the CAD run in a new directory when independent geometry evidence is needed.
 
+## Review component and service decisions
+
+For the selected design `details.analyses` links each load to the [functional checks](functional-design.md). Open shaft, bearing, interface and fastener tables for drive studies. For service access, check the machining sheet, measured holes, rules, ordered steps, motion segments and witness distances. The same links appear in the study report and recorded handoff. Check the scope in each `output.json`.
+
 ## Controlled workflow
 
 Start from the unchanged heat case above. Freeze the contract before solving. Use this pattern with your actual five identity fields and reviewed source files.

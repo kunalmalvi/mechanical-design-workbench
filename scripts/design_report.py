@@ -78,6 +78,12 @@ def publish(c, out, result, history, base):
                 checks.extend(read(path))
         output(out, "requirements.csv", checks)
         html += ["<h2>Acceptance by load case</h2>", table(checks)]
+        from selected_checks import artifacts
+        links = artifacts(c,folder)
+        if links:
+            html.append("<h2>Component and service evidence</h2><ul>")
+            html.extend(f'<li><a href="{fmt(path)}">{fmt(label)}</a></li>' for label,path in links.items())
+            html.append("</ul>")
         if "catalog_file" in c:
             src = base / c["catalog_file"]
             cat = load(src)

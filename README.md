@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**[Open the workbench](https://kunalmalvi.github.io/mechanical-design-workbench/)**　·　**[Get the AI skill](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.3.0/mechanical-design-workbench-skill-6.3.0.zip)**　·　**[Read the handbook](docs/index.md)**　·　**[Download v6.3.0](https://github.com/kunalmalvi/mechanical-design-workbench/releases/tag/v6.3.0)**
+**[Open the workbench](https://kunalmalvi.github.io/mechanical-design-workbench/)**　·　**[Get the AI skill](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.4.0/mechanical-design-workbench-skill-6.4.0.zip)**　·　**[Read the handbook](docs/index.md)**　·　**[Download v6.4.0](https://github.com/kunalmalvi/mechanical-design-workbench/releases/tag/v6.4.0)**
 
 [![Engineering verification](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml)　[MIT license](LICENSE)　·　[Python 3.12](docs/installation.md)　·　[Signed builds](docs/release.md#verify-signed-provenance)
 
@@ -52,17 +52,17 @@ Explore force, vibration, temperature and flow. Compare predictions against hand
 
 ### Learn from the options that failed
 
-Search a range of dimensions, materials or operating points. See why candidates were rejected. If the leading option fails a later check, the study can try the next eligible one.
+Follow the load from a gear tooth to the mounting bolts. Compare shaft sizes, bearing ratings and costs across operating conditions. See which component limits each choice.
 
-[Design studies](references/machine-studies.md) · [Search and verification](references/operations.md)
+[Size a drive](docs/recipes.md#choose-components-for-a-drive) · [Load paths](references/functional-design.md) · [Search and verification](references/operations.md)
 
 </td><td valign="top">
 
 ### See what it takes to make and maintain
 
-Trace tolerance build-up, assembly steps, cost, reliability and repair access. Record failure modes, safeguards and unresolved actions before a design review.
+Test the cut profile, removal order and tool path against exported parts. When a part is too weak, a hole too small or an extraction path blocked, the search records why and tries the next eligible option.
 
-[Materials and DFMEA](references/design.md) · [Design for X](references/dfx.md) · [Cost and assembly](references/dfx-tools.md)
+[Try a service study](docs/recipes.md#design-for-service-access) · [Design for X](references/dfx.md) · [Cost and assembly](references/dfx-tools.md)
 
 </td></tr>
 <tr><td valign="top">
@@ -118,8 +118,8 @@ The [inspection cover study](assets/cases/design-panel.json) demonstrates the dr
 
 | You have | Start here |
 | --- | --- |
-| A compatible skills directory | Extract the [portable skill ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.3.0/mechanical-design-workbench-skill-6.3.0.zip) and [set up your runtime](docs/installation.md). |
-| Codex, Claude Code, Cursor or VS Code with Copilot | Get the [full source ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.3.0/mechanical-design-workbench-source-6.3.0.zip) and [connect local tools using MCP](docs/agents.md#connect-the-local-tool-server). |
+| A compatible skills directory | Extract the [portable skill ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.4.0/mechanical-design-workbench-skill-6.4.0.zip) and [set up your runtime](docs/installation.md). |
+| Codex, Claude Code, Cursor or VS Code with Copilot | Get the [full source ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.4.0/mechanical-design-workbench-source-6.4.0.zip) and [connect local tools using MCP](docs/agents.md#connect-the-local-tool-server). |
 | A checkout of this repository | Open the folder with your agent. Start with [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) or [SKILL.md](SKILL.md). |
 | An existing 6.1 installation | [Back up and migrate the old directory](docs/agents.md#migrate-from-61). Keep older evidence with its original software. |
 
@@ -146,7 +146,7 @@ The installer preserves existing customizations by stopping on differences. [Che
 Explore the [example studies](#example-studies) without setting up Python. This command lists the available cases.
 
 ```bash
-docker run --rm --network none ghcr.io/kunalmalvi/mechanical-design-workbench:6.3.0 examples
+docker run --rm --network none ghcr.io/kunalmalvi/mechanical-design-workbench:6.4.0 examples
 ```
 
 [Run a study and save the report](docs/release.md#run-the-container) · [View the package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-design-workbench)
@@ -186,10 +186,12 @@ Use a fresh output directory for each calculation. The `--details` option return
 
 ## Example studies
 
-These ten exercises show how to ask different engineering questions. [Explore the methods](docs/index.md) or choose a case to reproduce. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
+These twelve exercises show how to ask different engineering questions. [Explore the methods](docs/index.md) or choose a case to reproduce. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
 
 | Study | Engineering question | Profile |
 | --- | --- | --- |
+| [Drive and mounts](assets/cases/design-drive.json) | Which shafts, bearings, gear width and bolt group carry both operating loads? | Core |
+| [Service opening](assets/cases/design-access.json) | Can the tool get in and the part come out through a machinable opening? | Engineering |
 | [Enclosure cooling](assets/cases/design-thermal.json) | Which conductance meets the temperature limit over a repeating duty cycle? | Core |
 | [Cooling passage](assets/cases/design-channel.json) | Does the flow solution converge toward the analytical result? | Core |
 | [Isolation mount](assets/cases/design-isolator.json) | Which stiffness works for both supported masses? | Core |

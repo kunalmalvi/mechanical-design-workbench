@@ -1,5 +1,13 @@
 # Change history
 
+## 6.4.0
+
+- Size a supported spur stage against multiple operating conditions. Trace mesh forces through shafts and bearings to mounting bolts. Compare approved combinations and retain reasons for rejection.
+- Resolve forces and free couples across a tree of interfaces with optional elastic fastener groups. Check force and moment balance at the base.
+- Apply process rules to reopened plates and test ordered removal, tool access and reverse installation against all positioned parts. A collision or unresolved interval stops selection.
+- Replay selected load calculations, check machining measurements and verify continuous path bounds from the recorded samples. Added twelve regression tests and two [worked studies](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.4.0/docs/recipes.md).
+- Preserve historical evidence with the original software. Read the [upgrade notes](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.4.0/docs/release.md#upgrading-from-63) and the [engineering assumptions](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.4.0/references/functional-design.md).
+
 ## 6.3.0
 
 - Redesigned the public workspace and README. Added guided briefs, local drafts, calculators, comparison by mandatory limits and a searchable handbook.

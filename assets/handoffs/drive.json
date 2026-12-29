@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "metric": "delivered",
+      "method": "reference",
+      "basis": "3 to 1 ratio times input torque times 0.95 efficiency",
+      "tolerance": 1e-09,
+      "values": {
+        "cruise": [
+          25.65,
+          "Nm"
+        ],
+        "heavy": [
+          51.3,
+          "Nm"
+        ]
+      }
+    },
+    {
+      "metric": "tangential",
+      "method": "reference",
+      "basis": "Input torque divided by the 0.020 m pitch radius",
+      "tolerance": 1e-09,
+      "values": {
+        "cruise": [
+          450,
+          "N"
+        ],
+        "heavy": [
+          900,
+          "N"
+        ]
+      }
+    }
+  ]
+}

@@ -73,6 +73,8 @@ def prepare(root, run):
     else:
         detail = run["details"]
         links["Requirements by load"] = "study/requirements.csv"
+        for name, path in detail.get("analyses", {}).items():
+            links[name] = "study/" + path
         evidence = audit(case, study, run, spec.get("checks", []))
         result["checks"] = evidence
         if evidence:

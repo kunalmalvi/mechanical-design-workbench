@@ -112,7 +112,7 @@ class Operations(unittest.TestCase):
         caseio.dump(self.out / "manifest.json", m)
         with self.assertRaisesRegex(ValueError, "implementation"):
             runcheck.verify(self.src, self.out)
-        self.assertEqual(len(self.cli("examples")["examples"]), 10)
+        self.assertEqual(len(self.cli("examples")["examples"]), 12)
 
     def test_single_writer_and_stale_record(self):
         self.freeze()

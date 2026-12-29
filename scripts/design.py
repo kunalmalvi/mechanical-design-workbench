@@ -12,6 +12,8 @@ from units import unit_of
 
 # A study file can select reviewed adapters, never a Python file, command, or module path.
 STUDY = {
+    "transmission",
+    "loadpath",
     "process",
     "stack",
     "dynamics",
@@ -28,7 +30,7 @@ STUDY = {
     "stepped_beam",
     "convergence",
 }
-GEOMETRY = {"modal", "solid", "sweep"}
+GEOMETRY = {"modal", "solid", "sweep", "service", "plate"}
 IDENTITY = "machine revision component component_revision configuration"
 
 
@@ -111,7 +113,7 @@ def read_metric(r, path):
     return scalar(v)
 
 
-def analysis(a, env, folder, geometry):
+def analysis_inputs(a, env, geometry):
     fields(a, "id solver case read")
     solver = a["solver"]
     check(solver in STUDY | GEOMETRY, "unregistered adapter")
@@ -119,9 +121,12 @@ def analysis(a, env, folder, geometry):
     require_parts = solver in GEOMETRY or (solver == "convergence" and params["solver"] == "solid")
     if require_parts:
         check(geometry is not None, "geometry-dependent solver must run after export")
+        if solver == "service":
+            check("bodies" not in params, "service binds the complete assembly automatically")
+            params["bodies"] = [{"id": k, "occurrence": k} for k in geometry["parts"]]
         targets = (
             params["bodies"]
-            if solver == "sweep"
+            if solver in ("sweep", "service")
             else [params["model"] if solver == "convergence" else params]
         )
         for t in targets:
@@ -131,6 +136,12 @@ def analysis(a, env, folder, geometry):
         check(not params.get("mesh_only"), "analysis must run")
     if solver == "plc":
         params["compile"] = "required"
+    return params
+
+
+def analysis(a, env, folder, geometry):
+    params = analysis_inputs(a, env, geometry)
+    solver = a["solver"]
     location = folder / name(a["id"])
     location.mkdir()
     dump(location / "input.json", params)
@@ -150,6 +161,8 @@ def analysis(a, env, folder, geometry):
         notes = [str(x) for x in r.get("issues", [])] + [
             str(x) for x in r.get("failed", []) if isinstance(x, str)
         ]
+        if solver == "plate":
+            notes.extend(v["feature"] + "." + v["rule"] for v in r["violations"])
         if solver == "commission":
             notes.extend(s["id"] for s in r["scenarios"] if not s["passed"])
         return ", ".join(notes) or "solver check failed"

@@ -76,6 +76,8 @@ Examples exercise the same interface across unrelated domains.
 
 | Input file | What it exercises | Additional tools |
 | --- | --- | --- |
+| [Supported drive](../assets/cases/design-drive.json) | Spur mesh, shaft and bearing selection, mounting reactions and site limits | Core |
+| [Service opening](../assets/cases/design-access.json) | Process rules on STEP, ordered disassembly and access for a tool | CadQuery, ezdxf, ReportLab |
 | [Guide and bush](../assets/cases/design-fit.json) | Fit corners, installed cylindrical surfaces, overlap and mass | CadQuery |
 | [Axial link](../assets/cases/design-link.json) | Parametric section, two loads, reopened STEP, T10 elasticity, exact stress and DXF verification | CadQuery, Gmsh, ezdxf |
 | [Cooling passage](../assets/cases/design-channel.json) | Two viscosities, analytical velocity and three finite-volume grids | Core |
@@ -85,7 +87,7 @@ Examples exercise the same interface across unrelated domains.
 | [Return actuator](../assets/cases/design-actuator.json) | Offline compiled Structured Text with nominal, blocked supply, permit loss and stop traces | MatIEC and C compiler |
 | [Roll stand](../assets/cases/design-stand.json) | Component catalogue, tolerance corners, frame profiles, hardware envelopes and beam screening | CadQuery and ezdxf |
 
-Available in either phase are process, stack, dynamics, thermal, servo, flow, joint, wireline, commission, cam, plc, twin, robot, stepped_beam and flow convergence. Generate geometry first for solid, modal, sweep or solid convergence. Bind each geometry input by occurrence instead of step. Use the actual named, installed part. Validation has a fresh environment for each load. Recompute prior physics if needed. Verify mesh and boundary selection before trusting any value. Check command timing, signal polarity and fault logic independently of machinery safety.
+Follow [Functional design](functional-design.md) for load transfer, sizing and removal order. Available in either phase are transmission, loadpath, process, stack, dynamics, thermal, servo, flow, joint, wireline, commission, cam, plc, twin, robot, stepped_beam and flow convergence. Generate geometry first for solid, modal, sweep, plate, service or solid convergence. Bind geometry inputs by occurrence instead of step. Service automatically includes every occurrence. Use the actual named, installed part. Validation has a fresh environment for each load. Recompute prior physics if needed. Verify mesh and boundary selection before trusting any value. Check command timing, signal polarity and fault logic independently of machinery safety.
 
 For new model families use formulas directly or extend the project copy. The adapter signature is solve(case, out, base). Write outputs beneath out. Return finite JSON quantities with units, verification_failures and scope. Register a reviewed local adapter explicitly in design.py, track its input dependencies in caseio.py and add passing, failing and independent regression cases. Keep the original installed files intact. Do not execute code or paths from untrusted case files. Use separate trusted runners for vendor software and complex workflows. Read back their actual outputs and freeze the full evidence chain.
 

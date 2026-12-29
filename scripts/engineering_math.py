@@ -143,6 +143,8 @@ def resolve(obj, env, target=""):
 
             native = {
                 "rpm": "rpm",
+                "teeth": "1",
+                "lewis_factor": "1",
                 "axis": "1",
                 "efficiency": "1",
                 "ratio": "1",

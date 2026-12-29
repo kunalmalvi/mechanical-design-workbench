@@ -6,6 +6,18 @@ from caseio import check
 # These are review recommendations. Only an approved design case selects executable adapters.
 ROUTES = [
     (
+        "supports",
+        r"shaft\w*|bearing\w*|load path\w*|mount\w*|reactions?",
+        ["transmission","loadpath"],
+        "Force and torque directions, bearing stations, load splits, ratings and mounting coordinates",
+    ),
+    (
+        "service",
+        r"maintenan\w*|disassembl\w*|remov\w*|tool access|assembl\w*|service\w*",
+        ["service","plate"],
+        "Positioned parts, datum, withdrawal order, tool envelopes, access limits and process rules",
+    ),
+    (
         "structure",
         r"stress|strain|deflect\w*|force|load|strength|bending|beam|fea|stiffness|buckl\w*",
         ["stepped_beam", "solid"],
@@ -44,7 +56,7 @@ ROUTES = [
     (
         "drives",
         r"torque|servo|motor\w*|actuator\w*|gear\w*|drive\w*",
-        ["servo", "process"],
+        ["servo", "process", "transmission"],
         "Duty cycle, transmission, inertia and speed-torque curve",
     ),
     (
@@ -56,7 +68,7 @@ ROUTES = [
     (
         "joints",
         r"bolt\w*|preload|fastener\w*|joint\w*",
-        ["joint"],
+        ["joint", "loadpath"],
         "Interface geometry, preload range, friction and external loads",
     ),
     (

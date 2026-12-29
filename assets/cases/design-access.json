@@ -1,0 +1,329 @@
+{
+  "machine": "Removable cartridge access",
+  "component": "SP01",
+  "configuration": "study",
+  "revision": "01",
+  "component_revision": "A",
+  "basis": "Teaching geometry. A 10 mm wide uninterrupted edge strip spans 70 mm with a central transverse load. Screen it as simply supported, independently of the access hole. Check a straight 20 mm service tool, withdrawal and reverse installation. Fastenings, seating and retention omitted.",
+  "parameters": {
+    "thickness": [
+      "mm",
+      4,
+      6,
+      8
+    ],
+    "port": [
+      "mm",
+      19,
+      20,
+      22,
+      24
+    ]
+  },
+  "constants": {
+    "extra": [
+      2,
+      "mm"
+    ],
+    "E": [
+      70000,
+      "MPa"
+    ],
+    "span": [
+      70,
+      "mm"
+    ],
+    "lane": [
+      10,
+      "mm"
+    ]
+  },
+  "loads": {
+    "working": {
+      "load": [
+        160,
+        "N"
+      ]
+    }
+  },
+  "screen": {
+    "requirements": [
+      {
+        "id": "bending",
+        "expr": "1.5*load*span/(lane*thickness**2)",
+        "unit": "MPa",
+        "op": "<=",
+        "limit": 60
+      },
+      {
+        "id": "deflection",
+        "expr": "load*span**3/(4*E*lane*thickness**3)",
+        "unit": "mm",
+        "op": "<=",
+        "limit": 0.12
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "stock",
+      "expr": "thickness",
+      "unit": "mm",
+      "sense": "min"
+    },
+    {
+      "id": "boreSize",
+      "expr": "port",
+      "unit": "mm",
+      "sense": "min"
+    }
+  ],
+  "assembly": {
+    "definitions": [
+      {
+        "id": "Deck",
+        "revision": "A",
+        "material": "Exercise aluminium",
+        "density_kg_m3": 2700,
+        "features": [
+          {
+            "shape": "box",
+            "size_mm": [
+              80,
+              50,
+              {
+                "calc": "thickness",
+                "unit": "mm"
+              }
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "action": "cut",
+            "diameter_mm": {
+              "calc": "port",
+              "unit": "mm"
+            },
+            "length_mm": {
+              "calc": "thickness+extra",
+              "unit": "mm"
+            },
+            "at_mm": [
+              40,
+              25,
+              -1
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Lid",
+        "revision": "A",
+        "material": "Exercise aluminium",
+        "density_kg_m3": 2700,
+        "features": [
+          {
+            "shape": "box",
+            "size_mm": [
+              40,
+              30,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Cartridge",
+        "revision": "A",
+        "material": "Exercise aluminium",
+        "density_kg_m3": 2700,
+        "features": [
+          {
+            "shape": "cylinder",
+            "diameter_mm": 18,
+            "length_mm": 9
+          }
+        ]
+      }
+    ],
+    "occurrences": [
+      {
+        "id": "Deck",
+        "part": "Deck",
+        "at_mm": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "Lid",
+        "part": "Lid",
+        "at_mm": [
+          20,
+          10,
+          18
+        ]
+      },
+      {
+        "id": "Cartridge",
+        "part": "Cartridge",
+        "at_mm": [
+          40,
+          25,
+          -11
+        ]
+      }
+    ],
+    "mates": [
+      {
+        "id": "standOff",
+        "kind": "distance",
+        "a": "Deck",
+        "b": "Lid",
+        "min_mm": 5,
+        "max_mm": 15
+      }
+    ]
+  },
+  "validation": {
+    "analyses": [
+      {
+        "id": "process",
+        "solver": "plate",
+        "case": {
+          "drawing": "SP01",
+          "revision": "A",
+          "title": "Cartridge access",
+          "material": "Exercise aluminium",
+          "occurrence": "Deck",
+          "size_mm": [
+            80,
+            50,
+            {
+              "calc": "thickness",
+              "unit": "mm"
+            }
+          ],
+          "holes": [
+            {
+              "id": "A1",
+              "x_mm": 40,
+              "y_mm": 25,
+              "diameter_mm": {
+                "calc": "port",
+                "unit": "mm"
+              }
+            }
+          ],
+          "process": {
+            "kind": "cnc",
+            "basis": "Exercise process limits for finished bores",
+            "min_edge_mm": 10,
+            "min_web_mm": 4,
+            "min_bore_mm": 20,
+            "max_depth_ratio": 1.5,
+            "min_floor_mm": 1
+          }
+        },
+        "read": {
+          "net": [
+            "volume_mm3",
+            "mm3"
+          ]
+        }
+      },
+      {
+        "id": "withdraw",
+        "solver": "service",
+        "case": {
+          "clearance_mm": 0.5,
+          "steps": [
+            {
+              "id": "slide",
+              "kind": "remove",
+              "body": "Lid",
+              "path_mm": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  75,
+                  0,
+                  0
+                ]
+              ]
+            },
+            {
+              "id": "gauge",
+              "kind": "tool",
+              "envelope": {
+                "shape": "cylinder",
+                "diameter_mm": 20,
+                "length_mm": 32,
+                "at_mm": [
+                  40,
+                  25,
+                  -1
+                ]
+              },
+              "path_mm": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  25
+                ]
+              ]
+            },
+            {
+              "id": "extract",
+              "kind": "remove",
+              "body": "Cartridge",
+              "path_mm": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  36
+                ]
+              ]
+            }
+          ]
+        },
+        "read": {
+          "bound": [
+            "clearance_bound_mm",
+            "mm"
+          ]
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "volume",
+        "expr": "net",
+        "unit": "mm3",
+        "op": "<=",
+        "limit": 30000
+      },
+      {
+        "id": "serviceClearance",
+        "expr": "bound",
+        "unit": "mm",
+        "op": ">=",
+        "limit": 0.5
+      }
+    ]
+  }
+}

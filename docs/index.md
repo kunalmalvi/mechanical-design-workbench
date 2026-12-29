@@ -21,6 +21,7 @@
 | Work | Entry points |
 | --- | --- |
 | Process loads, cams, forming and motion | [Industrial processes](../references/industrial.md) · [Drives and machine elements](../references/systems.md) |
+| Size shafts, bearings and mounts or test a service route | [Functional design](../references/functional-design.md) · [Worked studies](recipes.md#choose-components-for-a-drive) |
 | Parametric solids, STEP, interference and drawings | [CAD and mechanisms](../references/cad.md) |
 | Plate features, machining and cut rules, DXF, STL and remeshed FEA faces | [Manufacturing geometry](../references/manufacturing.md) |
 | Structural, modal, thermal and fluid analysis | [Analysis methods](../references/analysis.md) |

@@ -1,0 +1,126 @@
+{
+  "issue": "Study01",
+  "items": [
+    {
+      "id": "Set15",
+      "manufacturer": "Illustrative engineering exercise",
+      "mpn": "Set15",
+      "source": "Teaching dataset 01. Substitute approved matched hardware and quotations.",
+      "basis": "exercise",
+      "data": {
+        "size": [
+          15,
+          "mm"
+        ],
+        "C": [
+          3000,
+          "N"
+        ],
+        "C0": [
+          1800.0,
+          "N"
+        ],
+        "speed": [
+          4000,
+          "rpm"
+        ],
+        "price": [
+          55,
+          "USD"
+        ]
+      }
+    },
+    {
+      "id": "Set20",
+      "manufacturer": "Illustrative engineering exercise",
+      "mpn": "Set20",
+      "source": "Teaching dataset 01. Substitute approved matched hardware and quotations.",
+      "basis": "exercise",
+      "data": {
+        "size": [
+          20,
+          "mm"
+        ],
+        "C": [
+          6200,
+          "N"
+        ],
+        "C0": [
+          3720.0,
+          "N"
+        ],
+        "speed": [
+          4000,
+          "rpm"
+        ],
+        "price": [
+          80,
+          "USD"
+        ]
+      }
+    },
+    {
+      "id": "Set25",
+      "manufacturer": "Illustrative engineering exercise",
+      "mpn": "Set25",
+      "source": "Teaching dataset 01. Substitute approved matched hardware and quotations.",
+      "basis": "exercise",
+      "data": {
+        "size": [
+          25,
+          "mm"
+        ],
+        "C": [
+          9000,
+          "N"
+        ],
+        "C0": [
+          5400.0,
+          "N"
+        ],
+        "speed": [
+          4000,
+          "rpm"
+        ],
+        "price": [
+          115,
+          "USD"
+        ]
+      }
+    },
+    {
+      "id": "Mount280",
+      "manufacturer": "Illustrative engineering exercise",
+      "mpn": "Mount280",
+      "source": "Teaching dataset 01. Substitute approved matched hardware and quotations.",
+      "basis": "exercise",
+      "data": {
+        "shear": [
+          280,
+          "N"
+        ],
+        "price": [
+          5,
+          "USD"
+        ]
+      }
+    },
+    {
+      "id": "Mount600",
+      "manufacturer": "Illustrative engineering exercise",
+      "mpn": "Mount600",
+      "source": "Teaching dataset 01. Substitute approved matched hardware and quotations.",
+      "basis": "exercise",
+      "data": {
+        "shear": [
+          600,
+          "N"
+        ],
+        "price": [
+          8,
+          "USD"
+        ]
+      }
+    }
+  ]
+}

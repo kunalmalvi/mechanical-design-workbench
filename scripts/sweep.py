@@ -3,7 +3,6 @@
 from itertools import combinations
 import math
 import numpy as np
-from cad import inspect_step, metrics
 from caseio import run, fields, check, scalar, count
 from dfx_common import rows, unique, nn, output, txt
 
@@ -14,6 +13,7 @@ def xyz(v):
 
 
 def solve(c, out, base):
+    from cad import inspect_step, metrics
     fields(c, "bodies times_s clearance_mm", "exclusions max_depth max_evaluations tolerance_mm")
     gap = nn(c["clearance_mm"])
     eps = scalar(c.get("tolerance_mm", 1e-5), 0)
@@ -53,6 +53,22 @@ def solve(c, out, base):
         skips[pair] = txt(x["reason"])
     limit = count(c.get("max_evaluations", 1500), 3, 100000)
     depth = count(c.get("max_depth", 15), 1, 28)
+    tests, history = bound_paths(bodies, times, gap, eps, limit, depth, skips)
+    check(tests, "no active pairs")
+    output(out, "distances.csv", history)
+    failed = sum(r["status"] != "CLEAR" for r in tests)
+    return dict(
+        status="REVIEW_REQUIRED" if failed else "BOUNDED_CLEAR",
+        verification_failures=failed,
+        tests=tests,
+        exclusions=c.get("exclusions", []),
+        minimum_sampled_gap_mm=min(h["gap_mm"] for h in history),
+        scope="Per segment, each STEP rotates about its fixed base axis then translates in world XYZ. Linear interpolation of unwrapped angle and translation only. Validate assumptions, excluded interfaces and tolerances.",
+    )
+
+
+def bound_paths(bodies, times, gap, eps, limit, depth, skips):
+    """Pairwise relative travel bound with cached endpoint and midpoint measurements."""
     tests = []
     history = []
     for a, b in combinations(sorted(bodies), 2):
@@ -95,7 +111,7 @@ def solve(c, out, base):
                 if d <= gap + eps:
                     state = "VIOLATION"
                     break
-                lower = d - speed * (r - l) / 4
+                lower = float(d - speed * (r - l) / 4)
                 if lower > gap + eps:
                     worst = lower if worst is None else min(worst, lower)
                 elif k >= depth:
@@ -121,17 +137,7 @@ def solve(c, out, base):
                     ],
                 )
             )
-    check(tests, "no active pairs")
-    output(out, "distances.csv", history)
-    failed = sum(r["status"] != "CLEAR" for r in tests)
-    return dict(
-        status="REVIEW_REQUIRED" if failed else "BOUNDED_CLEAR",
-        verification_failures=failed,
-        tests=tests,
-        exclusions=c.get("exclusions", []),
-        minimum_sampled_gap_mm=min(h["gap_mm"] for h in history),
-        scope="Per segment, each STEP rotates about its fixed base axis then translates in world XYZ. Linear interpolation of unwrapped angle and translation only. Validate assumptions, excluded interfaces and tolerances.",
-    )
+    return tests, history
 
 
 if __name__ == "__main__":

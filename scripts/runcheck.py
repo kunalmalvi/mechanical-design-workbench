@@ -13,7 +13,8 @@ SOLVER = Path(__file__).resolve().with_name("design.py")
 def output_set(folder, m):
     found = inventory(folder)
     check(
-        "FAILED.json" not in found and {"case.json", "result.json"} <= found, "failed or incomplete run"
+        "FAILED.json" not in found and {"case.json", "result.json"} <= found,
+        "failed or incomplete run",
     )
     diff = found.symmetric_difference(m["files_sha256"])
     check(not diff, "changed output inventory " + str(sorted(diff)[:4]))
@@ -140,13 +141,17 @@ def verify_interfaces(folder, model, cad):
         not cad["interference_mm3"] and len(cad["parts"]) == cad["solids"],
         "assembly interference or missing solid",
     )
+    occurrence_ids = [o["id"] for o in model["occurrences"]]
+    check(occurrence_ids == list(cad["parts"]), "assembly occurrence mismatch")
     records = cad["mate_measurements"]
     check(set(records) == {"assembly", "parts"}, "missing STEP measurement set")
     for source, key in (("assembly", "mates"), ("parts", "part_mates")):
         facts = records[source]
         check(len(facts) == len(expected), "incomplete interface measurements")
         replay = [assess(m, f) for m, f in zip(expected, facts, strict=True)]
-        check(replay == cad[key] and all(row["passed"] for row in replay), "interface check mismatch")
+        check(
+            replay == cad[key] and all(row["passed"] for row in replay), "interface check mismatch"
+        )
         if not replay:
             continue
         columns = {k for row in replay for k in row}
@@ -165,10 +170,9 @@ def verify_interfaces(folder, model, cad):
     ]
 
 
-def resolved_model(case, selected, source_dir):
+def selected_environment(case, selected, source_dir):
     """Bind the model to the selected combination, including any catalogue parameters."""
     from design import combinations
-    from engineering_math import resolve
     from itertools import islice
 
     idx = int(selected["id"][1:]) - 1
@@ -177,7 +181,7 @@ def resolved_model(case, selected, source_dir):
         pair is not None and pair[1] == selected["parameters"],
         "selected parameters differ from design grid",
     )
-    return resolve(case["assembly"], pair[0])
+    return pair[0]
 
 
 def decision(folder, case, result, details=None, *, source_dir=None):
@@ -187,7 +191,10 @@ def decision(folder, case, result, details=None, *, source_dir=None):
         len(options) == n and all(r["id"] == f"D{i:04d}" for i, r in enumerate(options, 1)),
         "candidate sequence mismatch",
     )
-    check(all(r["status"] in ("SCREENED", "SELECTED", "REJECTED") for r in options), "unknown decision")
+    check(
+        all(r["status"] in ("SCREENED", "SELECTED", "REJECTED") for r in options),
+        "unknown decision",
+    )
     selected = [r for r in options if r["status"] == "SELECTED"]
     a = result["selected"]
     failures = count(result["verification_failures"], 0, 10**9)
@@ -231,7 +238,10 @@ def decision(folder, case, result, details=None, *, source_dir=None):
         if phase == "screen":
             _, repeat = measurements(trial / "repeat/screen/checks.csv", phase, case)
             check(
-                all(math.isclose(repeat[k], v, rel_tol=1e-8, abs_tol=1e-12) for k, v in values.items()),
+                all(
+                    math.isclose(repeat[k], v, rel_tol=1e-8, abs_tol=1e-12)
+                    for k, v in values.items()
+                ),
                 "repeat mismatch",
             )
     check(
@@ -239,6 +249,18 @@ def decision(folder, case, result, details=None, *, source_dir=None):
         "selected metrics disagree with the load cases",
     )
     check(rows(folder / "requirements.csv") == combined, "requirements summary differs")
+    from selected_checks import review, METHODS
+    from engineering_math import resolve
+
+    special = any(
+        spec["solver"] in METHODS
+        for phase in ("screen", "validation")
+        for spec in case.get(phase, {}).get("analyses", [])
+    )
+    cad = None
+    if special or "assembly" in case:
+        check(source_dir is not None or "catalog_file" not in case, "missing catalogue base")
+        env = selected_environment(case, a, source_dir or folder)
     if "assembly" in case:
         cad = load(trial / "assembly/output.json")
         check(
@@ -248,9 +270,8 @@ def decision(folder, case, result, details=None, *, source_dir=None):
             "assembly mismatch",
         )
         model = load(trial / "assembly/model.json")
-        check(source_dir is not None or "catalog_file" not in case, "missing catalogue base")
         check(
-            resolved_model(case, a, source_dir or folder) == model,
+            resolve(case["assembly"], env) == model,
             "resolved model differs from selected inputs",
         )
         interfaces = verify_interfaces(trial / "assembly", model, cad)
@@ -260,8 +281,11 @@ def decision(folder, case, result, details=None, *, source_dir=None):
                 a[key] == p.relative_to(folder).as_posix() and p.stat().st_size > 0,
                 "missing assembly deliverable",
             )
+    proof = review(case, env, trial, cad, combined) if special else {}
     if details is not None:
         details.update(summarize(case, result, options, combined))
+        if proof:
+            details["analyses"] = proof
         if "assembly" in case:
             details["assembly"]["interfaces"] = interfaces
             if interfaces:
@@ -306,7 +330,10 @@ def verify(source, folder, expected=None, pin=None, *, details=False):
         "input dependencies changed",
     )
     check(m["scripts_sha256"] == scripts, "implementation changed")
-    check(m["evidence"] == evidence and (expected is None or expected == evidence), "contract mismatch")
+    check(
+        m["evidence"] == evidence and (expected is None or expected == evidence),
+        "contract mismatch",
+    )
     for rel, h in m["files_sha256"].items():
         check(sha(folder / rel) == h, "changed output " + rel)
     result = load(folder / "result.json")

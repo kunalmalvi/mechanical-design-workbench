@@ -1,0 +1,435 @@
+{
+  "machine": "Spur stage and mounting frame",
+  "component": "STG01",
+  "configuration": "study",
+  "revision": "01",
+  "component_revision": "A",
+  "basis": "Illustrative two-load sizing exercise. Uniform solid shafts, simply supported radial loads. Constant operation at each load separately. No supplier or life qualification.",
+  "parameters": {
+    "width": [
+      "mm",
+      8,
+      12,
+      16
+    ]
+  },
+  "constants": {},
+  "loads": {
+    "cruise": {
+      "torque": [
+        9,
+        "Nm"
+      ],
+      "speed": [
+        1500,
+        "rpm"
+      ]
+    },
+    "heavy": {
+      "torque": [
+        18,
+        "Nm"
+      ],
+      "speed": [
+        750,
+        "rpm"
+      ]
+    }
+  },
+  "catalog_file": "stage-catalog.json",
+  "catalog_issue": "Study01",
+  "choices": [
+    {
+      "id": "setA",
+      "allow": [
+        "Set15",
+        "Set20",
+        "Set25"
+      ],
+      "basis": [
+        "exercise"
+      ]
+    },
+    {
+      "id": "fix",
+      "allow": [
+        "Mount280",
+        "Mount600"
+      ],
+      "basis": [
+        "exercise"
+      ]
+    }
+  ],
+  "screen": {
+    "analyses": [
+      {
+        "id": "stage",
+        "solver": "transmission",
+        "case": {
+          "basis": "Single pinion driving an external wheel. Supplied loads include duty factors. All limits and form factors are exercises.",
+          "input_Nm": {
+            "calc": "torque",
+            "unit": "Nm"
+          },
+          "input_rpm": {
+            "calc": "speed",
+            "unit": "rpm"
+          },
+          "efficiency": 0.95,
+          "pressure_deg": 20,
+          "module_mm": 2,
+          "face_mm": {
+            "calc": "width",
+            "unit": "mm"
+          },
+          "mesh_z_mm": 60,
+          "pinion": {
+            "teeth": 20,
+            "lewis_factor": 0.32,
+            "tooth_limit_MPa": 130,
+            "shaft_mm": {
+              "calc": "setA_size",
+              "unit": "mm"
+            },
+            "E_MPa": 210000,
+            "G_MPa": 80000,
+            "shaft_limit_MPa": 100,
+            "supports_mm": [
+              0,
+              120
+            ],
+            "coupling_mm": -10,
+            "bearings": [
+              {
+                "kind": "ball",
+                "bore_mm": {
+                  "calc": "setA_size",
+                  "unit": "mm"
+                },
+                "dynamic_N": {
+                  "calc": "setA_C",
+                  "unit": "N"
+                },
+                "static_N": {
+                  "calc": "setA_C0",
+                  "unit": "N"
+                },
+                "limiting_rpm": {
+                  "calc": "setA_speed",
+                  "unit": "rpm"
+                },
+                "node": "InputA"
+              },
+              {
+                "kind": "ball",
+                "bore_mm": {
+                  "calc": "setA_size",
+                  "unit": "mm"
+                },
+                "dynamic_N": {
+                  "calc": "setA_C",
+                  "unit": "N"
+                },
+                "static_N": {
+                  "calc": "setA_C0",
+                  "unit": "N"
+                },
+                "limiting_rpm": {
+                  "calc": "setA_speed",
+                  "unit": "rpm"
+                },
+                "node": "InputB"
+              }
+            ]
+          },
+          "wheel": {
+            "teeth": 60,
+            "lewis_factor": 0.42,
+            "tooth_limit_MPa": 130,
+            "shaft_mm": {
+              "calc": "setA_size",
+              "unit": "mm"
+            },
+            "E_MPa": 210000,
+            "G_MPa": 80000,
+            "shaft_limit_MPa": 100,
+            "supports_mm": [
+              0,
+              120
+            ],
+            "coupling_mm": -10,
+            "bearings": [
+              {
+                "kind": "ball",
+                "bore_mm": {
+                  "calc": "setA_size",
+                  "unit": "mm"
+                },
+                "dynamic_N": {
+                  "calc": "setA_C",
+                  "unit": "N"
+                },
+                "static_N": {
+                  "calc": "setA_C0",
+                  "unit": "N"
+                },
+                "limiting_rpm": {
+                  "calc": "setA_speed",
+                  "unit": "rpm"
+                },
+                "node": "OutputA"
+              },
+              {
+                "kind": "ball",
+                "bore_mm": {
+                  "calc": "setA_size",
+                  "unit": "mm"
+                },
+                "dynamic_N": {
+                  "calc": "setA_C",
+                  "unit": "N"
+                },
+                "static_N": {
+                  "calc": "setA_C0",
+                  "unit": "N"
+                },
+                "limiting_rpm": {
+                  "calc": "setA_speed",
+                  "unit": "rpm"
+                },
+                "node": "OutputB"
+              }
+            ]
+          },
+          "mounts": {
+            "nodes": [
+              {
+                "id": "Bed",
+                "at_mm": [
+                  40,
+                  0,
+                  0
+                ],
+                "parent": null,
+                "bolts": {
+                  "xy_mm": [
+                    [
+                      -50,
+                      -25
+                    ],
+                    [
+                      -50,
+                      25
+                    ],
+                    [
+                      50,
+                      -25
+                    ],
+                    [
+                      50,
+                      25
+                    ]
+                  ],
+                  "shear_limit_N": {
+                    "calc": "fix_shear",
+                    "unit": "N"
+                  },
+                  "tension_limit_N": 1500,
+                  "compression_limit_N": 1500,
+                  "basis": "Illustrative linear interaction per site, no preload credit"
+                }
+              },
+              {
+                "id": "InputA",
+                "at_mm": [
+                  0,
+                  0,
+                  0
+                ],
+                "parent": "Bed"
+              },
+              {
+                "id": "InputB",
+                "at_mm": [
+                  0,
+                  0,
+                  120
+                ],
+                "parent": "Bed"
+              },
+              {
+                "id": "OutputA",
+                "at_mm": [
+                  80,
+                  0,
+                  0
+                ],
+                "parent": "Bed"
+              },
+              {
+                "id": "OutputB",
+                "at_mm": [
+                  80,
+                  0,
+                  120
+                ],
+                "parent": "Bed"
+              }
+            ]
+          }
+        },
+        "read": {
+          "bearingLifeValue": [
+            "min_life_h",
+            "h"
+          ],
+          "displacementValue": [
+            "max_deflection_mm",
+            "mm"
+          ],
+          "twistValue": [
+            "max_twist_rad",
+            "rad"
+          ],
+          "rimValue": [
+            "min_root_wall_mm",
+            "mm"
+          ],
+          "shaftValue": [
+            "peak_shaft_ratio",
+            "1"
+          ],
+          "teethValue": [
+            "peak_tooth_ratio",
+            "1"
+          ],
+          "mountValue": [
+            "mounts.peak_bolt_ratio",
+            "1"
+          ],
+          "staticValue": [
+            "max_static_ratio",
+            "1"
+          ],
+          "deliveredValue": [
+            "output_Nm",
+            "Nm"
+          ],
+          "separatingValue": [
+            "separating_N",
+            "N"
+          ],
+          "tangentialValue": [
+            "tangential_N",
+            "N"
+          ],
+          "coverage": [
+            "contact_ratio",
+            "1"
+          ]
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "bearingLife",
+        "expr": "bearingLifeValue",
+        "unit": "h",
+        "op": ">=",
+        "limit": 20000
+      },
+      {
+        "id": "displacement",
+        "expr": "displacementValue",
+        "unit": "mm",
+        "op": "<=",
+        "limit": 0.03
+      },
+      {
+        "id": "twist",
+        "expr": "twistValue",
+        "unit": "rad",
+        "op": "<=",
+        "limit": 0.004
+      },
+      {
+        "id": "rim",
+        "expr": "rimValue",
+        "unit": "mm",
+        "op": ">=",
+        "limit": 4
+      },
+      {
+        "id": "shaft",
+        "expr": "shaftValue",
+        "unit": "1",
+        "op": "<=",
+        "limit": 0.95
+      },
+      {
+        "id": "teeth",
+        "expr": "teethValue",
+        "unit": "1",
+        "op": "<=",
+        "limit": 0.95
+      },
+      {
+        "id": "mount",
+        "expr": "mountValue",
+        "unit": "1",
+        "op": "<=",
+        "limit": 0.9
+      },
+      {
+        "id": "static",
+        "expr": "staticValue",
+        "unit": "1",
+        "op": "<=",
+        "limit": 0.5
+      },
+      {
+        "id": "delivered",
+        "expr": "deliveredValue",
+        "unit": "Nm",
+        "op": ">=",
+        "limit": 25
+      },
+      {
+        "id": "separating",
+        "expr": "separatingValue",
+        "unit": "N",
+        "op": "<=",
+        "limit": 400
+      },
+      {
+        "id": "tangential",
+        "expr": "tangentialValue",
+        "unit": "N",
+        "op": "<=",
+        "limit": 950
+      },
+      {
+        "id": "contact",
+        "expr": "coverage",
+        "unit": "1",
+        "op": ">=",
+        "limit": 1.25
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "kitCost",
+      "expr": "setA_price+fix_price",
+      "unit": "USD",
+      "sense": "min"
+    },
+    {
+      "id": "narrowest",
+      "expr": "width",
+      "unit": "mm",
+      "sense": "min"
+    }
+  ]
+}

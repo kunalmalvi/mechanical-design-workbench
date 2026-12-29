@@ -2,14 +2,10 @@
 
 from itertools import combinations
 import math, re
-import cadquery as cq
 import numpy as np
 from scipy.optimize import linear_sum_assignment
-from OCP.BRepAdaptor import BRepAdaptor_Surface
-from cad import metrics, verify, inspect_step
 from caseio import check, fields, scalar, run, sha
 from dfx_common import rows, unique, txt, output
-from cutcheck import inspect
 
 
 def describe(c):
@@ -61,6 +57,7 @@ def spacing(a, b):
 
 
 def build(L, W, T, spec):
+    import cadquery as cq
     stock = cq.Solid.makeBox(L, W, T)
     cutters = []
     removed = 0.0
@@ -94,6 +91,8 @@ def build(L, W, T, spec):
 
 
 def measure(body, spec):
+    from cad import metrics
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
     lo, hi = np.array(metrics(body)["bounds_mm"])
     check(np.max(np.abs(lo)) <= 1e-5, "use the lower left bottom datum at zero")
     L, W, T = hi - lo
@@ -214,6 +213,8 @@ def screen(process, size, holes):
 
 def solve(c, out, base):
     """Use lower-left bottom origin, stock axes +XYZ and top-entry bores. Omit step to generate."""
+    from cad import verify, inspect_step
+    from cutcheck import inspect
     L, W, T, spec = describe(c)
     expected = build(L, W, T, spec)
     src = base / c["step"] if "step" in c else out / "plate.step"

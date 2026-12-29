@@ -1,0 +1,16 @@
+{
+  "checks": [
+    {
+      "metric": "bending",
+      "method": "reference",
+      "basis": "Central moment 2800 N mm divided by the selected 60 mm³ strip section modulus. Review this reference after a revision.",
+      "values": {
+        "working": [
+          46.666666666666664,
+          "MPa"
+        ]
+      },
+      "tolerance": 1e-08
+    }
+  ]
+}
