@@ -64,7 +64,9 @@ def combinations(c, base):
             fields(r, "id manufacturer mpn source basis data")
             for k in ("manufacturer", "mpn", "source"):
                 txt(r[k])
-            check(r["basis"] in ("published", "exercise", "project"), "unknown source classification")
+            check(
+                r["basis"] in ("published", "exercise", "project"), "unknown source classification"
+            )
             by_id[name(unique(r["id"], seen))] = r
         for pick in rows(c["choices"]):
             fields(pick, "id allow basis")
@@ -139,7 +141,7 @@ def analysis_inputs(a, env, geometry):
     return params
 
 
-def analysis(a, env, folder, geometry):
+def analysis(a, env, folder, geometry, *, diagnostics=False):
     params = analysis_inputs(a, env, geometry)
     solver = a["solver"]
     location = folder / name(a["id"])
@@ -157,6 +159,7 @@ def analysis(a, env, folder, geometry):
         or r.get("linear_stable") is False
         or r.get("status") in ("NOT_CHECKED", "REVIEW_REQUIRED")
     )
+    reason = None
     if failed:
         notes = [str(x) for x in r.get("issues", [])] + [
             str(x) for x in r.get("failed", []) if isinstance(x, str)
@@ -165,12 +168,14 @@ def analysis(a, env, folder, geometry):
             notes.extend(v["feature"] + "." + v["rule"] for v in r["violations"])
         if solver == "commission":
             notes.extend(s["id"] for s in r["scenarios"] if not s["passed"])
-        return ", ".join(notes) or "solver check failed"
+        reason = ", ".join(notes) or "solver check failed"
+        if not diagnostics:
+            return reason
     for k, (path, u) in a["read"].items():
         inferred = unit_of(path, r)
         check(not inferred or unit(inferred) == unit(u), "source unit mismatch for " + path)
         bind(env, k, qty(read_metric(r, path), u))
-    return None
+    return reason
 
 
 def score(spec, env):
@@ -192,11 +197,18 @@ def evaluate(c, environment, folder, validation=False, geometry=None):
             bind(env, k, qty(*v))
         loc = folder / load
         loc.mkdir()
-        for a in spec.get("analyses", []):
-            error = analysis(a, env, loc, geometry)
+        analyses = spec.get("analyses", [])
+        for index, a in enumerate(analyses):
+            # The two static solvers still return valid demands on overload.
+            # Keep the rejection and show the actual demand, without sending
+            # an invalid candidate into a downstream solver.
+            last = index == len(analyses) - 1
+            diagnostics = last and a["solver"] in ("transmission", "loadpath")
+            error = analysis(a, env, loc, geometry, diagnostics=diagnostics)
             if error:
                 fails.append(load + "." + a["id"] + " (" + error + ")")
-                break
+                if not diagnostics:
+                    break
         else:
             for r in spec["requirements"]:
                 actual = score(r, env)
@@ -228,7 +240,7 @@ def evaluate(c, environment, folder, validation=False, geometry=None):
     metrics = {
         r["id"]: (min if r["op"] == ">=" else max)(measures[r["id"]])
         for r in spec["requirements"]
-        if r["id"] in measures
+        if len(measures.get(r["id"], [])) == len(c["loads"])
     }
     ranking = [max(v) for v in zip(*ranks)] if len(ranks) == len(c["loads"]) else []
     return fails, metrics, ranking
@@ -301,7 +313,8 @@ def solve(c, out, base):
         dump(folder / "selection.json", params)
         failures, metrics, ranking = evaluate(c, env, folder)
         scores = {
-            o["id"]: v * (1 if o["sense"] == "min" else -1) for o, v in zip(c["objectives"], ranking)
+            o["id"]: v * (1 if o["sense"] == "min" else -1)
+            for o, v in zip(c["objectives"], ranking)
         }
         row = dict(
             id=k,
@@ -359,9 +372,13 @@ def solve(c, out, base):
         check(
             not failed
             and expected.keys() == repeat.keys()
-            and all(math.isclose(expected[t], repeat[t], rel_tol=1e-8, abs_tol=1e-12) for t in expected)
+            and all(
+                math.isclose(expected[t], repeat[t], rel_tol=1e-8, abs_tol=1e-12) for t in expected
+            )
             and len(ranks) == len(repeat_rank)
-            and all(math.isclose(x, y, rel_tol=1e-8, abs_tol=1e-12) for x, y in zip(ranks, repeat_rank)),
+            and all(
+                math.isclose(x, y, rel_tol=1e-8, abs_tol=1e-12) for x, y in zip(ranks, repeat_rank)
+            ),
             "selected design changed on repeat",
         )
         row["status"] = "SELECTED"

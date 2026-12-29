@@ -150,7 +150,12 @@ class Mechanics(unittest.TestCase):
     def test_design_and_misreported_force(self):
         v, folder = study(self, "drive")
         self.assertEqual(v["selected"], "D0010")
-        self.assertEqual(len(runcheck.rows(folder / "candidates.csv")), 18)
+        options = runcheck.rows(folder / "candidates.csv")
+        self.assertEqual(len(options), 18)
+        self.assertEqual(options[0]["status"], "REJECTED")
+        self.assertAlmostEqual(
+            float(options[0]["worst_mount"]), 72000 / (4 * math.hypot(50, 25) * 280)
+        )
         path = folder / "search/D0010/screen/heavy/stage/output.json"
         a = load(path)
         a["wheel"]["bearings"][0]["radial_N"] += 1
@@ -158,6 +163,23 @@ class Mechanics(unittest.TestCase):
         reseal(folder, path)
         with self.assertRaisesRegex(ValueError, "replay mismatch"):
             runcheck.verify(folder.parent / "inputs/case.json", folder)
+
+    def test_vectors_and_support_brief(self):
+        text = "Bracket at [10, 25, 80] mm, force [150,-250,−400] N, free torque [0,0,3000] N mm. Support x = ±50, y = ±30 mm."
+        b = workbench.brief(text)
+        self.assertIn("loadpath", str(b["disciplines"]))
+        self.assertFalse(b["approved"])
+        values = b["quantities"]
+        self.assertEqual(
+            [r["value_text"] for r in values],
+            ["10", "25", "80", "150", "-250", "−400", "0", "0", "3000", "50", "30"],
+        )
+        self.assertEqual(
+            [r["unit"] for r in values], ["mm"] * 3 + ["N"] * 3 + ["N mm"] * 3 + ["mm"] * 2
+        )
+        for r in values:
+            self.assertEqual(text[slice(*r["span"])], r["source"])
+        self.assertFalse(workbench.brief("Use [1,2,3] for the direction")["quantities"])
 
     def test_route_and_units(self):
         plan = workbench.brief("Remove the bearing and check mounting bolts under torque")

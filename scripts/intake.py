@@ -7,14 +7,14 @@ from caseio import check
 ROUTES = [
     (
         "supports",
-        r"shaft\w*|bearing\w*|load path\w*|mount\w*|reactions?",
-        ["transmission","loadpath"],
+        r"shaft\w*|bearing\w*|load path\w*|mount\w*|reactions?|supports?|brackets?|free (?:couple|torque)|bolt group\w*",
+        ["transmission", "loadpath"],
         "Force and torque directions, bearing stations, load splits, ratings and mounting coordinates",
     ),
     (
         "service",
         r"maintenan\w*|disassembl\w*|remov\w*|tool access|assembl\w*|service\w*",
-        ["service","plate"],
+        ["service", "plate"],
         "Positioned parts, datum, withdrawal order, tool envelopes, access limits and process rules",
     ),
     (
@@ -103,7 +103,7 @@ RELATIONS = {
 }
 
 
-def quantities(text):
+def scalars(text):
     """Recognize lists sharing a trailing unit. Keep each original number's span."""
     previous = 0
     for m in MEASURE.finditer(text):
@@ -125,6 +125,27 @@ def quantities(text):
         previous = m.end()
 
 
+# A trailing unit can apply to an entire bracketed vector or limit list.
+# Preserve character spans and flag the inferred unit on every element.
+BRACKETED = re.compile(
+    rf"\[\s*(?P<items>{NUMBER}(?:\s*,\s*{NUMBER}){{1,63}})\s*\]\s*(?P<unit>{UNITS})(?![\w/²³^])"
+)
+AXES = re.compile(
+    rf"\b[xyzXYZ]\s*=\s*(?:±\s*)?(?P<first>{NUMBER})\s*,\s*[xyzXYZ]\s*=\s*(?:±\s*)?{NUMBER}\s*(?P<unit>{UNITS})(?![\w/²³^])"
+)
+
+
+def quantities(text):
+    items = list(scalars(text))
+    for group in BRACKETED.finditer(text):
+        for m in re.finditer(NUMBER, group["items"]):
+            offset = group.start("items")
+            items.append((offset + m.start(), offset + m.end(), m[0], group["unit"], True))
+    for m in AXES.finditer(text):
+        items.append((*m.span("first"), m["first"], m["unit"], True))
+    yield from sorted(items, key=lambda v: v[0])
+
+
 def brief(text):
     check(
         isinstance(text, str) and text.strip() and len(text) <= 16000,
@@ -132,13 +153,9 @@ def brief(text):
     )
     suggestions = []
     for domain, pattern, tools, need in ROUTES:
-        hits = list(
-            dict.fromkeys(re.findall(r"\b(?:" + pattern + r")\b", text, flags=re.I))
-        )
+        hits = list(dict.fromkeys(re.findall(r"\b(?:" + pattern + r")\b", text, flags=re.I)))
         if hits:
-            suggestions.append(
-                dict(domain=domain, matched=hits[:8], methods=tools, confirm=need)
-            )
+            suggestions.append(dict(domain=domain, matched=hits[:8], methods=tools, confirm=need))
     facts, flags = [], []
     for start, end, value, unit, inferred in quantities(text):
         before = text[max(0, start - 90) : start].rstrip()
@@ -160,8 +177,7 @@ def brief(text):
             or re.search(r"(?:\d|\.)[–-]$", before)
         ):
             flags.append(
-                "Confirm the entire range, tolerance or grouped number near "
-                + text[start:end]
+                "Confirm the entire range, tolerance or grouped number near " + text[start:end]
             )
             relation = None
         if re.search(
