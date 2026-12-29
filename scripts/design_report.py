@@ -7,6 +7,8 @@ from dfx_common import output
 
 
 def fmt(v):
+    if v is None:
+        return ""
     if type(v) is float:
         return format(v, ".8g")
     return escape(str(v))
@@ -28,7 +30,92 @@ def read(file):
         return list(csv.DictReader(f))
 
 
-def publish(c, out, result, history, base):
+def parameter_changes(c, a, history):
+    summary = []
+    for k, v in a["parameters"].items():
+        summary.append(
+            dict(
+                parameter=k,
+                initial=history[0]["parameter_" + k],
+                selected=v,
+                unit=c["parameters"][k][0] if k in c["parameters"] else "catalogue ID",
+            )
+        )
+    return summary
+
+
+def source_records(c, a, base):
+    src = base / c["catalog_file"]
+    cat = load(src)
+    records = []
+    for choice in c["choices"]:
+        x = next(i for i in cat["items"] if i["id"] == a["parameters"][choice["id"]])
+        records.append(
+            {k: v for k, v in x.items() if k != "data"}
+            | {"issue": cat["issue"], "sha256": sha(src)}
+        )
+    return records
+
+
+def search_summary(case, history):
+    """Explain ranked fallback without calling a screened alternative feasible."""
+    ranked = sorted(
+        (row for row in history if row["screen_rank"]), key=lambda r: int(r["screen_rank"])
+    )
+    chosen = next((r for r in ranked if r["status"] == "SELECTED"), None)
+    dropped = {
+        stage: sum(r["rejected_at"] == stage for r in history)
+        for stage in ("screen", "assembly", "validation")
+    }
+    attempts = [r for r in ranked if r["status"] == "REJECTED"]
+    rank = int(chosen["screen_rank"]) if chosen else None
+    if chosen:
+        explanation = f"{chosen['id']} ranked {rank} of {len(ranked)} after screening and was the first to pass every required check."
+    elif ranked:
+        explanation = f"All {len(ranked)} ranked options failed a later check. Review the recorded failures before changing the design."
+    else:
+        explanation = "Every option failed initial screening. Review the load cases and failed limits before proposing a new search."
+    return dict(
+        ranked=len(ranked),
+        selected_rank=rank,
+        rejected_at=dropped,
+        explanation=explanation,
+        objectives=[
+            dict(
+                id=o["id"],
+                sense=o["sense"],
+                unit=o["unit"],
+                worst=float(chosen["objective_" + o["id"]]) if chosen else None,
+            )
+            for o in case["objectives"]
+        ],
+        earlier_rejections=[
+            dict(
+                id=r["id"], rank=int(r["screen_rank"]), stage=r["rejected_at"], reasons=r["reasons"]
+            )
+            for r in attempts[:3]
+        ],
+    )
+
+
+def search_section(c, history):
+    info = search_summary(c, history)
+    counts = info["rejected_at"]
+    intro = f"""<h2>How the search ended</h2>
+    <p>{fmt(info["explanation"])}</p>
+    <p>Rejected during screening <strong>{counts["screen"]}</strong> · Assembly <strong>{counts["assembly"]}</strong> · Validation <strong>{counts["validation"]}</strong></p>
+    <p>Compare worst values in priority order. The first difference decides the rank. Exact ties go to the earlier configuration ID.
+    Only the selected option completed every required check.</p>"""
+    if info["selected_rank"]:
+        intro += "<h3>Selected objectives in priority order</h3>" + table(info["objectives"])
+    if info["earlier_rejections"]:
+        intro += "<h3>First ranked rejections</h3>" + table(info["earlier_rejections"])
+    return intro + '<p><a href="candidates.csv">Inspect every option and rejection</a></p>'
+
+
+def render(c, out, result, history, base):
+    """Build the report in memory for publication or a read-only comparison."""
+    tables = {}
     a = result["selected"]
     labels = {
         "objective_" + o["id"]: f"objective {o['id']} ({o['unit']}, {o['sense']})"
@@ -52,21 +139,13 @@ def publish(c, out, result, history, base):
     <p>{len(history)} configurations · {result["screen_pass_count"]} passed the initial checks · {len(c["loads"])} load cases</p>
     <p>{fmt(c["basis"])}</p><p>{fmt(result["scope"])}</p></article>"""
     ]
+    html.append(search_section(c, history))
     if a:
         folder = out / a["folder"]
         html.append(f"<h2>Selected configuration {a['id']}</h2>")
-        summary = []
-        for k, v in a["parameters"].items():
-            summary.append(
-                dict(
-                    parameter=k,
-                    initial=history[0]["parameter_" + k],
-                    selected=v,
-                    unit=c["parameters"][k][0] if k in c["parameters"] else "catalogue ID",
-                )
-            )
+        summary = parameter_changes(c, a, history)
         if summary:
-            output(out, "decision.csv", summary)
+            tables["decision.csv"] = summary
             html.append(table(summary))
         if "viewer" in a:
             html.append(f"""<p><a href="{a["viewer"]}">Inspect assembly</a> &nbsp; · &nbsp; <a href="{a["assembly"]}">Open STEP</a>
@@ -76,28 +155,32 @@ def publish(c, out, result, history, base):
             path = folder / phase / "checks.csv"
             if path.exists():
                 checks.extend(read(path))
-        output(out, "requirements.csv", checks)
+        # The source tables have already escaped text fields. Parse signed values
+        # as numbers so the spreadsheet guard does not quote a minus sign.
+        import json
+
+        tables["requirements.csv"] = [
+            {k: json.loads(v) if k in ("actual", "limit", "margin") else v for k, v in row.items()}
+            for row in checks
+        ]
         html += ["<h2>Acceptance by load case</h2>", table(checks)]
         from selected_checks import artifacts
-        links = artifacts(c,folder)
+
+        links = artifacts(c, folder)
         if links:
             html.append("<h2>Component and service evidence</h2><ul>")
-            html.extend(f'<li><a href="{fmt(path)}">{fmt(label)}</a></li>' for label,path in links.items())
+            html.extend(
+                f'<li><a href="{fmt(path)}">{fmt(label)}</a></li>' for label, path in links.items()
+            )
             html.append("</ul>")
         if "catalog_file" in c:
-            src = base / c["catalog_file"]
-            cat = load(src)
-            records = []
-            for choice in c["choices"]:
-                x = next(i for i in cat["items"] if i["id"] == a["parameters"][choice["id"]])
-                records.append(
-                    {k: v for k, v in x.items() if k != "data"}
-                    | {"issue": cat["issue"], "sha256": sha(src)}
-                )
-            output(out, "sources.csv", records)
+            records = source_records(c, a, base)
+            tables["sources.csv"] = records
             html += [
                 "<h2>Selected source records</h2>",
-                table([{k: v for k, v in x.items() if k not in ("sha256", "source")} for x in records]),
+                table(
+                    [{k: v for k, v in x.items() if k not in ("sha256", "source")} for x in records]
+                ),
                 '<p>See <a href="sources.csv">sources.csv</a> for references and file hashes. Check substitutions with suppliers.</p>',
             ]
         if "viewer" in a:
@@ -108,7 +191,10 @@ def publish(c, out, result, history, base):
                 html.append(
                     "<h2>Interface checks</h2><p>Margins are signed distances to the limiting requirement. Nominal rows exclude manufacturing variation. Bounded rows include only the supplied budgets.</p>"
                 )
-                for key, label in (("mates", "Assembly STEP"), ("part_mates", "Occurrence STEP files")):
+                for key, label in (
+                    ("mates", "Assembly STEP"),
+                    ("part_mates", "Occurrence STEP files"),
+                ):
                     path = folder / ("assembly/" + key + ".csv")
                     html.append(
                         f'<h3>{label}</h3><a href="{a["folder"]}/assembly/{key}.csv">Full measurements</a>'
@@ -118,7 +204,15 @@ def publish(c, out, result, history, base):
                             [
                                 {
                                     k: r[k]
-                                    for k in ("id", "a", "b", "basis", "limiting", "margin_mm", "passed")
+                                    for k in (
+                                        "id",
+                                        "a",
+                                        "b",
+                                        "basis",
+                                        "limiting",
+                                        "margin_mm",
+                                        "passed",
+                                    )
                                 }
                                 for r in read(path)
                             ]
@@ -126,17 +220,27 @@ def publish(c, out, result, history, base):
                     )
     html += [
         "<h2>Search history</h2>",
+        "<p>Showing the first 100 configurations in input order.</p>" if len(history) > 100 else "",
         '<p>Ranking uses worst-case objectives in listed order. <a href="candidates.csv">All candidates and measured values</a></p>',
         table(
             [
                 {
                     labels.get(k, k): v
                     for k, v in row.items()
-                    if k in ("id", "status", "reasons", "screen_frontier") or k.startswith("objective_")
+                    if k
+                    in ("id", "status", "screen_rank", "rejected_at", "reasons", "screen_frontier")
+                    or k.startswith("objective_")
                 }
                 for row in history[:100]
             ]
         ),
         "<h2>Limits and review</h2><p>Review the model assumptions, material and supplier records, unmodeled interfaces and any remaining hazards. Preserve the input set and compare with independent physical evidence before release.</p></body></html>",
     ]
-    (out / "report.html").write_text("\n".join(html), encoding="utf-8")
+    return "\n".join(html), tables
+
+
+def publish(c, out, result, history, base):
+    page, tables = render(c, out, result, history, base)
+    for filename, rows in tables.items():
+        output(out, filename, rows)
+    (out / "report.html").write_text(page, encoding="utf-8")

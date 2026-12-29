@@ -43,7 +43,7 @@ ROUTES = [
     ),
     (
         "fit",
-        r"fit|toleranc\w*|clearance|interference|gd&t|stack\w*",
+        r"shims?|gaps?|fit|toleranc\w*|clearance|interference|gd&t|stack\w*",
         ["stack"],
         "Datums, signed dimensions, tolerance bounds and allowable gap",
     ),
@@ -112,7 +112,7 @@ def scalars(text):
         for _ in range(63):
             prefix = text[max(previous, start - 96) : start]
             prior = re.search(
-                rf"(?<![\w.])({NUMBER})(?:,\s+(?:(?:and|or)\s+)?|\s+(?:and|or)\s+)$",
+                rf"(?<![\w.])({NUMBER})(?:,\s+(?:(?:and|or)\s+)?|\s+(?:and|or|to|through)\s+|\s*[–—]\s*)$",
                 prefix,
                 re.I,
             )
@@ -172,7 +172,7 @@ def brief(text):
         )
         clause = re.split(r"[;\n!?]|\.(?=\s)", before)[-1].strip()
         if (
-            re.search(r"\d\s*(?:,|[-–—]|to|±|\+/-)\s*$", before)
+            re.search(r"\d\s*(?:,|[-–—]|to|through|±|\+/-)\s*$", before, re.I)
             or (value.startswith(("-", "−")) and before[-1:].isdigit())
             or re.search(r"(?:\d|\.)[–-]$", before)
         ):

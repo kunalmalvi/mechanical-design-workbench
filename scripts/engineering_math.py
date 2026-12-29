@@ -4,6 +4,7 @@ import ast
 import math
 import operator
 import re
+from decimal import Context, Decimal, localcontext
 from functools import lru_cache
 from pathlib import Path
 import pint
@@ -11,10 +12,19 @@ import pint
 from caseio import check, fields, scalar
 from units import ALIASES
 
-U = pint.UnitRegistry()
+# Decimal magnitudes and scale factors preserve decimal engineering inputs
+# through formula arithmetic. Native solvers and reported quantities use floats.
+FORMULA_CONTEXT = Context(prec=34)
+with localcontext(FORMULA_CONTEXT):
+    U = pint.UnitRegistry(non_int_type=Decimal)
 for currency in ("INR", "EUR", "USD", "GBP", "JPY"):
     U.define(currency + " = [currency_" + currency + "]")
-OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
+OPS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+}
 
 
 def name(s):
@@ -34,7 +44,9 @@ def resources(c, base):
         name(key)
         raw = Path(path)
         check(
-            not raw.is_absolute() and ".." not in raw.parts and raw.suffix.lower() in (".step", ".stp"),
+            not raw.is_absolute()
+            and ".." not in raw.parts
+            and raw.suffix.lower() in (".step", ".stp"),
             "relative STEP file required",
         )
         f = (base / raw).resolve()
@@ -54,11 +66,22 @@ def unit(s):
 
 
 def qty(value, u):
-    return U.Quantity(scalar(value), unit(u))
+    return U.Quantity(Decimal(str(scalar(value))), unit(u))
+
+
+def converted(x, u):
+    with localcontext(FORMULA_CONTEXT):
+        return x.to(unit(u))
 
 
 def number(x, u):
-    return scalar(float(x.to(unit(u)).magnitude))
+    return scalar(float(converted(x, u).magnitude))
+
+
+def margin_to_limit(actual, limit, op):
+    with localcontext(FORMULA_CONTEXT):
+        delta = Decimal(str(actual)) - Decimal(str(limit))
+        return scalar(float(delta if op == ">=" else -delta))
 
 
 def bind(env, k, v):
@@ -83,7 +106,7 @@ def calc(expr, env):
             check(n.id in env, "unbound input " + n.id)
             return env[n.id]
         if isinstance(n, ast.Constant):
-            return qty(float(scalar(n.value)), "1")
+            return qty(scalar(n.value), "1")
         if isinstance(n, ast.UnaryOp) and type(n.op) in (ast.USub, ast.UAdd):
             return visit(n.operand) * (-1 if isinstance(n.op, ast.USub) else 1)
         if isinstance(n, ast.BinOp):
@@ -92,7 +115,7 @@ def calc(expr, env):
                     isinstance(n.right, ast.Constant) and abs(scalar(n.right.value)) <= 12,
                     "use a small literal power",
                 )
-                return visit(n.left) ** n.right.value
+                return visit(n.left) ** Decimal(str(n.right.value))
             if type(n.op) in OPS:
                 return OPS[type(n.op)](visit(n.left), visit(n.right))
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and not n.keywords:
@@ -105,15 +128,17 @@ def calc(expr, env):
                 if f == "abs":
                     return abs(x)
                 if f == "sqrt":
-                    return x**0.5
+                    return x ** Decimal("0.5")
                 if f in ("sin", "cos", "tan", "exp", "log"):
                     return qty(
-                        getattr(math, f)(number(x, "rad" if f in ("sin", "cos", "tan") else "1")), "1"
+                        getattr(math, f)(number(x, "rad" if f in ("sin", "cos", "tan") else "1")),
+                        "1",
                     )
         raise ValueError("unsupported expression " + expr)
 
     try:
-        v = visit(tree(expr))
+        with localcontext(FORMULA_CONTEXT):
+            v = visit(tree(expr))
         scalar(float(v.magnitude))
         return v
     except Exception as exc:
@@ -124,7 +149,10 @@ def resolve(obj, env, target=""):
     if isinstance(obj, list):
         if target == "forces_s_N":
             return [
-                [resolve(value, env, "time_s" if i == 0 else "load_N") for i, value in enumerate(row)]
+                [
+                    resolve(value, env, "time_s" if i == 0 else "load_N")
+                    for i, value in enumerate(row)
+                ]
                 for row in obj
             ]
         if target == "poses":

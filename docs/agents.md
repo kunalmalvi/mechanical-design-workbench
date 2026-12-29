@@ -52,7 +52,7 @@ Review paths before trusting the workspace. Settings contain machine-specific ab
 The setup output identifies the interpreter, skill directory and study workspace. In the target project, use the printed interpreter and skill paths for `PY` and `S`. With the default Codex layout in a POSIX shell, run the following commands.
 
 ```bash
-PY="$PWD/.workbench/python-core-6.4.0/bin/python"
+PY="$PWD/.workbench/python-core-6.5.0/bin/python"
 S="$PWD/.agents/skills/mechanical-design-workbench"
 cd .workbench/studies
 "$PY" "$S/scripts/workbench.py" seed cooling thermal
@@ -132,6 +132,10 @@ def invoke(action, *extra):
 
 receipt = invoke("run")
 record = invoke("verify", "--sha256", receipt["manifest_sha256"])
+search = record["details"]["search"]
+print(search["explanation"], search["rejected_at"])
+for item in search["earlier_rejections"]:
+    print(item["id"], item["stage"], item["reasons"])
 if record["checked"]:
     print(record["selected"], record["details"]["governing"])
 else:

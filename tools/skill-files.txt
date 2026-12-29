@@ -98,6 +98,7 @@ requirements.lock
 scripts/agent_server.py
 scripts/align.py
 scripts/assembly.py
+scripts/assembly_records.py
 scripts/batch.py
 scripts/bending.py
 scripts/boundaries.py

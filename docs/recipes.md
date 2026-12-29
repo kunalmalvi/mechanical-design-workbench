@@ -28,6 +28,8 @@ python scripts/machine.py verify assets/cases/design-access.json runs/access --s
 
 Use the independent digest of this run in place of `MANIFEST_SHA256`. Open `runs/access/report.html`.
 
+Read `details.search` in the verified result. Four options fail screening. Of the eight ranked options, the first two fail validation. The third, `D0007`, passes the required checks. Five remaining alternatives are still screened only. Inspect the first two failures under `search/D0005/validation/working/process` and `search/D0006/validation/working/withdraw`.
+
 | Candidate | What the reviewer learns |
 | --- | --- |
 | 4 mm stock | The assumed edge strip exceeds the stress and deflection limits. |

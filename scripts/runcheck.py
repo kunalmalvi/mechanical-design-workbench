@@ -1,11 +1,13 @@
 """Verify a design study against the original inputs and per-load decision records."""
 
 import csv
+import json
 import math
 import os
 from pathlib import Path
 from caseio import check, count, dependencies, inventory, load, scalar, script_files, sha
 from identity import contract, validate
+from selected_checks import table, artifacts
 
 SOLVER = Path(__file__).resolve().with_name("design.py")
 
@@ -77,6 +79,8 @@ def summarize(case, result, options, checks):
         result="result.json",
         manifest="manifest.json",
     )
+    from design_report import search_summary
+
     rejected = [row for row in options if row["status"] == "REJECTED"]
     summary = dict(
         identity={
@@ -84,6 +88,7 @@ def summarize(case, result, options, checks):
             for key in ("machine", "component", "revision", "component_revision", "configuration")
         },
         scope=result["scope"],
+        search=search_summary(case, options),
         loads=list(case["loads"]),
         rejected=len(rejected),
         screened_only=sum(row["status"] == "SCREENED" for row in options),
@@ -126,10 +131,12 @@ def summarize(case, result, options, checks):
     return summary
 
 
-def verify_interfaces(folder, model, cad):
+def verify_interfaces(folder, model, cad, *, allow_rejected=False):
     """Replay both measurement sets without loading a CAD kernel or trusting stored pass flags."""
     from interfaces import assess
     from dfx_common import unique
+    from assembly_records import articles_from_measurements, failure_count
+    from engineering_math import name
 
     expected = model["mates"]
     check(isinstance(expected, list), "missing mate list")
@@ -137,32 +144,66 @@ def verify_interfaces(folder, model, cad):
     for m in expected:
         unique(m["id"], ids)
         check(m["a"] in cad["parts"] and m["b"] in cad["parts"], "unknown interface occurrence")
+
+    occurrence_ids = [name(o["id"]) for o in model["occurrences"]]
     check(
-        not cad["interference_mm3"] and len(cad["parts"]) == cad["solids"],
-        "assembly interference or missing solid",
+        occurrence_ids == list(cad["parts"])
+        and count(cad["solids"], 1, 10**9) == len(occurrence_ids),
+        "assembly occurrence mismatch",
     )
-    occurrence_ids = [o["id"] for o in model["occurrences"]]
-    check(occurrence_ids == list(cad["parts"]), "assembly occurrence mismatch")
+    pairs = set()
+    for overlap in cad["interference_mm3"]:
+        a, b = overlap["pair"]
+        pair = frozenset((a, b))
+        check(
+            len(pair) == 2 and pair <= cad["parts"].keys() and pair not in pairs,
+            "invalid interfering pair",
+        )
+        pairs.add(pair)
+        volume = scalar(overlap["volume_mm3"], 1e-6)
+        check(
+            volume <= min(cad["parts"][k]["volume_mm3"] for k in pair) * (1 + 1e-8) + 1e-6,
+            "invalid overlap volume",
+        )
+    articles, missing, mass = articles_from_measurements(model, cad)
+    check(
+        exact(articles, cad["articles"])
+        and missing == cad["unweighed"]
+        and exact(cad["known_mass_kg"], mass)
+        and exact(cad["total_mass_kg"], None if missing else mass),
+        "assembly mass or quantities mismatch",
+    )
+    check(
+        math.isclose(
+            scalar(cad["round_trip_volume_mm3"], 0),
+            sum(p["volume_mm3"] for p in cad["parts"].values()),
+            rel_tol=1e-12,
+        ),
+        "assembly volume mismatch",
+    )
+    table(folder / "articles.csv", articles)
+    for file in [
+        folder / "assembly.step",
+        folder / "viewer.html",
+        *(folder / "parts" / (key + ".step") for key in occurrence_ids),
+    ]:
+        check(
+            file.is_file() and file.stat().st_size > 0, "missing assembly deliverable " + file.name
+        )
     records = cad["mate_measurements"]
     check(set(records) == {"assembly", "parts"}, "missing STEP measurement set")
     for source, key in (("assembly", "mates"), ("parts", "part_mates")):
         facts = records[source]
         check(len(facts) == len(expected), "incomplete interface measurements")
         replay = [assess(m, f) for m, f in zip(expected, facts, strict=True)]
-        check(
-            replay == cad[key] and all(row["passed"] for row in replay), "interface check mismatch"
-        )
-        if not replay:
-            continue
-        columns = {k for row in replay for k in row}
-
-        def cell(v):
-            if isinstance(v, str) and v.lstrip().startswith(("=", "+", "-", "@")):
-                return "'" + v
-            return str(v)
-
-        text = [{k: cell(r.get(k, "")) for k in columns} for r in replay]
-        check(rows(folder / (key + ".csv")) == text, "interface table mismatch")
+        check(exact(replay, cad[key]), "interface check mismatch")
+        if replay:
+            table(folder / (key + ".csv"), replay)
+    failures = failure_count(cad, cad["mates"], cad["part_mates"])
+    check(
+        exact(failures, cad["verification_failures"]) and (allow_rejected or not failures),
+        "assembly verification count mismatch",
+    )
     return [
         {k: row[k] for k in ("id", "kind", "basis", "limiting", "margin_mm")} | {"source": source}
         for source, key in (("assembly", "mates"), ("parts", "part_mates"))
@@ -170,18 +211,95 @@ def verify_interfaces(folder, model, cad):
     ]
 
 
-def selected_environment(case, selected, source_dir):
-    """Bind the model to the selected combination, including any catalogue parameters."""
-    from design import combinations
-    from itertools import islice
-
-    idx = int(selected["id"][1:]) - 1
-    pair = next(islice(combinations(case, source_dir), idx, idx + 1), None)
-    check(
-        pair is not None and pair[1] == selected["parameters"],
-        "selected parameters differ from design grid",
+def exact(a, b):
+    """Keep boolean flags distinct from numbers, including inside resolved solver inputs."""
+    return json.dumps(a, sort_keys=True, allow_nan=False) == json.dumps(
+        b, sort_keys=True, allow_nan=False
     )
-    return pair[0]
+
+
+class Replay:
+    """Consume solver artifacts without importing or executing a native solver."""
+
+    def __init__(self):
+        self.directories = {}
+        self.interfaces = []
+
+    def directory(self, path):
+        if path.parent in self.directories:
+            self.directories[path.parent].add(path.name)
+        self.directories[path] = set()
+
+    def selection(self, folder, params):
+        check(
+            exact(load(folder / "selection.json"), params),
+            f"{folder.name} differs from design grid",
+        )
+
+    def analysis(self, solver, params, location, assembly):
+        from selected_checks import numerical, plate_evidence, service_evidence
+
+        self.directories[location.parent].add(location.name)
+        check(
+            exact(load(location / "input.json"), params), f"analysis input mismatch at {location}"
+        )
+        r = load(location / "output.json")
+        check(isinstance(r, dict), "invalid solver record")
+        if solver in ("transmission", "loadpath"):
+            numerical(solver, params, r, location)
+        elif solver == "plate":
+            plate_evidence(params, r, location, assembly)
+        elif solver == "service":
+            service_evidence(params, r, location, assembly)
+        return r
+
+    def checks(self, folder, values):
+        if values:
+            table(folder / "checks.csv", values)
+        else:
+            check(not (folder / "checks.csv").exists(), f"unexpected checks in {folder}")
+
+    def assembly(self, folder, model):
+        self.directories[folder.parent].add(folder.name)
+        check(exact(load(folder / "model.json"), model), f"resolved model mismatch at {folder}")
+        cad = load(folder / "output.json")
+        self.interfaces = verify_interfaces(folder, model, cad, allow_rejected=True)
+        return cad
+
+    def finish(self):
+        for folder, expected in self.directories.items():
+            # Extraction may omit an empty folder for a formula-only load.
+            if not folder.exists() and not expected:
+                continue
+            actual = {p.name for p in folder.iterdir() if p.is_dir()}
+            missing = {k for k in expected - actual if self.directories.get(folder / k) != set()}
+            check(
+                not missing and actual <= expected,
+                f"unexpected or missing search stages at {folder}",
+            )
+
+
+def replay_search(folder, case, result, source_dir):
+    from design import explore
+    from design_report import render
+
+    study = {k: v for k, v in case.items() if k not in ("basis_files", "evidence_identity")}
+    check(source_dir is not None or "catalog_file" not in study, "missing catalogue base")
+    backend = Replay()
+    expected, history = explore(study, folder, source_dir or folder, backend)
+    backend.finish()
+    table(folder / "candidates.csv", history)
+    check(
+        exact(result, expected), "search result differs from replayed ranking, counts or selection"
+    )
+    page, tables = render(study, folder, expected, history, source_dir or folder)
+    for filename in ("decision.csv", "sources.csv", "requirements.csv"):
+        if filename in tables:
+            table(folder / filename, tables[filename])
+        else:
+            check(not (folder / filename).exists(), "unexpected " + filename)
+    check((folder / "report.html").read_text(encoding="utf-8") == page, "design report mismatch")
+    return backend.interfaces
 
 
 def decision(folder, case, result, details=None, *, source_dir=None):
@@ -206,6 +324,7 @@ def decision(folder, case, result, details=None, *, source_dir=None):
             and all(r["status"] == "REJECTED" for r in options),
             "inconsistent rejection record",
         )
+        replay_search(folder, case, result, source_dir)
         if details is not None:
             details.update(summarize(case, result, options, []))
         return False
@@ -249,39 +368,8 @@ def decision(folder, case, result, details=None, *, source_dir=None):
         "selected metrics disagree with the load cases",
     )
     check(rows(folder / "requirements.csv") == combined, "requirements summary differs")
-    from selected_checks import review, METHODS
-    from engineering_math import resolve
-
-    special = any(
-        spec["solver"] in METHODS
-        for phase in ("screen", "validation")
-        for spec in case.get(phase, {}).get("analyses", [])
-    )
-    cad = None
-    if special or "assembly" in case:
-        check(source_dir is not None or "catalog_file" not in case, "missing catalogue base")
-        env = selected_environment(case, a, source_dir or folder)
-    if "assembly" in case:
-        cad = load(trial / "assembly/output.json")
-        check(
-            cad["verification_failures"] == 0
-            and a["solid_count"] == cad["solids"]
-            and all(a[k] == cad[k] for k in ("known_mass_kg", "total_mass_kg", "unweighed")),
-            "assembly mismatch",
-        )
-        model = load(trial / "assembly/model.json")
-        check(
-            resolve(case["assembly"], env) == model,
-            "resolved model differs from selected inputs",
-        )
-        interfaces = verify_interfaces(trial / "assembly", model, cad)
-        for key, filename in [("assembly", "assembly.step"), ("viewer", "viewer.html")]:
-            p = trial / "assembly" / filename
-            check(
-                a[key] == p.relative_to(folder).as_posix() and p.stat().st_size > 0,
-                "missing assembly deliverable",
-            )
-    proof = review(case, env, trial, cad, combined) if special else {}
+    interfaces = replay_search(folder, case, result, source_dir)
+    proof = artifacts(case, trial)
     if details is not None:
         details.update(summarize(case, result, options, combined))
         if proof:

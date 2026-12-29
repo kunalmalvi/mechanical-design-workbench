@@ -31,6 +31,14 @@ flowchart TD
 | Revision and measurement | [design_audit.py](../scripts/design_audit.py) | Review changes or compare observations with predictions |
 | Handoff | [project.py](../scripts/project.py) | Sequential reviews, evidence history, stale decisions and the current ledger |
 
+## Verification without native solvers
+
+`design.explore` runs the same bounded search against two backends. `Generate` owns the filesystem writes and native calls. `Replay` reads resolved inputs, recorded responses and measurements, then checks every candidate row and the final report. Both use the same unit conversions and rejection rules. A missing analysis cannot silently convert a failed option into a screened one. The [independent tests](../tests/test_decisions.py) include incorrect histories with locally updated hashes.
+
+After lexicographic sorting, one objective requires retaining only the initial tied group. With two objectives, a distinct point enters the frontier only if its second cost improves the best seen so far. Equal cost vectors share the same outcome. Both scans are linear after sorting. Higher dimensions retain the general dominance test. The frontier describes screening only.
+
+[Material reconciliation](../scripts/assembly_records.py) uses the recorded volume of each positioned occurrence. A part with no mass basis keeps total mass unknown. [Component checks](../scripts/selected_checks.py) recalculate supported analytical loads and replay recorded manufacturing rules and service sampling. A new native simulation or independent measurement requires a separate run. See [verification scope](../references/operations.md#replay-a-decision).
+
 ## Data and decision model
 
 The [study schema](../assets/schemas/design.schema.json) checks structure. Runtime validation handles formulas, quantities, solver fields and allowed combinations. The number of candidate designs multiplied by the number of load cases is limited to 5,000 per batch. The search ranks enumerated designs by objectives in order. A finite grid cannot establish a global optimum over a continuous domain.

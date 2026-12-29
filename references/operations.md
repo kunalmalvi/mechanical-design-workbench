@@ -34,11 +34,24 @@ machine.py runs design studies. Standalone solvers retain their individual comma
 
 Read checked, selected, candidates and manifest_sha256. Keep the digest in an independent controlled record and pass it to verify with --sha256. Retain a separately approved contract. Check contract_checked and receipt_checked to determine which comparisons took place. Matching checksums cannot authenticate an approver.
 
+## Replay a decision
+
+Run `verify` with `--details` on the original case and the completed folder. Add `--sha256` with the receipt kept outside the study. The command reads the study without changing it.
+
+1. Check `details.search.ranked` and `selected_rank`. Ranks start at one after screening. For a minimization objective the worst value is the largest across loads. For maximization it is the smallest. Compare objectives in order, then use enumeration order for an exact tie.
+2. Inspect `rejected_at` for counts at `screen`, `assembly` and `validation`. The first three failed ranked attempts appear in `earlier_rejections`. Use `candidates.csv` for every trial, including unranked failures. A rank alone establishes no downstream acceptance.
+3. Open `search/ID/selection.json` and the relevant `checks.csv`. If a solver stopped before evaluating the requirements, read that load's `input.json` and `output.json`. A missing value in that row carries no numeric meaning.
+4. If `selected_rank` is null, there is no selected objective value. Review the limiting checks before revising the allowed options. A verification error has no usable decision.
+
+Replay resolves the input grid and catalogue, binds each executed analysis to its inputs, recomputes requirements and objectives from recorded values, and checks the ranked attempts, repeat, shortlist, summaries and report. It recalculates load paths and transmissions, reconciles part quantities and mass, rechecks both sets of interface measurements, reapplies machining rules and checks service distance samples. For other adapters it uses the saved solver output.
+
+Replay uses the same decision logic as generation. A consistent record can still contain a bad model or an incorrect measurement. Keep a trusted receipt, inspect the source data and independently check a governing value. Rebuild in a new directory to rerun CAD or numerical simulations.
+
 ## Check a selected assembly
 
 Use `--details` with run or verify. For a selected assembly inspect `details.assembly.interfaces` for the basis, limiting check and reserve in mm for each interface and STEP source. Check [the conventions](general-design.md#fit-and-gap-checks) before interpreting a nominal result. Look for missing interfaces even when all listed rows pass.
 
-During generation the CAD kernel reopens the assembly and individual positioned parts. Verification reconstructs the selected assembly input from the design grid and any declared catalogue, then recalculates the interface decisions from the saved measurements and compares both tables. This detects inconsistent records. Verification does not independently remeasure the solids. Protect the original receipt and repeat the CAD run in a new directory when independent geometry evidence is needed.
+During generation the CAD kernel reopens the assembly and individual positioned parts. Verification reconstructs each attempted assembly input from the design grid and any declared catalogue, then recalculates the interface decisions from the saved measurements and compares both tables. This detects inconsistent records. Verification does not independently remeasure the solids. Protect the original receipt and repeat the CAD run in a new directory when independent geometry evidence is needed.
 
 ## Review component and service decisions
 
@@ -61,7 +74,7 @@ For this example bind selected.metrics.hotspot in degC with an upper limit. Foll
 
 ## Verification boundary
 
-The verifier compares the original case, input dependencies, Python script inventory, output files and checksums. It checks candidate records, selected parameters, margins across loads, repeated screening and assembly summaries where present. It does not independently solve the physics. Check the solver logs, environment, supplier data and physical measurements. Use a fresh directory for a numerical rerun.
+The verifier compares the original case, input dependencies, Python script inventory, output files and checksums. It [replays the decision](#replay-a-decision) for selected and infeasible studies. Check the solver logs, environment, supplier data and physical measurements. Use a fresh directory for a numerical rerun.
 
 Preserve source locations relative to the run. Store notes outside generated folders. Extra files, missing files and linked outputs invalidate the inventory. Keep a single writer on local storage. Archive older runs with their original software. Start a successor review with new contracts and format 2 manifests before relying on this verifier. Recheck the implementation whenever scripts change.
 
@@ -73,6 +86,7 @@ Append `--details` to `run` or `verify` for a machine-readable summary alongside
 | --- | --- |
 | `identity` and `loads` | Check that the requested configuration and operating conditions were used. |
 | `parameters` | Selected values and units. A catalogue identifier has a null unit. |
+| `search` | Ranked count, selected rank, objective priority with worst values and units, counts by rejection stage, up to three earlier ranked failures and a plain-language explanation. |
 | `governing` | One row per requirement with the most restrictive load or tied loads, actual, comparator, limit, margin, unit and phase. The margin is a difference in the stated unit. Avoid ranking absolute margins across unlike quantities. |
 | `rejected`, `screened_only` and `rejection_examples` | Counts and up to three rejection records. Screened alternatives may still need downstream checks. The complete history is in candidates.csv. |
 | `evidence` | Paths relative to the run folder. Return useful links to the actual report and generated files. |

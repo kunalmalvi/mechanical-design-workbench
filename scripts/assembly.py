@@ -1,6 +1,5 @@
 """Build named, positioned parts from STEP or constructive solid geometry. Units mm, deg."""
 
-from collections import Counter
 import math
 import re
 
@@ -291,38 +290,9 @@ def generate(c, out, files):
     if mates:
         output(out, "mates.csv", mates)
         output(out, "part_mates.csv", part_mates)
-    bom = []
-    missing = []
-    mass = 0
-    for k, n in Counter(articles.values()).items():
-        part = definitions[k]
-        names = [s for s, p in articles.items() if p == k]
-        volumes = [cad["parts"][s]["volume_mm3"] for s in names]
-        check(
-            math.isclose(min(volumes), max(volumes), rel_tol=1e-7),
-            "part volumes differ",
-        )
-        kg = None
-        if "density_kg_m3" in part:
-            kg = scalar(part["density_kg_m3"], 0) * sum(volumes) * 1e-9
-        elif "unit_kg" in part:
-            kg = scalar(part["unit_kg"], 0) * n
-        if kg is None:
-            missing.append(k)
-        else:
-            mass += kg
-        bom.append(
-            dict(
-                part=k,
-                revision=part["revision"],
-                qty=n,
-                occurrences=" ".join(names),
-                material=part["material"],
-                volume_mm3=sum(volumes),
-                mass_kg=kg,
-                source=part.get("source", ""),
-            )
-        )
+    from assembly_records import articles_from_measurements, failure_count
+
+    bom, missing, mass = articles_from_measurements(c, cad)
     profiles = {
         k: flat(solids[k], part["profile_axis"], out / "profiles" / k)
         for k, part in definitions.items()
@@ -330,9 +300,7 @@ def generate(c, out, files):
     }
     output(out, "articles.csv", bom)
     render(reopened, out / "viewer.html", offsets, colors)
-    failures = len(cad["interference_mm3"]) + sum(
-        not (m["passed"] and other["passed"]) for m, other in zip(mates, part_mates, strict=True)
-    )
+    failures = failure_count(cad, mates, part_mates)
     return dict(
         cad,
         mates=mates,

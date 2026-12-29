@@ -22,7 +22,7 @@ For a natural-language brief, repeated revisions, automated tool use or a multi-
 ## Choose the work and evidence
 
 - **One calculation or review** — use the applicable method. Inspect actual inputs and deliver the governing result, assumptions, uncertainty and open issues.
-- **Design or redesign** — read [Run and verify a design](references/operations.md) and [General design workflow](references/general-design.md). Use machine.py run and verify for supported studies. Check the [input schema](assets/schemas/design.schema.json) and the physical model separately. Retain rejected trials and compare governing load cases.
+- **Design or redesign** — read [Run and verify a design](references/operations.md) and [General design workflow](references/general-design.md). Use machine.py run and verify for supported studies. Check the [input schema](assets/schemas/design.schema.json) and the physical model separately. Read `details.search` and the governing loads. Explain the first higher-ranked rejection using its measured value or solver evidence. Treat `SCREENED` alternatives as unconfirmed. If the search is infeasible, identify the failed stages and preserve the limits.
 - **System handoff** — use [Project records](references/project.md). Freeze numeric contracts before solving. Confirm the selected machine, component, revision and configuration. Refresh with project.py check. Explain unresolved hazards and validation needs.
 
 Use machine.py --version and machine.py doctor for environment checks. Keep project outputs outside the installation. Distinguish an infeasible design from a failed calculation. Review the actual exported artifacts and evidence before claiming success.

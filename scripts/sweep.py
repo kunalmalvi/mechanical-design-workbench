@@ -14,6 +14,7 @@ def xyz(v):
 
 def solve(c, out, base):
     from cad import inspect_step, metrics
+
     fields(c, "bodies times_s clearance_mm", "exclusions max_depth max_evaluations tolerance_mm")
     gap = nn(c["clearance_mm"])
     eps = scalar(c.get("tolerance_mm", 1e-5), 0)
@@ -87,57 +88,58 @@ def bound_paths(bodies, times, gap, eps, limit, depth, skips):
                     part = part.rotate(tuple(p), tuple(p + axis), float(q[3]))
                 return part.translate(tuple(q[:3]))
 
-            cache = {}
-            pending = [(0.0, 1.0, 0)]
-            state = "CLEAR"
-            unresolved = []
-            worst = None
-            while pending:
-                l, r, k = pending.pop()
-                mid = (l + r) / 2
-                points = (l, mid, r)
-                if len(cache) + sum(u not in cache for u in points) > limit:
-                    unresolved.append((l, r))
-                    continue
-                for u in points:
-                    if u not in cache:
-                        p, q = pose(a, u), pose(b, u)
-                        d = nn(float(p.distance(q)))
-                        cache[u] = d
-                        history.append(
-                            dict(body_a=a, body_b=b, time_s=t0 + u * (t1 - t0), gap_mm=d)
-                        )
-                d = min(cache[u] for u in points)
-                if d <= gap + eps:
-                    state = "VIOLATION"
-                    break
-                lower = float(d - speed * (r - l) / 4)
-                if lower > gap + eps:
-                    worst = lower if worst is None else min(worst, lower)
-                elif k >= depth:
-                    unresolved.append((l, r))
-                else:
-                    pending.extend([(mid, r, k + 1), (l, mid, k + 1)])
-            if unresolved and state == "CLEAR":
-                state = "UNRESOLVED"
-            witness = min(cache, key=cache.get)
-            tests.append(
-                dict(
-                    body_a=a,
-                    body_b=b,
-                    start_s=t0,
-                    end_s=t1,
-                    status=state,
-                    evaluations=len(cache),
-                    sample_min_mm=cache[witness],
-                    sample_time_s=t0 + witness * (t1 - t0),
-                    lower_bound_mm=worst if state == "CLEAR" else None,
-                    unresolved_intervals_s=[
-                        [t0 + x * (t1 - t0), t0 + y * (t1 - t0)] for x, y in unresolved
-                    ],
-                )
-            )
+            def distance(u):
+                p, q = pose(a, u), pose(b, u)
+                d = float(p.distance(q))
+                history.append(dict(body_a=a, body_b=b, time_s=t0 + u * (t1 - t0), gap_mm=d))
+                return d
+
+            sample = bound_segment(t0, t1, speed, gap, eps, limit, depth, distance)
+            tests.append(dict(body_a=a, body_b=b, **sample))
     return tests, history
+
+
+def bound_segment(t0, t1, speed, gap, eps, limit, depth, distance):
+    """Bound one interval using either geometry or a recorded distance sequence."""
+    cache = {}
+    pending = [(0.0, 1.0, 0)]
+    state = "CLEAR"
+    unresolved = []
+    worst = None
+    while pending:
+        l, r, k = pending.pop()
+        mid = (l + r) / 2
+        points = (l, mid, r)
+        if len(cache) + sum(u not in cache for u in points) > limit:
+            unresolved.append((l, r))
+            continue
+        for u in points:
+            if u not in cache:
+                cache[u] = nn(distance(u))
+        d = min(cache[u] for u in points)
+        if d <= gap + eps:
+            state = "VIOLATION"
+            break
+        lower = float(d - speed * (r - l) / 4)
+        if lower > gap + eps:
+            worst = lower if worst is None else min(worst, lower)
+        elif k >= depth:
+            unresolved.append((l, r))
+        else:
+            pending.extend([(mid, r, k + 1), (l, mid, k + 1)])
+    if unresolved and state == "CLEAR":
+        state = "UNRESOLVED"
+    witness = min(cache, key=cache.get)
+    return dict(
+        start_s=t0,
+        end_s=t1,
+        status=state,
+        evaluations=len(cache),
+        sample_min_mm=cache[witness],
+        sample_time_s=t0 + witness * (t1 - t0),
+        lower_bound_mm=worst if state == "CLEAR" else None,
+        unresolved_intervals_s=[[t0 + x * (t1 - t0), t0 + y * (t1 - t0)] for x, y in unresolved],
+    )
 
 
 if __name__ == "__main__":

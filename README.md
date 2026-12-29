@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**[Open the workbench](https://kunalmalvi.github.io/mechanical-design-workbench/)**　·　**[Get the AI skill](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.4.0/mechanical-design-workbench-skill-6.4.0.zip)**　·　**[Read the handbook](docs/index.md)**　·　**[Download v6.4.0](https://github.com/kunalmalvi/mechanical-design-workbench/releases/tag/v6.4.0)**
+**[Open the workbench](https://kunalmalvi.github.io/mechanical-design-workbench/)**　·　**[Get the AI skill](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.5.0/mechanical-design-workbench-skill-6.5.0.zip)**　·　**[Read the handbook](docs/index.md)**　·　**[Download v6.5.0](https://github.com/kunalmalvi/mechanical-design-workbench/releases/tag/v6.5.0)**
 
 [![Engineering verification](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml)　[MIT license](LICENSE)　·　[Python 3.12](docs/installation.md)　·　[Signed builds](docs/release.md#verify-signed-provenance)
 
@@ -97,7 +97,8 @@ Use mechanical-design-workbench. First explain how the design works and
 what needs to stay fixed. Ask about missing inputs that could change the choice.
 Compare at least two practical options under the same conditions.
 Run the available checks and independently verify the most important result.
-Show me what failed, what changed and what still needs a physical test.
+Explain why the design won. If a better-ranked option failed, show me where.
+Tell me what changed and what still needs a physical test.
 Return the editable files and the commands needed to repeat the work.
 ```
 
@@ -112,14 +113,25 @@ A useful review should let someone else **repeat the calculation, inspect the mo
 
 The [inspection cover study](assets/cases/design-panel.json) demonstrates the drawing and manufacturing workflow. The [interactive lab](https://kunalmalvi.github.io/mechanical-design-workbench/#lab) lets you try three smaller calculations immediately.
 
+## Why did this design win?
+
+The lightest part might bend too far. The cheapest assembly might leave no room for a tool. **Follow the decision from the first idea to the last check.**
+
+| Question | Where to look in a local study |
+| --- | --- |
+| What mattered most? | The report lists your objectives in priority order and shows the worst value across operating conditions. |
+| Why did we pass over an option? | See where each design failed, from the first load check to assembly fit and final validation. |
+| What if nothing works? | Keep the failed trials and their reasons. Use them to plan a new design without silently relaxing the limits. |
+| Can someone else check the choice? | [Replay the search](references/operations.md#replay-a-decision) against the recorded calculations, with a separate receipt to detect later changes. |
+
 ## Use with an AI agent
 
 **[Choose your agent and get the setup command →](https://kunalmalvi.github.io/mechanical-design-workbench/#install)**
 
 | You have | Start here |
 | --- | --- |
-| A compatible skills directory | Extract the [portable skill ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.4.0/mechanical-design-workbench-skill-6.4.0.zip) and [set up your runtime](docs/installation.md). |
-| Codex, Claude Code, Cursor or VS Code with Copilot | Get the [full source ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.4.0/mechanical-design-workbench-source-6.4.0.zip) and [connect local tools using MCP](docs/agents.md#connect-the-local-tool-server). |
+| A compatible skills directory | Extract the [portable skill ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.5.0/mechanical-design-workbench-skill-6.5.0.zip) and [set up your runtime](docs/installation.md). |
+| Codex, Claude Code, Cursor or VS Code with Copilot | Get the [full source ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.5.0/mechanical-design-workbench-source-6.5.0.zip) and [connect local tools using MCP](docs/agents.md#connect-the-local-tool-server). |
 | A checkout of this repository | Open the folder with your agent. Start with [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) or [SKILL.md](SKILL.md). |
 | An existing 6.1 installation | [Back up and migrate the old directory](docs/agents.md#migrate-from-61). Keep older evidence with its original software. |
 
@@ -146,7 +158,7 @@ The installer preserves existing customizations by stopping on differences. [Che
 Explore the [example studies](#example-studies) without setting up Python. This command lists the available cases.
 
 ```bash
-docker run --rm --network none ghcr.io/kunalmalvi/mechanical-design-workbench:6.4.0 examples
+docker run --rm --network none ghcr.io/kunalmalvi/mechanical-design-workbench:6.5.0 examples
 ```
 
 [Run a study and save the report](docs/release.md#run-the-container) · [View the package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-design-workbench)
@@ -176,11 +188,11 @@ Open **`runs/heat-01/report.html`** to see the comparison. The third option is t
 
 The third option, `D0003`, reaches **75.09 °C** against a **76 °C** limit in the hotter environment. The next smaller option reaches **84.35 °C**.
 
-- `candidates.csv` records each option and the reasons for rejection.
+- `candidates.csv` records each option, its rank after screening and any rejection stage and reason.
 - `requirements.csv` gives the values, limits and margins for each condition.
 - `manifest.json` records file hashes, solver identity and runtime information.
 
-Use a fresh output directory for each calculation. The `--details` option returns JSON with the governing conditions, margins, rejection examples and file paths. The `verify` command checks the saved evidence without solving the physics again. See [agent integration](docs/agents.md#integrate-with-an-automated-runner) for a working Python example and [operations](references/operations.md) for controlled reviews.
+Use a fresh output directory for each calculation. The `--details` option returns JSON with the governing conditions, margins, rejection examples and file paths. The `verify` command reconstructs the choice from saved measurements and recalculates supported drive and load-path results. It leaves CAD and full simulations to a fresh run. See [agent integration](docs/agents.md#integrate-with-an-automated-runner) for a working Python example and [operations](references/operations.md) for controlled reviews.
 
 </details>
 

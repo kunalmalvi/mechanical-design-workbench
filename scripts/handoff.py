@@ -203,6 +203,11 @@ def prepare(root, run):
     )
     page += "<b>" + escape(result["state"]) + "</b><p>" + escape(case["basis"]) + "</p>"
     page += "".join("<p>" + escape(item) + "</p>" for item in holds)
+    search = run["details"]["search"]
+    page += "<h2>Choice of design</h2><p>" + escape(search["explanation"]) + "</p>"
+    if run["checked"]:
+        page += table("Objectives in priority order", search["objectives"])
+    page += table("First ranked rejections", search["earlier_rejections"])
     page += table("Governing loads", run["details"]["governing"]) + table(
         "Independent comparisons", result["checks"]
     )

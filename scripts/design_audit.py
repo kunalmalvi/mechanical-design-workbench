@@ -25,7 +25,8 @@ def originals(c, base, out=None):
         for rel in m["inputs_sha256"]:
             item = (folder / rel).resolve()
             check(
-                item.is_relative_to(base.resolve()) and item.is_file(), "preserve local input records"
+                item.is_relative_to(base.resolve()) and item.is_file(),
+                "preserve local input records",
             )
             paths.append(item)
         for path in folder.rglob("*"):
@@ -48,7 +49,8 @@ def read(folder, base):
     }
     check(trace == set(m["files_sha256"]), "missing or untracked design files")
     check(
-        {"result.json", "case.json", "requirements.csv", "candidates.csv"} <= set(m["files_sha256"]),
+        {"result.json", "case.json", "requirements.csv", "candidates.csv"}
+        <= set(m["files_sha256"]),
         "missing decision records",
     )
     for name, digest in m["files_sha256"].items():
@@ -62,7 +64,29 @@ def read(folder, base):
         )
     result = load(folder / "result.json")
     check(result["verification_failures"] == 0 and result["selected"], "no selected option")
-    return load(folder / "case.json"), result["selected"], m
+    from caseio import script_files
+    from runcheck import SOLVER, decision
+
+    check(
+        m["format"] == 2 and m["scripts_sha256"] == script_files(SOLVER),
+        "rebuild with the current implementation before comparing decisions",
+    )
+    case = load(folder / "case.json")
+    source_dir = None
+    if "catalog_file" in case:
+        # An exploratory run may have no separately archived original case path.
+        # Use only dependencies that have already passed boundary and digest checks.
+        relative = Path(case["catalog_file"])
+        check(
+            relative.parts and not relative.is_absolute() and ".." not in relative.parts,
+            "invalid catalogue path",
+        )
+        paths = [(folder / rel).resolve() for rel in m["inputs_sha256"]]
+        matches = [p for p in paths if p.parts[-len(relative.parts) :] == relative.parts]
+        check(len(matches) == 1, "missing or ambiguous catalogue in audit dependencies")
+        source_dir = matches[0].parents[len(relative.parts) - 1]
+    check(decision(folder, case, result, source_dir=source_dir), "unverified decision")
+    return case, result["selected"], m
 
 
 def changes(old, new, key=""):
@@ -81,7 +105,9 @@ def changes(old, new, key=""):
 def solve(c, out, base):
     common = "machine component revision component_revision configuration current"
     check(("prior" in c) != ("measurements_csv" in c), "choose a change or measurement study")
-    fields(c, common + (" prior reason" if "prior" in c else " measurements_csv basis origin limits"))
+    fields(
+        c, common + (" prior reason" if "prior" in c else " measurements_csv basis origin limits")
+    )
     current = base / c["current"]
     case, chosen, manifest = read(current, base)
     for k in common.split()[:-1]:
@@ -159,7 +185,9 @@ def solve(c, out, base):
             "unexpected observation columns",
         )
         for r in table:
-            check(all(r[k] == case[k] for k in common.split()[:-1]), "measurement identity mismatch")
+            check(
+                all(r[k] == case[k] for k in common.split()[:-1]), "measurement identity mismatch"
+            )
             key = (r["load"], r["id"])
             check(
                 key in accepted and (key, txt(r["record"])) not in seen,

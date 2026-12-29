@@ -1,8 +1,8 @@
-"""Replay selected component calculations and examine the recorded CAD evidence without OpenCascade."""
+"""Replay component calculations and examine the recorded CAD evidence without OpenCascade."""
 
 import math
 from collections import defaultdict
-from caseio import check, load, scalar, sha
+from caseio import check, count, scalar, sha
 
 METHODS = {
     "transmission": ["shafts.csv", "bearings.csv", "interfaces.csv", "bolt_sites.csv"],
@@ -49,80 +49,128 @@ def table(path, data):
             return "'" + v
         return str(v)
 
-    check(
-        rows(path) == [{k: cell(v) for k, v in row.items()} for row in data],
-        "inconsistent " + path.name,
-    )
+    keys = {k for row in data for k in row}
+    actual = rows(path)
+    check(len(actual) == len(data), f"inconsistent row count in {path}")
+    for i, (got, row) in enumerate(zip(actual, data), 2):
+        expected = {k: cell(row.get(k)) for k in keys}
+        if got != expected:
+            fields = sorted(
+                str(k)
+                for k in got.keys() | keys
+                if k not in got or k not in keys or got[k] != expected[k]
+            )
+            raise ValueError(f"inconsistent {path} row {i}, fields {fields[:4]}")
 
 
 def service_evidence(params, r, folder, asm):
     from service import routes
+    from sweep import bound_segment
     from runcheck import rows
     import numpy as np
 
     sources = {b["id"]: sha(asm / b["step"]) for b in params["bodies"]}
-    check(r["source_sha256"] == sources and r["status"] == "BOUNDED_CLEAR", "service STEP mismatch")
+    check(r["source_sha256"] == sources, "service STEP mismatch")
     data = defaultdict(list)
     for h in rows(folder / "distances.csv"):
         data[h["step"], h["against"], int(h["segment"])].append(
             (scalar(float(h["travel_mm"])), scalar(float(h["gap_mm"])))
         )
     plan = routes(params)
-    check(r["step_count"] == len(plan) == len(r["steps"]), "incomplete service plan")
-    limit = params["clearance_mm"] + params.get("tolerance_mm", 1e-5)
+    check(
+        r["step_count"] == len(r["steps"]) and 0 < len(r["steps"]) <= len(plan),
+        "incomplete service plan",
+    )
+    gap = params["clearance_mm"]
+    eps = params.get("tolerance_mm", 1e-5)
+    limit = params.get("max_evaluations", 1500)
+    depth = params.get("max_depth", 15)
+    failures = []
     reverse = []
     checks = iter(r["checks"])
     for (job, path, remaining), item in zip(plan, r["steps"]):
+        check(not failures, "continued past failed service step")
         travel = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
         check(
             item["step"] == job["id"]
             and item["kind"] == job["kind"]
-            and item["outside"] is True
+            and type(item["outside"]) is bool
             and item["against"] == " ".join(remaining)
             and same(item["travel_mm"], float(travel[-1])),
             "service sequence mismatch",
         )
+        if not item["outside"]:
+            failures.append(job["id"] + " endpoint still inside service envelope")
         if job["kind"] == "remove":
             check(job["body"] == item["moving"], "wrong service body")
             reverse.insert(0, dict(body=job["body"], offsets_mm=path[::-1].tolist()))
+        else:
+            active = "@tool"
+            while active in sources:
+                active += "@"
+            check(item["moving"] == active, "wrong service tool")
         for other in remaining:
             for i, (lo, hi) in enumerate(zip(travel, travel[1:]), 1):
                 row = next(checks, None)
                 key = (job["id"], other, i)
                 check(
-                    row
-                    and (row["step"], row["against"], row["segment"]) == key
-                    and row["status"] == "CLEAR",
+                    row and (row["step"], row["against"], row["segment"]) == key,
                     "missing service segment",
                 )
-                points = sorted(data.pop(key, []))
+                # Use the CSV form of a free-text step identifier for the sample lookup.
+                step = job["id"]
+                if step.lstrip().startswith(("=", "-", "+", "@")):
+                    step = "'" + step
+                samples = data.pop((step, other, i), [])
                 check(
-                    len(points) == row["evaluations"] >= 3
-                    and abs(points[0][0] - lo) < 1e-9
-                    and abs(points[-1][0] - hi) < 1e-9,
+                    len(samples) == count(row["evaluations"], 3, limit),
                     "missing service measurements",
                 )
-                check(
-                    min(g for _, g in points) == row["sample_min_mm"]
-                    and (row["travel_mm"], row["sample_min_mm"]) in points,
-                    "wrong service witness",
-                )
-                bound = scalar(row["bound_mm"], limit)
-                # Separation changes by at most relative travel. Every point is within
-                # half the adjacent sample spacing of a recorded location.
-                for (a, d), (b, e) in zip(points, points[1:]):
+                points = iter(samples)
+
+                def distance(u):
+                    point = next(points, None)
                     check(
-                        b > a
-                        and abs(d - e) <= b - a + 1e-6
-                        and min(d, e) - (b - a) / 2 >= bound - 1e-9,
-                        "unproved service clearance",
+                        point is not None and abs(point[0] - (lo + u * (hi - lo))) <= 1e-9,
+                        "wrong service sampling location",
                     )
+                    return point[1]
+
+                length = np.linalg.norm(path[i] - path[i - 1])
+                test = bound_segment(lo, hi, length, gap, eps, limit, depth, distance)
+                check(
+                    next(points, None) is None
+                    and row["status"] == test["status"]
+                    and row["sample_min_mm"] == test["sample_min_mm"]
+                    and same(row["bound_mm"], test["lower_bound_mm"])
+                    and same(row["travel_mm"], float(test["sample_time_s"])),
+                    "wrong service witness or clearance bound",
+                )
+                if test["status"] != "CLEAR":
+                    failures.append(f"{job['id']} vs {other} segment {i} {test['status']}")
+                else:
+                    scalar(row["bound_mm"], gap + eps)
+                ordered = sorted(samples)
+                for (a, d), (b, e) in zip(ordered, ordered[1:]):
+                    check(b > a and abs(d - e) <= b - a + 1e-6, "inconsistent service distances")
+                    if test["status"] == "CLEAR":
+                        check(
+                            min(d, e) - (b - a) / 2 >= row["bound_mm"] - 1e-9,
+                            "unproved service clearance",
+                        )
     check(
-        not data and next(checks, None) is None and reverse == r["reverse_installation"],
+        not data
+        and next(checks, None) is None
+        and (bool(failures) or len(plan) == len(r["steps"]))
+        and ([] if failures else reverse) == r["reverse_installation"]
+        and failures == r["failed"]
+        and len(failures) == r["verification_failures"]
+        and r["status"] == ("REVIEW_REQUIRED" if failures else "BOUNDED_CLEAR"),
         "unexpected service records",
     )
+    bound = None if failures else min(row["bound_mm"] for row in r["checks"])
     check(
-        min(row["bound_mm"] for row in r["checks"]) == r["clearance_bound_mm"]
+        bound == r["clearance_bound_mm"]
         and min(row["sample_min_mm"] for row in r["checks"]) == r["minimum_sampled_gap_mm"],
         "wrong service aggregate",
     )
@@ -135,7 +183,7 @@ def plate_evidence(params, r, folder, asm):
 
     *dims, holes = describe(params)
     check(
-        r["status"] == "CHECKED" and r["source_sha256"] == sha(asm / params["step"]),
+        r["source_sha256"] == sha(asm / params["step"]),
         "plate STEP mismatch",
     )
     check(
@@ -160,11 +208,13 @@ def plate_evidence(params, r, folder, asm):
         "plate volume mismatch",
     )
     rules = screen(params["process"], r["size_mm"], r["holes"])
+    violations = [row for row in rules if not row["passed"]]
     check(
-        all(row["passed"] for row in rules)
-        and len(rules) == r["rules_checked"]
-        and not r["violations"],
-        "failed manufacturing rule",
+        len(rules) == r["rules_checked"]
+        and same(violations, r["violations"])
+        and len(violations) == r["verification_failures"]
+        and r["status"] == ("REVIEW_REQUIRED" if violations else "CHECKED"),
+        "inconsistent manufacturing rules",
     )
     table(folder / "rules.csv", rules)
     table(folder / "holes.csv", r["holes"])
@@ -199,43 +249,3 @@ def numerical(solver, params, r, folder):
         table(folder / "interfaces.csv", path["interfaces"])
         if path["sites"]:
             table(folder / "bolt_sites.csv", path["sites"])
-
-
-def review(case, base_env, trial, cad, combined):
-    from design import analysis_inputs, read_metric, score
-    from engineering_math import bind, qty
-    from units import unit_of
-    from engineering_math import unit
-
-    measured = {(r["phase"], r["load"], r["id"]): float(r["actual"]) for r in combined}
-    for phase in ("screen", "validation"):
-        specs = case.get(phase, {}).get("analyses", [])
-        if not any(a["solver"] in METHODS for a in specs):
-            continue
-        for load_id, inputs in case["loads"].items():
-            env = base_env.copy()
-            for k, v in inputs.items():
-                bind(env, k, qty(*v))
-            for a in specs:
-                solver = a["solver"]
-                folder = trial / phase / load_id / a["id"]
-                params = analysis_inputs(a, env, cad if phase == "validation" else None)
-                check(params == load(folder / "input.json"), "selected analysis inputs changed")
-                r = load(folder / "output.json")
-                check(r.get("verification_failures", 0) == 0, "failed selected analysis")
-                if solver in ("loadpath", "transmission"):
-                    numerical(solver, params, r, folder)
-                elif solver == "service":
-                    service_evidence(params, r, folder, trial / "assembly")
-                elif solver == "plate":
-                    plate_evidence(params, r, folder, trial / "assembly")
-                for k, (path, u) in a["read"].items():
-                    native = unit_of(path, r)
-                    check(not native or unit(native) == unit(u), "source unit mismatch")
-                    bind(env, k, qty(read_metric(r, path), u))
-            for spec in case[phase]["requirements"]:
-                check(
-                    same(score(spec, env), measured[phase, load_id, spec["id"]]),
-                    "selected analysis metric mismatch",
-                )
-    return artifacts(case, trial)

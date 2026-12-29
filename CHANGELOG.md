@@ -1,5 +1,14 @@
 # Change history
 
+## 6.5.0
+
+- Explain the choice in the study report, workspace handoff and agent response. Inspect objective priority, rank after screening, rejection stage and the first higher-ranked failures.
+- Reconstruct every design decision, including infeasible searches. Verify inputs, measured limits, ranking, selection, repeat and summaries across all attempted options. Keep an independent receipt to detect changes to the underlying evidence.
+- Recalculate supported drive and mounting loads, recheck recorded fit and manufacturing results, reconcile quantities and mass, and replay service sampling on rejected trials as well as the selected design.
+- Fix a rounding error at inclusive dimensional limits. A 2.8 mm gap minus a 2.0 mm shim now meets an inclusive 0.8 mm minimum. Read both ends of shared-unit ranges such as “0.8 through 2.3 mm”.
+- Preserve signed measurements in the requirements CSV. Speed up frontier calculation for one or two objectives. Add seventeen regression tests.
+- Read the [verification scope](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.5.0/references/operations.md#replay-a-decision) and [upgrade notes](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.5.0/docs/release.md#upgrading-from-64). Keep the original software for historical records.
+
 ## 6.4.0
 
 - Capture bracketed loads with shared units in a brief. Preserve complete peak demands when a final drive or support calculation rejects an overloaded option.

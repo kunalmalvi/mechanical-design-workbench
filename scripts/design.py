@@ -7,7 +7,18 @@ from pathlib import Path
 
 from caseio import check, count, dump, fields, load, run, scalar
 from dfx_common import output, rows, txt, unique
-from engineering_math import bind, calc, name, number, qty, resolve, resources, unit
+from engineering_math import (
+    bind,
+    calc,
+    converted,
+    margin_to_limit,
+    name,
+    number,
+    qty,
+    resolve,
+    resources,
+    unit,
+)
 from units import unit_of
 
 # A study file can select reviewed adapters, never a Python file, command, or module path.
@@ -101,7 +112,7 @@ def combinations(c, base):
                 bind(env, k, q)
             declared.update(chosen)
         for k, (expr, u) in c.get("definitions", {}).items():
-            bind(env, k, calc(expr, env).to(unit(u)))
+            bind(env, k, converted(calc(expr, env), u))
         yield env, declared
 
 
@@ -141,16 +152,46 @@ def analysis_inputs(a, env, geometry):
     return params
 
 
-def analysis(a, env, folder, geometry, *, diagnostics=False):
+class Generate:
+    """Own all writes and native solver calls. Record replay uses a read-only backend."""
+
+    def __init__(self, files):
+        self.files = files
+
+    def directory(self, path):
+        path.mkdir()
+
+    def selection(self, folder, params):
+        dump(folder / "selection.json", params)
+
+    def analysis(self, solver, params, location, assembly):
+        location.mkdir()
+        dump(location / "input.json", params)
+        fn = importlib.import_module(solver).solve
+        result = fn(params, location, assembly or location)
+        dump(location / "output.json", result)
+        return load(location / "output.json")
+
+    def checks(self, folder, values):
+        if values:
+            output(folder, "checks.csv", values)
+
+    def assembly(self, folder, model):
+        from assembly import generate
+
+        folder.mkdir()
+        dump(folder / "model.json", model)
+        cad = generate(model, folder, self.files)
+        dump(folder / "output.json", cad)
+        return cad
+
+
+def analysis(a, env, folder, geometry, records, *, diagnostics=False):
     params = analysis_inputs(a, env, geometry)
     solver = a["solver"]
     location = folder / name(a["id"])
-    location.mkdir()
-    dump(location / "input.json", params)
-    fn = importlib.import_module(solver).solve
-    result = fn(params, location, folder.parents[1] / "assembly" if geometry else location)
-    dump(location / "output.json", result)
-    r = load(location / "output.json")
+    assembly = folder.parents[1] / "assembly" if geometry else None
+    r = records.analysis(solver, params, location, assembly)
     failed = (
         r.get("verification_failures", 0) != 0
         or r.get("issue_count", 0) != 0
@@ -182,11 +223,11 @@ def score(spec, env):
     return number(calc(spec["expr"], env), spec["unit"])
 
 
-def evaluate(c, environment, folder, validation=False, geometry=None):
+def evaluate(c, environment, folder, records, validation=False, geometry=None):
     phase = "validation" if validation else "screen"
     spec = c[phase]
     folder = folder / phase
-    folder.mkdir()
+    records.directory(folder)
     values = []
     fails = []
     measures = {}
@@ -196,7 +237,7 @@ def evaluate(c, environment, folder, validation=False, geometry=None):
         for k, v in inputs.items():
             bind(env, k, qty(*v))
         loc = folder / load
-        loc.mkdir()
+        records.directory(loc)
         analyses = spec.get("analyses", [])
         for index, a in enumerate(analyses):
             # The two static solvers still return valid demands on overload.
@@ -204,7 +245,7 @@ def evaluate(c, environment, folder, validation=False, geometry=None):
             # an invalid candidate into a downstream solver.
             last = index == len(analyses) - 1
             diagnostics = last and a["solver"] in ("transmission", "loadpath")
-            error = analysis(a, env, loc, geometry, diagnostics=diagnostics)
+            error = analysis(a, env, loc, geometry, records, diagnostics=diagnostics)
             if error:
                 fails.append(load + "." + a["id"] + " (" + error + ")")
                 if not diagnostics:
@@ -213,7 +254,7 @@ def evaluate(c, environment, folder, validation=False, geometry=None):
             for r in spec["requirements"]:
                 actual = score(r, env)
                 limit = scalar(r["limit"])
-                margin = actual - limit if r["op"] == ">=" else limit - actual
+                margin = margin_to_limit(actual, limit, r["op"])
                 key = r["id"]
                 measures.setdefault(key, []).append(actual)
                 values.append(
@@ -235,8 +276,7 @@ def evaluate(c, environment, folder, validation=False, geometry=None):
                 ranks.append(
                     [score(o, env) * (1 if o["sense"] == "min" else -1) for o in c["objectives"]]
                 )
-    if values:
-        output(folder, "checks.csv", values)
+    records.checks(folder, values)
     metrics = {
         r["id"]: (min if r["op"] == ">=" else max)(measures[r["id"]])
         for r in spec["requirements"]
@@ -298,20 +338,43 @@ def validate(c):
     )
 
 
-def solve(c, out, base):
-    """Enumerate the approved discrete domain, rank by worst load, retry rejected geometry and verify."""
+def nondominated(ranked):
+    """Yield every tied frontier ID. The input is sorted by cost vector then ID."""
+    frontier = []
+    best = math.inf
+    previous = None
+    keep = False
+    for costs, key, *_ in ranked:
+        if costs != previous:
+            if len(costs) == 1:
+                keep = previous is None
+            elif len(costs) == 2:
+                # Earlier rows are no worse on axis one. Only a strict improvement
+                # on axis two can escape domination by an earlier distinct point.
+                keep = costs[1] < best
+                best = min(best, costs[1])
+            else:
+                keep = not any(all(a <= b for a, b in zip(q, costs)) for q in frontier)
+                if keep:
+                    frontier.append(costs)
+            previous = costs
+        if keep:
+            yield key
+
+
+def explore(c, out, base, records):
+    """Apply the same search policy to live calculations and recorded measurements."""
     validate(c)
-    files = resources(c, base)
     search = out / "search"
-    search.mkdir()
+    records.directory(search)
     history = []
     admitted = []
     for i, (env, params) in enumerate(combinations(c, base), 1):
         k = f"D{i:04d}"
         folder = search / k
-        folder.mkdir()
-        dump(folder / "selection.json", params)
-        failures, metrics, ranking = evaluate(c, env, folder)
+        records.directory(folder)
+        records.selection(folder, params)
+        failures, metrics, ranking = evaluate(c, env, folder, records)
         scores = {
             o["id"]: v * (1 if o["sense"] == "min" else -1)
             for o, v in zip(c["objectives"], ranking)
@@ -320,6 +383,8 @@ def solve(c, out, base):
             id=k,
             status="REJECTED" if failures else "SCREENED",
             reasons=" ".join(failures),
+            screen_rank=None,
+            rejected_at="screen" if failures else "",
             **{"parameter_" + a: b for a, b in params.items()},
             **{"worst_" + a: b for a, b in metrics.items()},
             **{"objective_" + a: b for a, b in scores.items()},
@@ -328,26 +393,19 @@ def solve(c, out, base):
         if not failures:
             admitted.append((ranking, k, row, params, env, metrics))
     ranked = sorted(admitted, key=lambda x: (x[0], x[1]))
-    frontier = []
-    for p, k, *_ in ranked:
-        if not any(q != p and all(a <= b for a, b in zip(q, p)) for q, _ in frontier):
-            frontier.append((p, k))
+    front = set(nondominated(ranked))
+    for rank, (_, _, row, *_) in enumerate(ranked, 1):
+        row["screen_rank"] = rank
     chosen = None
     for ranks, k, row, params, env, expected in ranked:
         trial = search / k
         cad = None
         if "assembly" in c:
-            from assembly import generate
-
-            folder = trial / "assembly"
-            folder.mkdir()
-            case = resolve(c["assembly"], env)
-            dump(folder / "model.json", case)
-            cad = generate(case, folder, files)
-            dump(folder / "output.json", cad)
+            cad = records.assembly(trial / "assembly", resolve(c["assembly"], env))
             if cad["verification_failures"]:
                 row.update(
                     status="REJECTED",
+                    rejected_at="assembly",
                     reasons="assembly "
                     + ",".join(
                         [
@@ -362,13 +420,13 @@ def solve(c, out, base):
                 continue
         result = {}
         if "validation" in c:
-            failed, result, _ = evaluate(c, env, trial, True, cad)
+            failed, result, _ = evaluate(c, env, trial, records, True, cad)
             if failed:
-                row.update(status="REJECTED", reasons=" ".join(failed))
+                row.update(status="REJECTED", rejected_at="validation", reasons=" ".join(failed))
                 continue
         replay = trial / "repeat"
-        replay.mkdir()
-        failed, repeat, repeat_rank = evaluate(c, env, replay)
+        records.directory(replay)
+        failed, repeat, repeat_rank = evaluate(c, env, replay, records)
         check(
             not failed
             and expected.keys() == repeat.keys()
@@ -393,10 +451,8 @@ def solve(c, out, base):
                 unweighed=cad["unweighed"],
             )
         break
-    front = {k for p, k in frontier}
     for row in history:
         row["screen_frontier"] = row["id"] in front
-    output(out, "candidates.csv", history)
     units = {
         r["id"]: r["unit"]
         for phase in ("screen", "validation")
@@ -414,8 +470,15 @@ def solve(c, out, base):
         screen_frontier=sorted(front),
         scope="Discrete options and declared models only. SCREENED rows await downstream checks. No fabrication, safety or controller approval.",
     )
+    return result, history
+
+
+def solve(c, out, base):
+    """Enumerate the approved discrete domain, rank by worst load, retry rejected geometry and verify."""
     from design_report import publish
 
+    result, history = explore(c, out, base, Generate(resources(c, base)))
+    output(out, "candidates.csv", history)
     publish(c, out, result, history, base)
     return result
 
