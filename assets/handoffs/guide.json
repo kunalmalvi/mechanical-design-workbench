@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "metric": "fits",
+      "method": "reference",
+      "tolerance": 1e-09,
+      "basis": "65 mm available less 63 mm block width",
+      "values": {
+        "service": [
+          2,
+          "mm"
+        ],
+        "peak": [
+          2,
+          "mm"
+        ]
+      }
+    }
+  ]
+}

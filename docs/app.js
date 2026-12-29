@@ -59,10 +59,12 @@ function navigate() {
   }
   const page = document.querySelector(
     ".page#" +
-      (["plan", "calculators", "lab", "compare", "guides", "install"].includes(id) ? id : "workspace"),
+      (["plan", "calculators", "lab", "motion", "compare", "guides", "install"].includes(id) ? id : "workspace"),
   );
   for (const p of document.querySelectorAll(".page")) p.hidden = p !== page;
-  const navId = { plan: "workspace", lab: "calculators" }[page.id] || page.id;
+  if (page.id === "motion") showMotion($("revised").getAttribute("aria-pressed") === "true");
+  else $("previewMotion").removeAttribute("src");
+  const navId = { plan: "workspace", lab: "calculators", motion: "calculators" }[page.id] || page.id;
   for (const a of document.querySelectorAll("nav a")) {
     if (a.hash === "#" + navId) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -765,7 +767,30 @@ $("blank").onclick = () => resetTable(true);
 $("compareReset").onclick = () => resetTable(false);
 resetTable(false);
 
+function showMotion(revised) {
+  const src = revised ? "media/swing-after.html" : "media/swing-before.html";
+  $("original").setAttribute("aria-pressed", String(!revised));
+  $("revised").setAttribute("aria-pressed", String(revised));
+  $("fullMotion").href = src;
+  if ($("previewMotion").getAttribute("src") !== src) $("previewMotion").src = src;
+  $("previewMotion").title = revised ? "Revised arm and post in 3D" : "Original arm and post in 3D";
+  $("motionOutcome").textContent = revised
+    ? "The arm clears the post throughout the modelled move."
+    : "The arm hits the post during travel.";
+  $("motionDetail").textContent = revised
+    ? "Moving the post out by 8 mm gives a conservative lower bound of 2.149 mm along the interpolated path. The required gap is 1.5 mm."
+    : "The arm needs 1.5 mm of clearance. At 60 mm from the pivot the gap closes to zero. Moving the post out one 4 mm step still leaves contact.";
+}
+$("original").onclick = () => showMotion(false);
+$("revised").onclick = () => showMotion(true);
+
 const guides = [
+  [
+    "Mechanisms and redesign",
+    "Connect joints, solve travel, replay a collision and compare permitted changes.",
+    "references/mechanisms.md",
+    "mechanism pin crank lever hinges motion linkage gear slide slot 3D STEP clearance",
+  ],
   [
     "From idea to design",
     "Define the job, draw alternatives and plan what to verify.",

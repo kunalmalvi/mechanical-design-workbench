@@ -179,6 +179,11 @@
               <span>Try the interactive lab →</span></a
             >
           </div>
+          <a class="motion-entry" href="#motion">
+            <span>3D motion</span>
+            <strong>Catch a collision that only happens halfway through a move.</strong>
+            <span>Play the study →</span>
+          </a>
         </section>
       </div>
 
@@ -315,11 +320,45 @@
         </p>
       </section>
 
+      <section id="motion" class="page wrap inner" hidden>
+        <a href="#lab" class="back">← Interactive lab</a>
+        <h1>Will it hit?</h1>
+        <p class="lead">
+          The arm fits at both ends of its travel. Press <strong>Play</strong> to see what happens
+          in between. Compare the original position with the first change that clears the post.
+        </p>
+        <div class="motion-tools">
+          <div class="pills" role="group" aria-label="Post position">
+            <button id="original" aria-pressed="true">Original · 60 mm</button>
+            <button id="revised" aria-pressed="false">Revised · 68 mm</button>
+          </div>
+          <a id="fullMotion" href="media/swing-before.html" target="_blank" rel="noopener">Open full viewer ↗</a>
+        </div>
+        <iframe id="previewMotion" title="Rotating arm and post in 3D" sandbox="allow-scripts"></iframe>
+        <div class="sheet motion-note">
+          <div>
+            <div class="eyebrow">What changed</div>
+            <h2 id="motionOutcome" aria-live="polite">The arm hits the post during travel.</h2>
+            <p id="motionDetail"></p>
+          </div>
+          <div>
+            <strong>How to read the result</strong>
+            <p>Choose <strong>Closest sample</strong> to jump to a measured position. The path bound
+              also accounts for motion between samples. The pivot fit was checked separately.</p>
+            <a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/assets/cases/design-swing.json">Study input ↗</a>
+            · <a href="https://github.com/kunalmalvi/mechanical-design-workbench/blob/main/references/mechanisms.md">Methods and limits ↗</a>
+          </div>
+        </div>
+        <p class="hint">Requires WebGL 2. This viewer replays a calculated example with rigid parts.
+          Manufacturing tolerances, wear and deflection need separate checks.</p>
+      </section>
+
       <section id="lab" class="page wrap inner" hidden>
         <a class="back" href="#calculators">← Calculators</a>
         <h1>Interactive lab</h1>
         <p class="lead">
           Move a slider to see what still works, what fails and which limit decides the result.
+          Or <a href="#motion">watch a moving assembly in 3D →</a>
         </p>
         <div class="pills" id="switch" role="group" aria-label="Select a calculation">
           <button>Cooling</button><button>Fit</button><button>Strength</button><button>Spring</button>

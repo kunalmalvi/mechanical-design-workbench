@@ -31,6 +31,12 @@ def place(s, c):
 
 def primitive(f, files):
     op = f["shape"]
+    from features import SPEC, solid
+
+    if op in SPEC:
+        s = solid(f)
+        check(s.isValid() and s.Volume() > 0 and len(s.Solids()) == 1, "invalid feature geometry")
+        return place(s, f)
     spec = {
         "box": "size_mm",
         "cylinder": "diameter_mm length_mm",
@@ -79,7 +85,9 @@ def build(features, files):
             part = tool
         else:
             vol = part.Volume()
-            part = {"add": part.fuse, "cut": part.cut, "intersect": part.intersect}[action](tool).clean()
+            part = {"add": part.fuse, "cut": part.cut, "intersect": part.intersect}[action](
+                tool
+            ).clean()
             check(abs(vol - part.Volume()) > 1e-7, "feature did not change material")
         check(
             part.isValid() and len(part.Solids()) == 1 and part.Volume() > 0,
@@ -170,6 +178,8 @@ def audit(parts, requirements, measurements=None):
                 bore_start_mm=left,
                 bore_end_mm=right,
             )
+            if m.get("joint_axis"):
+                facts.update(shaft_origin_mm=p.tolist(), shaft_direction=u.tolist())
         checks.append(assess(m, facts))
         if measurements is not None:
             measurements.append(facts)
@@ -200,7 +210,9 @@ def flat(s, axis, folder):
     faces = [
         f
         for f in stock.Faces()
-        if f.geomType() == "PLANE" and abs(f.normalAt().z - 1) < 1e-8 and abs(f.Center().z - t) < 1e-6
+        if f.geomType() == "PLANE"
+        and abs(f.normalAt().z - 1) < 1e-8
+        and abs(f.Center().z - t) < 1e-6
     ]
     check(len(faces) == 1, "expected a single top face")
     doc = ezdxf.new("R2010", units=4)
@@ -239,7 +251,7 @@ def generate(c, out, files):
         fields(
             part,
             "id material revision features",
-            "density_kg_m3 unit_kg source profile_axis",
+            "density_kg_m3 unit_kg source profile_axis tooling",
         )
         key = name(unique(part["id"], seen))
         txt(part["material"])
@@ -300,6 +312,11 @@ def generate(c, out, files):
     }
     output(out, "articles.csv", bom)
     render(reopened, out / "viewer.html", offsets, colors)
+    from features import plan
+
+    cad["tooling"] = plan(c)
+    if cad["tooling"]:
+        output(out, "tooling.csv", cad["tooling"])
     failures = failure_count(cad, mates, part_mates)
     return dict(
         cad,

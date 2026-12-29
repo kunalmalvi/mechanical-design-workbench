@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "metric": "stroke",
+      "basis": "In-line stroke equals twice the selected 20 mm crank radius",
+      "method": "reference",
+      "tolerance": 1e-07,
+      "values": {
+        "light": [
+          40,
+          "mm"
+        ],
+        "full": [
+          40,
+          "mm"
+        ]
+      }
+    }
+  ]
+}

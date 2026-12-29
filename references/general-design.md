@@ -77,6 +77,9 @@ Examples exercise the same interface across unrelated domains.
 
 | Input file | What it exercises | Additional tools |
 | --- | --- | --- |
+| [Linkage](../assets/cases/design-linkage.json) | Joint closure, singularity screening and minimal design changes | Core |
+| [Swing](../assets/cases/design-swing.json) | Measured hinge, machining checks, moving clearance and playback | CadQuery |
+| [Guide](../assets/cases/design-guide.json) | Source selection, static rating and width filters | Core |
 | [Spring](../assets/cases/design-spring.json) | Guided compression, stress and travel with uncertain dimensions and stiffness | Core |
 | [Brace](../assets/cases/design-brace.json) | Column stability, tool access, shrinkage, scrap and cost per good part | Core |
 | [Bearing substitution](../assets/cases/design-bearing.json) | Manufacturer records, fit envelope, clearance class, seals, speed and radial life | Core |
@@ -108,7 +111,9 @@ Use assembly.py independently with a resolved assembly object or include assembl
 | revolve | Nonnegative radius and axial coordinate pairs in rz_mm about +Z |
 | step | Named resource in its original coordinates |
 
-Feature actions are add, cut and intersect. Use transformations on both features and occurrences. An action must change material and leave one valid solid. Use custom CadQuery or native feature models for complex surfaces, fillets, threads, welds, detailed bearings or constrained mechanisms. Reopen and inspect those outputs through the same verification process.
+See [manufacturing features](mechanisms.md#model-manufacturing-features) for slots, keyways, counterbores, countersinks, grooves, bosses, ribs, external thread ridges and tooling rules.
+
+Feature actions are add, cut and intersect. Use transformations on both features and occurrences. An action must change material and leave one valid solid. Use custom CadQuery or native feature models for complex surfaces, fillets, detailed thread forms, welds, detailed bearings or spatial mechanisms. Reopen and inspect those outputs through the same verification process.
 
 ## Fit and gap checks
 

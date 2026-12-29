@@ -26,6 +26,9 @@ flowchart TD
 | Automation | [machine.py](../scripts/machine.py) | One design case, a fresh destination, optional independent contract and machine-readable outcome |
 | File handling | [caseio.py](../scripts/caseio.py) | Strict JSON, dependencies, script hashes and a completion manifest |
 | Exploration | [design.py](../scripts/design.py) and [engineering_math.py](../scripts/engineering_math.py) | Dimensioned expressions, discrete alternatives, load cases, registered adapters and ordered objectives |
+| Joint motion | [kinematics.py](../scripts/kinematics.py) and [articulation.py](../scripts/articulation.py) | Scaled constraint solve, virtual work, STEP distance bounds and replay |
+| Revision impact | [impact.py](../scripts/impact.py) | Compares the selected design inputs and records by domain and stable ID |
+| Search domain | [redesign.py](../scripts/redesign.py) and [catalogue.py](../scripts/catalogue.py) | Baseline edits, source checks and quantity filters |
 | Geometry | [assembly.py](../scripts/assembly.py) | Configured articles, assembly checks and exchange evidence |
 | Evidence | [identity.py](../scripts/identity.py) and [runcheck.py](../scripts/runcheck.py) | Compare inputs, output inventory and reported decisions with recorded checks |
 | Revision and measurement | [design_audit.py](../scripts/design_audit.py) | Review changes or compare observations with predictions |

@@ -123,6 +123,8 @@ def unit_of(metric, result):
     if key.endswith("_count") or key in ("verification_failures", "unresolved_tasks"):
         return "count"
     if key.endswith("_ratio") or key in (
+        "dof",
+        "constraint_rank",
         "predicted_survival",
         "factor",
         "Kt",

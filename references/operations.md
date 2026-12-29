@@ -88,6 +88,7 @@ Append `--details` to `run` or `verify` for a machine-readable summary alongside
 | --- | --- |
 | `identity` and `loads` | Check that the requested configuration and operating conditions were used. |
 | `parameters` | Selected values and units. A catalogue identifier has a null unit. |
+| `redesign` when present | Baseline status, reasons and approved dimension changes with units. Inspect `redesign.csv` for every trial. |
 | `search` | Ranked count, selected rank, objective priority with worst values and units, counts by rejection stage, up to three earlier ranked failures and a plain-language explanation. |
 | `governing` | One row per requirement with the most restrictive load or tied loads, actual, comparator, limit, margin, unit and phase. The margin is a difference in the stated unit. Avoid ranking absolute margins across unlike quantities. |
 | `rejected`, `screened_only` and `rejection_examples` | Counts and up to three rejection records. Screened alternatives may still need downstream checks. The complete history is in candidates.csv. |
@@ -98,3 +99,11 @@ Append `--details` to `run` or `verify` for a machine-readable summary alongside
 For an infeasible study, exit 3 includes rejection evidence with no selected values or governing results. For failed verification, exit 5 carries no decision summary. Do not promote a partial calculation. A digest from the same invocation is useful for detecting changes between steps. For independent review, compare with a trusted external record.
 
 Version 6.1 changes the script inventory. Revisit earlier decisions with their matching installation or reproduce them under a newly frozen contract. Keep historical evidence intact.
+
+## Review revision impact
+
+For two complete verified studies with matching machine and component, run `design_audit.py` with the current identity, `prior` and `current` relative run directories and a specific `reason`. Change at least one revision or configuration field. Retain all input dependencies and use the same software revision on both runs.
+
+- `changes.csv` records exact differences in the case, selection and dependency records.
+- `impact.csv` groups additions, removals and modifications by stable IDs for loads, parameters, components, sources, placements, interfaces, tooling, resolved analysis inputs and acceptance records. Renamed IDs appear as a removal and an addition. Review part-level changes even if the same part number is retained.
+- `recheck.csv` still includes every selected metric from either run. A missing impact row cannot waive revalidation. Check drawings, controls, supplier changes, hazards, process capability and field service separately. The change audit stays `REVIEW_REQUIRED`.

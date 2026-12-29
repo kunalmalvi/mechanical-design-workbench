@@ -2,6 +2,28 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Find the smallest allowed change
+
+[Play the original and revised assemblies](https://kunalmalvi.github.io/mechanical-design-workbench/#motion). Each view uses geometry and motion exported by the analysis. Select **Closest sample** and **Top** to see the relationship between the moving arm and the fixed post.
+
+Run the first three commands in either profile. Generating the swing study requires the engineering environment. Either profile can verify its records. Save each receipt separately and use the corresponding digest in place of `MANIFEST_SHA256`.
+
+```bash
+python scripts/machine.py catalogue --family guide --limit static min 26000 N
+python scripts/machine.py run assets/cases/design-guide.json runs/guide --details
+python scripts/machine.py run assets/cases/design-linkage.json runs/linkage --details
+python scripts/machine.py run assets/cases/design-swing.json runs/swing --details
+python scripts/machine.py verify assets/cases/design-swing.json runs/swing --details --sha256 MANIFEST_SHA256
+```
+
+| Study | What to check |
+| --- | --- |
+| Guide | Only HGW20CB passes the static rating filter among the two guide records. The study also checks width against a 65 mm envelope. Check the manufacturer's moment, life and mounting requirements separately. |
+| Linkage | Read `runs/linkage/redesign.csv`. The 15 mm crank falls short of the stroke target. The 20 mm option yields 40 mm stroke and approximately 3.091 N·m sampled peak ideal effort under the larger load. |
+| Swing | Open `runs/swing/report.html`. The 60 mm and 64 mm post radii produce contact. At 68 mm the interpolated path has a conservative gap bound above 2.149 mm for a 1.5 mm requirement. The measured sample minimum is about 3.470 mm. Inspect the separately checked pivot fit and the slot cutter margins. |
+
+Each study uses illustrative requirements. For a new job define the actual load, geometry and approved edit range in your [own workspace](../references/workspace.md). See [model assumptions and conventions](../references/mechanisms.md).
+
 ## What changes when parts vary?
 
 [Move the sliders](https://kunalmalvi.github.io/mechanical-design-workbench/#lab) in **Spring** or reproduce the full selection locally. These three studies use the core profile.

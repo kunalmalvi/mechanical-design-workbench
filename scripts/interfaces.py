@@ -49,12 +49,33 @@ def assess(m, measured):
     fields(
         m,
         "id a b kind shaft_mm bore_mm max_offset_mm min_overlap_mm clearance_mm",
-        "shaft_axis_mm bore_axis_mm variation",
+        "shaft_axis_mm bore_axis_mm variation joint_axis",
     )
+    joint = m.get("joint_axis", False)
+    check(type(joint) is bool, "joint_axis must be boolean")
     fields(
         measured,
-        "id shaft_mm bore_mm axis_offset_mm axis_sine shaft_length_mm bore_start_mm bore_end_mm",
+        "id shaft_mm bore_mm axis_offset_mm axis_sine shaft_length_mm bore_start_mm bore_end_mm"
+        + (" shaft_origin_mm shaft_direction" if joint else ""),
     )
+    if joint:
+        import math
+
+        p, u = measured["shaft_origin_mm"], measured["shaft_direction"]
+        check(
+            len(p) == len(u) == 3 and abs(math.hypot(*(scalar(x) for x in u)) - 1) < 1e-10,
+            "invalid joint direction",
+        )
+        for x in p:
+            scalar(x)
+        if "shaft_axis_mm" in m:
+            delta = [x - y for x, y in zip(m["shaft_axis_mm"], p, strict=True)]
+            s = sum(x * y for x, y in zip(delta, u))
+            check(
+                -MATCH_MM <= s <= measured["shaft_length_mm"] + MATCH_MM
+                and math.hypot(*(x - s * y for x, y in zip(delta, u))) <= MATCH_MM,
+                "joint axis disagrees with selector",
+            )
     for side in ("shaft", "bore"):
         selector = side + "_axis_mm"
         if selector in m:

@@ -1,0 +1,181 @@
+{
+  "machine": "Reciprocating stage",
+  "component": "Linkage",
+  "revision": "01",
+  "component_revision": "A",
+  "configuration": "inline",
+  "basis": "Exercise. Constant crank speed. Compare crank radii under two projected loads. Ignore inertia and friction.",
+  "parameters": {
+    "radius": [
+      "mm",
+      15
+    ]
+  },
+  "constants": {
+    "rodLength": [
+      80,
+      "mm"
+    ]
+  },
+  "loads": {
+    "light": {
+      "demand": [
+        80,
+        "N"
+      ]
+    },
+    "full": {
+      "demand": [
+        150,
+        "N"
+      ]
+    }
+  },
+  "redesign": {
+    "basis": "Keep the installed baseline unless a check requires a change. Minimize the number of permitted increments.",
+    "adjustable": {
+      "radius": {
+        "min": 10,
+        "max": 30,
+        "step": 5,
+        "unit": "mm",
+        "weight": 1
+      }
+    }
+  },
+  "screen": {
+    "analyses": [
+      {
+        "id": "mechanism",
+        "solver": "kinematics",
+        "case": {
+          "basis": "In-line crank and crosshead",
+          "moving": [
+            "crank",
+            "rod",
+            "shoe"
+          ],
+          "joints": [
+            {
+              "id": "motor",
+              "kind": "pin",
+              "a": "ground",
+              "b": "crank",
+              "point_mm": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "big",
+              "kind": "pin",
+              "a": "crank",
+              "b": "rod",
+              "point_mm": [
+                {
+                  "calc": "radius",
+                  "unit": "mm"
+                },
+                0
+              ]
+            },
+            {
+              "id": "small",
+              "kind": "pin",
+              "a": "rod",
+              "b": "shoe",
+              "point_mm": [
+                {
+                  "calc": "radius+rodLength",
+                  "unit": "mm"
+                },
+                0
+              ]
+            },
+            {
+              "id": "rail",
+              "kind": "slide",
+              "a": "ground",
+              "b": "shoe",
+              "point_mm": [
+                {
+                  "calc": "radius+rodLength",
+                  "unit": "mm"
+                },
+                0
+              ],
+              "direction": [
+                1,
+                0
+              ]
+            }
+          ],
+          "drive": {
+            "joint": "motor",
+            "travel_deg": 360,
+            "steps": 72,
+            "duration_s": 2
+          },
+          "probe": {
+            "body": "shoe",
+            "point_mm": [
+              {
+                "calc": "radius+rodLength",
+                "unit": "mm"
+              },
+              0
+            ],
+            "direction": [
+              1,
+              0
+            ],
+            "force_N": {
+              "calc": "demand",
+              "unit": "N"
+            }
+          }
+        },
+        "read": {
+          "throwDistance": [
+            "stroke_mm",
+            "mm"
+          ],
+          "effort": [
+            "peak_effort_Nm",
+            "Nm"
+          ]
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "stroke",
+        "expr": "throwDistance",
+        "unit": "mm",
+        "op": ">=",
+        "limit": 39
+      },
+      {
+        "id": "torque",
+        "expr": "effort",
+        "unit": "Nm",
+        "op": "<=",
+        "limit": 3.4
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "changes",
+      "expr": "editPenalty",
+      "unit": "1",
+      "sense": "min"
+    },
+    {
+      "id": "minimumTorque",
+      "expr": "effort",
+      "unit": "Nm",
+      "sense": "min"
+    }
+  ]
+}

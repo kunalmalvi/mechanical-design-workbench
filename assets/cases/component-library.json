@@ -1,0 +1,367 @@
+{
+  "issue": "components-2026-12-29",
+  "items": [
+    {
+      "id": "NSK6204VVC3",
+      "manufacturer": "NSK",
+      "mpn": "6204VVC3",
+      "source": "https://www.nsk.com/engineering/products/bearings/ball-bearings/deep-groove-ball-bearings/single-row-deep-groove-ball-bearings/6204vvc3-apn.html",
+      "basis": "published",
+      "data": {
+        "bore": [
+          20,
+          "mm"
+        ],
+        "diameter": [
+          47,
+          "mm"
+        ],
+        "width": [
+          14,
+          "mm"
+        ],
+        "dynamic": [
+          14100,
+          "N"
+        ],
+        "static": [
+          6600,
+          "N"
+        ],
+        "greaseLimit": [
+          17000,
+          "rpm"
+        ],
+        "C3": [
+          1,
+          "1"
+        ],
+        "noncontactBoth": [
+          1,
+          "1"
+        ]
+      },
+      "family": "bearing"
+    },
+    {
+      "id": "NSK6204DDUCM",
+      "manufacturer": "NSK",
+      "mpn": "6204DDUCM",
+      "source": "https://www.nsk.com/engineering/products/bearings/ball-bearings/deep-groove-ball-bearings/single-row-deep-groove-ball-bearings/6204dducm-apn.html",
+      "basis": "published",
+      "data": {
+        "bore": [
+          20,
+          "mm"
+        ],
+        "diameter": [
+          47,
+          "mm"
+        ],
+        "width": [
+          14,
+          "mm"
+        ],
+        "dynamic": [
+          14100,
+          "N"
+        ],
+        "static": [
+          6600,
+          "N"
+        ],
+        "greaseLimit": [
+          11000,
+          "rpm"
+        ],
+        "C3": [
+          0,
+          "1"
+        ],
+        "noncontactBoth": [
+          0,
+          "1"
+        ]
+      },
+      "family": "bearing"
+    },
+    {
+      "id": "NSK6205VVC3",
+      "manufacturer": "NSK",
+      "mpn": "6205VVC3",
+      "source": "https://www.nsk.com/engineering/products/bearings/ball-bearings/deep-groove-ball-bearings/single-row-deep-groove-ball-bearings/6205vvc3-apn.html",
+      "basis": "published",
+      "data": {
+        "bore": [
+          25,
+          "mm"
+        ],
+        "diameter": [
+          52,
+          "mm"
+        ],
+        "width": [
+          15,
+          "mm"
+        ],
+        "dynamic": [
+          15400,
+          "N"
+        ],
+        "static": [
+          7850,
+          "N"
+        ],
+        "greaseLimit": [
+          15000,
+          "rpm"
+        ],
+        "C3": [
+          1,
+          "1"
+        ],
+        "noncontactBoth": [
+          1,
+          "1"
+        ]
+      },
+      "family": "bearing"
+    },
+    {
+      "id": "MISUMICB620",
+      "family": "fastener",
+      "manufacturer": "MISUMI",
+      "mpn": "CB6-20",
+      "source": "https://in.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB6-20",
+      "basis": "published",
+      "data": {
+        "diameter": [
+          6,
+          "mm"
+        ],
+        "pitch": [
+          1,
+          "mm"
+        ],
+        "length": [
+          20,
+          "mm"
+        ]
+      }
+    },
+    {
+      "id": "Festo19201",
+      "family": "cylinder",
+      "manufacturer": "Festo",
+      "mpn": "19201",
+      "source": "https://ftp.festo.com/Public/PNEUMATIC/SOFTWARE_SERVICE/Datasheet/EN_US/19201.pdf",
+      "basis": "published",
+      "data": {
+        "bore": [
+          16,
+          "mm"
+        ],
+        "stroke": [
+          50,
+          "mm"
+        ],
+        "theoreticalExtension6bar": [
+          120.6,
+          "N"
+        ],
+        "theoreticalRetraction6bar": [
+          103.7,
+          "N"
+        ]
+      }
+    },
+    {
+      "id": "SKF20X35X7HMS5V",
+      "family": "seal",
+      "manufacturer": "SKF",
+      "mpn": "20X35X7 HMS5 V",
+      "source": "https://www.skf.com/group/products/industrial-seals/power-transmission-seals/radial-shaft-seals/general-industrial-applications/productid-20X35X7%20HMS5%20V",
+      "basis": "published",
+      "data": {
+        "shaft": [
+          20,
+          "mm"
+        ],
+        "housing": [
+          35,
+          "mm"
+        ],
+        "width": [
+          7,
+          "mm"
+        ]
+      }
+    },
+    {
+      "id": "OrientalMotor5GN30K",
+      "family": "gearhead",
+      "manufacturer": "Oriental Motor",
+      "mpn": "5GN30K",
+      "source": "https://catalog.orientalmotor.com/en-us/item/egories-shop-online-components-ac-motor-components/gearheads-2/5gn30k",
+      "basis": "published",
+      "data": {
+        "ratio": [
+          30,
+          "1"
+        ],
+        "shaft": [
+          12,
+          "mm"
+        ],
+        "frame": [
+          90,
+          "mm"
+        ]
+      }
+    },
+    {
+      "id": "HIWINHGW15CB",
+      "family": "guide",
+      "manufacturer": "HIWIN",
+      "mpn": "HGW15CB",
+      "source": "https://hiwin.com/wp-content/uploads/2026/08/HIWIN-Linear-Guideway-Catalog-1.pdf#page=44",
+      "basis": "published",
+      "data": {
+        "height": [
+          24,
+          "mm"
+        ],
+        "blockWidth": [
+          47,
+          "mm"
+        ],
+        "blockLength": [
+          61.4,
+          "mm"
+        ],
+        "railWidth": [
+          15,
+          "mm"
+        ],
+        "dynamic": [
+          14.7,
+          "kN"
+        ],
+        "static": [
+          23.47,
+          "kN"
+        ],
+        "blockMass": [
+          0.17,
+          "kg"
+        ]
+      }
+    },
+    {
+      "id": "HIWINHGW20CB",
+      "family": "guide",
+      "manufacturer": "HIWIN",
+      "mpn": "HGW20CB",
+      "source": "https://hiwin.com/wp-content/uploads/2026/08/HIWIN-Linear-Guideway-Catalog-1.pdf#page=44",
+      "basis": "published",
+      "data": {
+        "height": [
+          30,
+          "mm"
+        ],
+        "blockWidth": [
+          63,
+          "mm"
+        ],
+        "blockLength": [
+          77.5,
+          "mm"
+        ],
+        "railWidth": [
+          20,
+          "mm"
+        ],
+        "dynamic": [
+          27.1,
+          "kN"
+        ],
+        "static": [
+          36.68,
+          "kN"
+        ],
+        "blockMass": [
+          0.4,
+          "kg"
+        ]
+      }
+    },
+    {
+      "id": "Pololu4742",
+      "family": "gearmotor",
+      "manufacturer": "Pololu",
+      "mpn": "4742",
+      "source": "https://www.pololu.com/product/4742/specs",
+      "basis": "published",
+      "data": {
+        "ratio": [
+          30,
+          "1"
+        ],
+        "bodyLength": [
+          52,
+          "mm"
+        ],
+        "diameter": [
+          37,
+          "mm"
+        ],
+        "shaft": [
+          6,
+          "mm"
+        ],
+        "mass": [
+          185,
+          "g"
+        ],
+        "noLoad12V": [
+          330,
+          "rpm"
+        ]
+      }
+    },
+    {
+      "id": "Pololu4743",
+      "family": "gearmotor",
+      "manufacturer": "Pololu",
+      "mpn": "4743",
+      "source": "https://www.pololu.com/product/4743/specs",
+      "basis": "published",
+      "data": {
+        "ratio": [
+          50,
+          "1"
+        ],
+        "bodyLength": [
+          54,
+          "mm"
+        ],
+        "diameter": [
+          37,
+          "mm"
+        ],
+        "shaft": [
+          6,
+          "mm"
+        ],
+        "mass": [
+          190,
+          "g"
+        ],
+        "noLoad12V": [
+          200,
+          "rpm"
+        ]
+      }
+    }
+  ]
+}

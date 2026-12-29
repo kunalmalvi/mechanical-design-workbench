@@ -206,6 +206,7 @@ def case_value(root, row, ev, record):
         "loadpath.py",
         "service.py",
         "plate.py",
+        "kinematics.py",
         "component.py",
         "variation.py",
         "route.py",

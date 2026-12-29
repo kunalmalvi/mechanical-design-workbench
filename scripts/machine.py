@@ -85,6 +85,13 @@ def arguments():
     d = sub.add_parser("doctor", help="check the runtime environment")
     d.add_argument("--profile", choices=sorted(INFO["profiles"]), default="core")
     sub.add_parser("examples", help="list design cases")
+    lib = sub.add_parser("catalogue", help="search offline component records")
+    lib.add_argument("--file", type=Path)
+    lib.add_argument("--family")
+    lib.add_argument("--query")
+    lib.add_argument(
+        "--limit", action="append", default=[], nargs=4, metavar=("FIELD", "OP", "VALUE", "UNIT")
+    )
     for cmd, desc in [
         ("run", "solve into a fresh folder and verify"),
         ("verify", "verify an existing decision record"),
@@ -107,6 +114,12 @@ def entry(args):
     if args.action == "doctor":
         r = doctor(args.profile)
         return (4 if r["problems"] else 0), r
+    if args.action == "catalogue":
+        import catalogue
+
+        return 0, catalogue.find(
+            args.file or catalogue.DEFAULT, args.family, args.limit, args.query
+        )
     if args.action == "examples":
         examples = []
         for path in sorted((ROOT / "assets/cases").glob("design-*.json")):
@@ -132,9 +145,17 @@ def entry(args):
         except Exception as exc:
             return 5, dict(status="CONTRACT_REJECTED", reason=str(exc))
     if args.action == "run":
-        check(not args.folder.exists() and not args.folder.is_symlink(), "use a new output directory")
+        check(
+            not args.folder.exists() and not args.folder.is_symlink(), "use a new output directory"
+        )
         proc = subprocess.run(
-            [sys.executable, "-B", str(SOLVER), str(args.case.resolve()), str(args.folder.resolve())],
+            [
+                sys.executable,
+                "-B",
+                str(SOLVER),
+                str(args.case.resolve()),
+                str(args.folder.resolve()),
+            ],
             stdout=sys.stderr,
             stderr=sys.stderr,
         )

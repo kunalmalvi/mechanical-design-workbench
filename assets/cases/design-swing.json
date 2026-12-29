@@ -1,0 +1,298 @@
+{
+  "machine": "Quarter turn clearance",
+  "component": "Arm",
+  "revision": "01",
+  "component_revision": "A",
+  "configuration": "Hinged lever",
+  "basis": "Geometric exercise. A fixed post at 45 degrees can foul the arm between endpoints. Adjust the post radius only. The pivot fit is checked separately. No retention or fatigue assessment.",
+  "parameters": {
+    "radius": [
+      "mm",
+      60
+    ]
+  },
+  "constants": {
+    "rootTwo": [
+      1.4142135623730951,
+      "1"
+    ]
+  },
+  "loads": {
+    "sweep": {}
+  },
+  "redesign": {
+    "basis": "Keep the installed baseline unless a check requires a change. Minimize the number of permitted increments.",
+    "adjustable": {
+      "radius": {
+        "min": 60,
+        "max": 80,
+        "step": 4,
+        "unit": "mm",
+        "weight": 1
+      }
+    }
+  },
+  "screen": {
+    "requirements": [
+      {
+        "id": "layout",
+        "expr": "radius",
+        "unit": "mm",
+        "op": "<=",
+        "limit": 80
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "changes",
+      "expr": "editPenalty",
+      "unit": "1",
+      "sense": "min"
+    }
+  ],
+  "assembly": {
+    "definitions": [
+      {
+        "id": "Arm",
+        "material": "Steel, exercise",
+        "revision": "A",
+        "features": [
+          {
+            "shape": "box",
+            "size_mm": [
+              70,
+              16,
+              6
+            ],
+            "at_mm": [
+              -10,
+              -8,
+              0
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": 10.4,
+            "length_mm": 10,
+            "at_mm": [
+              0,
+              0,
+              -2
+            ],
+            "action": "cut"
+          },
+          {
+            "shape": "slot",
+            "length_mm": 28,
+            "width_mm": 6,
+            "depth_mm": 8,
+            "at_mm": [
+              32,
+              0,
+              -1
+            ],
+            "action": "cut"
+          }
+        ],
+        "density_kg_m3": 7850,
+        "tooling": [
+          {
+            "id": "SlotFinish",
+            "basis": "Illustrative straight cutter with side stock before finishing",
+            "feature": 3,
+            "tool_mm": 5,
+            "usable_mm": 10,
+            "stock_allowance_mm": 0.15
+          }
+        ]
+      },
+      {
+        "id": "Pivot",
+        "material": "Steel, exercise",
+        "revision": "A",
+        "features": [
+          {
+            "shape": "cylinder",
+            "diameter_mm": 10,
+            "length_mm": 22,
+            "at_mm": [
+              0,
+              0,
+              -8
+            ]
+          }
+        ],
+        "density_kg_m3": 7850
+      },
+      {
+        "id": "Post",
+        "material": "Steel, exercise",
+        "revision": "A",
+        "features": [
+          {
+            "shape": "cylinder",
+            "diameter_mm": 8,
+            "length_mm": 18,
+            "at_mm": [
+              {
+                "calc": "radius/rootTwo",
+                "unit": "mm"
+              },
+              {
+                "calc": "radius/rootTwo",
+                "unit": "mm"
+              },
+              -6
+            ]
+          }
+        ],
+        "density_kg_m3": 7850
+      }
+    ],
+    "occurrences": [
+      {
+        "id": "Arm",
+        "part": "Arm",
+        "color": "#148680",
+        "explode_mm": [
+          0,
+          0,
+          24
+        ]
+      },
+      {
+        "id": "Pivot",
+        "part": "Pivot",
+        "color": "#224967",
+        "explode_mm": [
+          0,
+          0,
+          -12
+        ]
+      },
+      {
+        "id": "Post",
+        "part": "Post",
+        "color": "#e69734",
+        "explode_mm": [
+          14,
+          14,
+          0
+        ]
+      }
+    ],
+    "mates": [
+      {
+        "id": "hinge",
+        "kind": "fit",
+        "a": "Pivot",
+        "b": "Arm",
+        "shaft_mm": 10,
+        "bore_mm": 10.4,
+        "max_offset_mm": 0.01,
+        "min_overlap_mm": 5,
+        "clearance_mm": [
+          0.3,
+          0.5
+        ],
+        "shaft_axis_mm": [
+          0,
+          0,
+          2
+        ],
+        "bore_axis_mm": [
+          0,
+          0,
+          2
+        ],
+        "joint_axis": true
+      }
+    ]
+  },
+  "validation": {
+    "analyses": [
+      {
+        "id": "path",
+        "solver": "articulation",
+        "case": {
+          "motion": {
+            "basis": "Uniform rotation of a guided lever. Ideal Z hinge measured from the pivot.",
+            "moving": [
+              "Arm"
+            ],
+            "joints": [
+              {
+                "id": "axis",
+                "fit": "hinge",
+                "limits_deg": [
+                  0,
+                  90
+                ]
+              }
+            ],
+            "drive": {
+              "joint": "axis",
+              "travel_deg": 90,
+              "steps": 9,
+              "duration_s": 3
+            },
+            "probe": {
+              "body": "Arm",
+              "point_mm": [
+                60,
+                0
+              ],
+              "direction": [
+                0,
+                1
+              ],
+              "force_N": 25
+            }
+          },
+          "fixed": [
+            "Pivot",
+            "Post"
+          ],
+          "clearance_mm": 1.5,
+          "max_joint_error_mm": 1e-05,
+          "exclusions": [
+            {
+              "pair": [
+                "Pivot",
+                "Arm"
+              ],
+              "reason": "Intended hinge. Checked by the concentric fit in both STEP exports."
+            }
+          ]
+        },
+        "read": {
+          "travel": [
+            "stroke_mm",
+            "mm"
+          ],
+          "floor": [
+            "clearance_bound_mm",
+            "mm"
+          ]
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "travelY",
+        "expr": "travel",
+        "unit": "mm",
+        "op": ">=",
+        "limit": 59.99
+      },
+      {
+        "id": "boundedGap",
+        "expr": "floor",
+        "unit": "mm",
+        "op": ">=",
+        "limit": 1.5
+      }
+    ]
+  }
+}

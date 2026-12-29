@@ -2,6 +2,7 @@
 
 import importlib
 import itertools
+import redesign
 import math
 from pathlib import Path
 
@@ -23,6 +24,7 @@ from units import unit_of
 
 # A study file can select reviewed adapters, never a Python file, command, or module path.
 STUDY = {
+    "kinematics",
     "variation",
     "component",
     "route",
@@ -44,7 +46,7 @@ STUDY = {
     "stepped_beam",
     "convergence",
 }
-GEOMETRY = {"modal", "solid", "sweep", "service", "plate"}
+GEOMETRY = {"articulation", "modal", "solid", "sweep", "service", "plate"}
 IDENTITY = "machine revision component component_revision configuration"
 
 
@@ -57,7 +59,7 @@ def axis(v):
 
 def combinations(c, base):
     axes = {}
-    for k, v in c["parameters"].items():
+    for k, v in redesign.axes(c).items():
         axes[name(k)] = [({k: q}, {k: float(q.magnitude)}) for q in axis(v)]
     catkeys = {"catalog_file", "catalog_issue", "choices"}
     if catkeys.intersection(c):
@@ -69,25 +71,23 @@ def combinations(c, base):
             and (base / source).resolve().is_relative_to(base.resolve()),
             "local catalogue required",
         )
-        cat = load(base / source)
+        from catalogue import validate as validate_catalogue
+
+        cat = validate_catalogue(load(base / source))
         fields(cat, "issue items")
         check(txt(cat["issue"]) == c["catalog_issue"], "wrong catalogue revision")
-        by_id = {}
-        seen = set()
-        for r in rows(cat["items"]):
-            fields(r, "id manufacturer mpn source basis data")
-            for k in ("manufacturer", "mpn", "source"):
-                txt(r[k])
-            check(
-                r["basis"] in ("published", "exercise", "project"), "unknown source classification"
-            )
-            by_id[name(unique(r["id"], seen))] = r
+        by_id = {r["id"]: r for r in cat["items"]}
         for pick in rows(c["choices"]):
             fields(pick, "id allow basis")
             k = name(pick["id"])
             check(k not in axes and k not in c["constants"], "repeated variable")
             allowed = rows(pick["allow"])
             check(len(allowed) == len(set(allowed)), "repeated catalogue option")
+            check(all(key in by_id for key in allowed), "unknown catalogue ID")
+            check(
+                len({by_id[x].get("family") for x in allowed}) == 1,
+                "compare components within one family",
+            )
             opts = []
             signature = None
             for key in allowed:
@@ -114,6 +114,8 @@ def combinations(c, base):
             for k, q in inputs.items():
                 bind(env, k, q)
             declared.update(chosen)
+        if "redesign" in c:
+            bind(env, "editPenalty", qty(redesign.penalty(c, declared), "1"))
         for k, (expr, u) in c.get("definitions", {}).items():
             bind(env, k, converted(calc(expr, env), u))
         yield env, declared
@@ -156,6 +158,10 @@ def analysis_inputs(a, env, geometry):
     require_parts = solver in GEOMETRY or (solver == "convergence" and params["solver"] == "solid")
     if require_parts:
         check(geometry is not None, "geometry-dependent solver must run after export")
+        if solver == "articulation":
+            from articulation import bind_assembly
+
+            return bind_assembly(params, geometry)
         if solver == "service":
             check("bodies" not in params, "service binds the complete assembly automatically")
             params["bodies"] = [{"id": k, "occurrence": k} for k in geometry["parts"]]
@@ -318,7 +324,7 @@ def validate(c):
     fields(
         c,
         IDENTITY + " basis parameters constants loads screen objectives",
-        "definitions assembly validation resources catalog_file catalog_issue choices",
+        "definitions assembly validation resources catalog_file catalog_issue choices redesign",
     )
     for k in IDENTITY.split() + ["basis"]:
         txt(c[k])
@@ -359,6 +365,7 @@ def validate(c):
         name(unique(o["id"], ids))
         check(o["sense"] in ("min", "max"), "objective sense")
         unit(o["unit"])
+    redesign.axes(c)
     check(not c.get("resources") or "assembly" in c, "unused CAD resources")
     check(
         isinstance(c["parameters"], dict) and isinstance(c["constants"], dict),
@@ -443,6 +450,11 @@ def explore(c, out, base, records):
                             if not v["passed"]
                         ]
                         + ["/".join(v["pair"]) for v in cad["interference_mm3"]]
+                        + [
+                            f"tooling.{row['part']}.{row['id']}"
+                            for row in cad.get("tooling", [])
+                            if not row["passed"]
+                        ]
                     ),
                 )
                 continue

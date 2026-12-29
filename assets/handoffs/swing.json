@@ -1,0 +1,16 @@
+{
+  "checks": [
+    {
+      "metric": "travelY",
+      "basis": "End of 60 mm lever moves from horizontal to vertical about the measured shaft center",
+      "method": "reference",
+      "tolerance": 1e-07,
+      "values": {
+        "sweep": [
+          60,
+          "mm"
+        ]
+      }
+    }
+  ]
+}

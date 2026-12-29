@@ -210,6 +210,13 @@ def solve(c, out, base):
             )
         )
         output(out, "changes.csv", diffs)
+        from impact import compare, evidence
+
+        impacts = compare(
+            evidence(base / c["prior"], old, former, archive),
+            evidence(current, case, chosen, manifest),
+        )
+        output(out, "impact.csv", impacts)
         impacted = sorted(set(former["metrics"]) | set(chosen["metrics"]))
         uold = load(base / c["prior"] / "result.json")["metric_units"]
         unew = load(current / "result.json")["metric_units"]
@@ -231,6 +238,7 @@ def solve(c, out, base):
         return dict(
             change_count=len(diffs),
             affected_count=len(impacted),
+            impact_count=len(impacts),
             status="REVIEW_REQUIRED",
             verification_failures=1,
             scope="Conservative recheck list. Review changed drawings, limits, loads, PLC and unmodeled dependencies separately.",

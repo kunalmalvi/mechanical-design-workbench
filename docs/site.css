@@ -1435,3 +1435,64 @@ pre {
     border: 0;
   }
 }
+
+.motion-entry,
+.motion-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.motion-entry {
+  margin-top: 18px;
+  border-radius: 18px;
+  background: #112745;
+  color: white;
+  padding: 25px;
+}
+.motion-entry:hover {
+  color: white;
+  background: #143565;
+}
+.motion-entry span:first-child {
+  font: 700 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: #96e8dc;
+}
+.motion-entry span:last-child {
+  color: #b7d8ff;
+}
+.motion-tools {
+  margin-bottom: 14px;
+}
+.motion-tools .pills {
+  margin: 0;
+}
+#previewMotion {
+  display: block;
+  width: 100%;
+  height: clamp(570px, 70vh, 760px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+}
+.motion-note {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  margin-top: 18px;
+}
+@media (max-width: 760px) {
+  .motion-note {
+    grid-template-columns: 1fr;
+  }
+  #previewMotion {
+    height: 720px;
+  }
+  .motion-tools button {
+    font-size: .8rem;
+    padding: 7px 10px;
+  }
+}

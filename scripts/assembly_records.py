@@ -6,8 +6,13 @@ from caseio import check, scalar
 
 def failure_count(cad, mates, part_mates):
     """Count one failed interface even when both STEP representations fail."""
-    return len(cad["interference_mm3"]) + sum(
-        not (m["passed"] and other["passed"]) for m, other in zip(mates, part_mates, strict=True)
+    return (
+        sum(not r["passed"] for r in cad.get("tooling", []))
+        + len(cad["interference_mm3"])
+        + sum(
+            not (m["passed"] and other["passed"])
+            for m, other in zip(mates, part_mates, strict=True)
+        )
     )
 
 

@@ -98,6 +98,23 @@ def summarize(case, result, options, checks):
         governing=[],
         evidence=files,
     )
+    if "redesign" in case:
+        files["adjustments"] = "redesign.csv"
+        summary["redesign"] = dict(
+            baseline=options[0]["id"],
+            baseline_status=options[0]["status"],
+            reason=options[0]["reasons"],
+            changes={}
+            if chosen is None
+            else {
+                k: dict(
+                    initial=case["parameters"][k][1],
+                    selected=chosen["parameters"][k],
+                    unit=spec["unit"],
+                )
+                for k, spec in case["redesign"]["adjustable"].items()
+            },
+        )
     if chosen is None:
         return summary
     files["requirements"] = "requirements.csv"
@@ -200,6 +217,14 @@ def verify_interfaces(folder, model, cad, *, allow_rejected=False):
         check(exact(replay, cad[key]), "interface check mismatch")
         if replay:
             table(folder / (key + ".csv"), replay)
+    from features import plan
+
+    tooling = plan(model)
+    check(exact(tooling, cad.get("tooling", [])), "tooling evidence mismatch")
+    if tooling:
+        table(folder / "tooling.csv", tooling)
+    else:
+        check(not (folder / "tooling.csv").exists(), "unexpected cutter records")
     failures = failure_count(cad, cad["mates"], cad["part_mates"])
     check(
         exact(failures, cad["verification_failures"]) and (allow_rejected or not failures),
@@ -246,7 +271,21 @@ class Replay:
         )
         r = load(location / "output.json")
         check(isinstance(r, dict), "invalid solver record")
-        if solver in ("transmission", "loadpath"):
+        if solver in ("kinematics", "articulation"):
+            import kinematics
+            from selected_checks import same
+
+            motion = params if solver == "kinematics" else params["motion"]
+            predicted = kinematics.solve(motion, None, None)
+            if solver == "articulation":
+                from articulation import verify
+
+                verify(params, r, predicted, location, assembly)
+            else:
+                check(same(predicted, r), "joint solution differs")
+            for filename, data in kinematics.tables(r).items():
+                table(location / filename, data)
+        elif solver in ("transmission", "loadpath"):
             numerical(solver, params, r, location)
         elif solver in ("variation", "route", "component"):
             import variation, route, component
@@ -314,7 +353,13 @@ def replay_search(folder, case, result, source_dir):
         exact(result, expected), "search result differs from replayed ranking, counts or selection"
     )
     page, tables = render(study, folder, expected, history, source_dir or folder)
-    for filename in ("decision.csv", "sources.csv", "requirements.csv", "verification-plan.csv"):
+    for filename in (
+        "decision.csv",
+        "sources.csv",
+        "requirements.csv",
+        "verification-plan.csv",
+        "redesign.csv",
+    ):
         if filename in tables:
             table(folder / filename, tables[filename])
         else:

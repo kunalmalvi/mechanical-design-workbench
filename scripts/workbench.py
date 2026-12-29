@@ -37,8 +37,7 @@ def child(root, *names):
     for name in names:
         p = p / key(name)
         check(
-            not p.is_symlink()
-            and (not hasattr(p, "is_junction") or not p.is_junction()),
+            not p.is_symlink() and (not hasattr(p, "is_junction") or not p.is_junction()),
             "linked path",
         )
         check(
@@ -57,8 +56,7 @@ def inventory(folder):
         for name in dirs + files:
             p = Path(root) / name
             check(
-                not p.is_symlink()
-                and (not hasattr(p, "is_junction") or not p.is_junction()),
+                not p.is_symlink() and (not hasattr(p, "is_junction") or not p.is_junction()),
                 "linked workspace entry",
             )
         for name in files:
@@ -89,10 +87,7 @@ def inputs(folder):
         refs.append(c["catalog_file"])
     for rel in refs:
         check(
-            isinstance(rel, str)
-            and rel in files
-            and "\\" not in rel
-            and ":" not in rel,
+            isinstance(rel, str) and rel in files and "\\" not in rel and ":" not in rel,
             "input dependencies must be files inside the study folder",
         )
     check(
@@ -126,9 +121,7 @@ def plan(workspace, study):
         {k: v for k, v in case.items() if k not in ("basis_files", "evidence_identity")}
     )
     methods = [
-        a["solver"]
-        for p in ("screen", "validation")
-        for a in case.get(p, {}).get("analyses", [])
+        a["solver"] for p in ("screen", "validation") for a in case.get(p, {}).get("analyses", [])
     ]
     if "assembly" in case:
         methods.append("assembly")
@@ -137,7 +130,9 @@ def plan(workspace, study):
         for a in case.get(phase, {}).get("analyses", []):
             if a["solver"] == "convergence":
                 methods.append(a["case"]["solver"])
-    quantity = math.prod(len(axis) - 1 for axis in case["parameters"].values())
+    from redesign import axes
+
+    quantity = math.prod(len(axis) - 1 for axis in axes(case).values())
     quantity *= math.prod(len(choice["allow"]) for choice in case.get("choices", []))
     check(
         0 < quantity * len(case["loads"]) <= 5000,
@@ -163,9 +158,7 @@ def plan(workspace, study):
         )
         else "core",
         requirements=[
-            r
-            for p in ("screen", "validation")
-            for r in case.get(p, {}).get("requirements", [])
+            r for p in ("screen", "validation") for r in case.get(p, {}).get("requirements", [])
         ],
         objectives=case["objectives"],
         brief=brief((src / "brief.txt").read_text(encoding="utf8"))
@@ -209,14 +202,10 @@ def solve(workspace, study, pin):
             entry=f"runs/{study}/{rid}/index.html",
         )
         atomic_publish(dest / "record.json", dict(result, files=inventory(dest)))
-        return dict(
-            result, record_sha256=sha(dest / "record.json"), details=receipt["details"]
-        )
+        return dict(result, record_sha256=sha(dest / "record.json"), details=receipt["details"])
     except Exception as exc:
         if not (dest / "record.json").exists():
-            atomic_publish(
-                dest / "FAILED.json", dict(error=type(exc).__name__, reason=str(exc))
-            )
+            atomic_publish(dest / "FAILED.json", dict(error=type(exc).__name__, reason=str(exc)))
         raise
 
 
@@ -280,9 +269,7 @@ def history(workspace, study):
                     }
                 )
             except Exception as exc:
-                entries.append(
-                    dict(run_id=folder.name, status="UNVERIFIED", reason=str(exc))
-                )
+                entries.append(dict(run_id=folder.name, status="UNVERIFIED", reason=str(exc)))
     return dict(
         study=study,
         records=sorted(entries, key=lambda x: x.get("created", ""), reverse=True),
@@ -295,20 +282,14 @@ def compare(workspace, study, prior, current):
 
     check(prior != current, "choose different records")
     a, b = [inspect(workspace, study, k) for k in (prior, current)]
-    x, y = [
-        load(child(workspace, "runs", study, k) / "inputs/case.json")
-        for k in (prior, current)
-    ]
+    x, y = [load(child(workspace, "runs", study, k) / "inputs/case.json") for k in (prior, current)]
     check(
         all(x[k] == y[k] for k in ("machine", "component", "configuration")),
         "different design identities",
     )
 
     def metrics(r):
-        return {
-            (i["phase"], i["id"], i["unit"], i["op"]): i
-            for i in r["details"]["governing"]
-        }
+        return {(i["phase"], i["id"], i["unit"], i["op"]): i for i in r["details"]["governing"]}
 
     before, after = metrics(a), metrics(b)
     delta = []
@@ -333,9 +314,7 @@ def compare(workspace, study, prior, current):
         selected_parameters=dict(
             prior=a["details"]["parameters"], current=b["details"]["parameters"]
         ),
-        parameter_changes=list(
-            changes(a["details"]["parameters"], b["details"]["parameters"])
-        ),
+        parameter_changes=list(changes(a["details"]["parameters"], b["details"]["parameters"])),
         prior_holds=a["review"]["holds"],
         current_holds=b["review"]["holds"],
         metrics=delta,
@@ -394,9 +373,7 @@ def main():
         print(json.dumps(data, allow_nan=False))
         return 3 if data.get("status") == "NO_FEASIBLE_OPTION" else 0
     except Exception as exc:
-        print(
-            json.dumps(dict(status="ERROR", reason=str(exc), kind=type(exc).__name__))
-        )
+        print(json.dumps(dict(status="ERROR", reason=str(exc), kind=type(exc).__name__)))
         return 2
 
 

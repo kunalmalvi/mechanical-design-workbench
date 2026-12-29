@@ -2,6 +2,12 @@
 
 An engineering agent needs access to the project files, a shell, Python and the relevant engineering tools. A chat interface with no execution environment can explain a method or prepare inputs. Require actual solver output before treating a calculation as complete.
 
+## Ask for a controlled redesign
+
+> Keep my existing layout unless a check fails. Show the current design first. List the dimensions you may change, their permitted increments and the evidence for the limits. Check motion throughout travel. Return the smallest permitted change that passes, the closest rejected alternative and the margin on the governing requirement. If nothing passes, show me why.
+
+The [motion and redesign guide](../references/mechanisms.md) explains the input contract. Use `linkage` in the core workspace or `swing` in the engineering profile. Follow the saved receipt to `redesign.csv`, the per-load evidence and any playback files. Check the model assumptions before using the proposal.
+
 ## Work in this checkout
 
 Open the repository in your coding agent. [AGENTS.md](../AGENTS.md) points to [SKILL.md](../SKILL.md). [CLAUDE.md](../CLAUDE.md) imports the same instructions. If your agent does not discover either file, explicitly ask it to read SKILL.md. Follow [installation](installation.md) to prepare the interpreter. A checkout alone does not install Python dependencies.
@@ -52,7 +58,7 @@ Review paths before trusting the workspace. Settings contain machine-specific ab
 The setup output identifies the interpreter, skill directory and study workspace. In the target project, use the printed interpreter and skill paths for `PY` and `S`. With the default Codex layout in a POSIX shell, run the following commands.
 
 ```bash
-PY="$PWD/.workbench/python-core-6.6.0/bin/python"
+PY="$PWD/.workbench/python-core-6.7.0/bin/python"
 S="$PWD/.agents/skills/mechanical-design-workbench"
 cd .workbench/studies
 "$PY" "$S/scripts/workbench.py" seed cooling thermal

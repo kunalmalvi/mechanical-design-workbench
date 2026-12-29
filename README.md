@@ -22,6 +22,7 @@ Start with a sketch, a measurement or a question in everyday words. Mechanical D
 **Try it in your browser.** No account, installation or API key required.
 
 - [**Describe your project**](https://kunalmalvi.github.io/mechanical-design-workbench/). Choose plain language or engineering detail. Answer what you know and keep the rest as open questions.
+- [**Watch a design fail and see the fix in 3D**](https://kunalmalvi.github.io/mechanical-design-workbench/#motion). Play the motion, jump to the closest point and switch between the original and revised designs.
 - [**Change a number**](https://kunalmalvi.github.io/mechanical-design-workbench/#calculators). Explore weight, torque, power, speed, pressure, clearance and cost. See the formula and what happens when an input changes.
 - [**See what changes the answer**](https://kunalmalvi.github.io/mechanical-design-workbench/#lab). Move a slider and see which limit matters. Try a different load, a tighter fit or a change in material thickness.
 - [**Make a decision**](https://kunalmalvi.github.io/mechanical-design-workbench/#compare). Compare up to four options against your own limits. A cheaper design that fails a requirement drops out. Ties and failed searches stay visible.
@@ -38,7 +39,7 @@ The browser uses local calculations and English keyword suggestions. Your entrie
 
 Change a dimension and regenerate the parts. Check interference through motion. Reopen the assembly and individual STEP files to see [how much clearance remains](docs/recipes.md#will-the-parts-still-fit) when size and alignment vary.
 
-[Parametric CAD](references/cad.md) · [Drawings and DXF](references/manufacturing.md) · [STEP and BOM](docs/recipes.md)
+[Joint motion and redesign](references/mechanisms.md) · [Parametric CAD](references/cad.md) · [Drawings and DXF](references/manufacturing.md) · [STEP and BOM](docs/recipes.md)
 
 </td><td width="50%" valign="top">
 
@@ -115,6 +116,8 @@ A useful review should let someone else **repeat the calculation, inspect the mo
 The [inspection cover study](assets/cases/design-panel.json) demonstrates the drawing and manufacturing workflow. The [interactive lab](https://kunalmalvi.github.io/mechanical-design-workbench/#lab) lets you try three smaller calculations immediately.
 
 ## Why did this design win?
+
+**“Keep what works. Change only what needs fixing.”** Give your agent the dimensions it may change, the increments your process allows and the limits it must meet. The [redesign workflow](references/mechanisms.md#change-only-permitted-dimensions) checks the original first, ranks permitted edits and keeps the evidence for rejected options. If nothing qualifies, you can see what blocked the design.
 
 The lightest part might bend too far. The cheapest assembly might leave no room for a tool. **Follow the decision from the first idea to the last check.**
 
@@ -202,10 +205,13 @@ Use a fresh output directory for each calculation. The `--details` option return
 
 ## Example studies
 
-These fifteen exercises show how to ask different engineering questions. [Explore the methods](docs/index.md) or choose a case to reproduce. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
+These eighteen exercises show how to ask different engineering questions. [Explore the methods](docs/index.md) or choose a case to reproduce. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
 
 | Study | Engineering question | Profile |
 | --- | --- | --- |
+| [Linkage](assets/cases/design-linkage.json) | How small a change gives the required stroke without exceeding the drive torque? | Core |
+| [Moving assembly](assets/cases/design-swing.json) | Can the parts pass at both ends and still collide in the middle? [Play in 3D](https://kunalmalvi.github.io/mechanical-design-workbench/#motion) | Engineering |
+| [Linear guide](assets/cases/design-guide.json) | Which sourced component fits the space and the specified static load screen? | Core |
 | [Spring travel](assets/cases/design-spring.json) | Does the design still work when dimensions and material stiffness vary together? | Core |
 | [Bearing replacement](assets/cases/design-bearing.json) | Do two parts of the same size meet the same speed, seal and clearance requirements? | Core |
 | [Removable brace](assets/cases/design-brace.json) | What is the cost per good part after machining, joining, assembly and scrap? | Core |

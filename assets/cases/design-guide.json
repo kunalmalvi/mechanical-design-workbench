@@ -1,0 +1,69 @@
+{
+  "machine": "Carriage envelope review",
+  "component": "Guide",
+  "revision": "01",
+  "component_revision": "A",
+  "configuration": "vertical load through a single block",
+  "basis": "Illustrative geometric and basic static rating filters. Actual guide selection also needs load distribution, moment and life calculations, preload, mounting and lubrication checks.",
+  "parameters": {},
+  "constants": {
+    "width": [
+      65,
+      "mm"
+    ]
+  },
+  "loads": {
+    "service": {
+      "force": [
+        9000,
+        "N"
+      ]
+    },
+    "peak": {
+      "force": [
+        13000,
+        "N"
+      ]
+    }
+  },
+  "catalog_file": "component-library.json",
+  "catalog_issue": "components-2026-12-29",
+  "choices": [
+    {
+      "id": "guide",
+      "allow": [
+        "HIWINHGW15CB",
+        "HIWINHGW20CB"
+      ],
+      "basis": [
+        "published"
+      ]
+    }
+  ],
+  "screen": {
+    "requirements": [
+      {
+        "id": "fits",
+        "expr": "width-guide_blockWidth",
+        "unit": "mm",
+        "op": ">=",
+        "limit": 0
+      },
+      {
+        "id": "staticRatio",
+        "expr": "guide_static/force",
+        "unit": "1",
+        "op": ">=",
+        "limit": 2
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "mass",
+      "expr": "guide_blockMass",
+      "unit": "kg",
+      "sense": "min"
+    }
+  ]
+}

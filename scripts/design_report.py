@@ -136,12 +136,46 @@ def evidence_section(c, folder):
     for phase in ("screen", "validation"):
         for a in c.get(phase, {}).get("analyses", []):
             method = a["solver"]
-            if method not in ("component", "variation", "convergence", "route"):
+            if method not in (
+                "component",
+                "variation",
+                "convergence",
+                "route",
+                "kinematics",
+                "articulation",
+            ):
                 continue
             for key in c["loads"]:
                 path = folder / phase / key / a["id"]
                 r = load(path / "output.json")
                 body.append(f"<h3>{fmt(key)} · {fmt(a['id'])} · {fmt(method)}</h3>")
+                if method in ("kinematics", "articulation"):
+                    body.append(
+                        table(
+                            [
+                                {
+                                    k: r[k]
+                                    for k in (
+                                        "dof",
+                                        "stroke_mm",
+                                        "max_speed_mm_s",
+                                        "peak_effort_Nm",
+                                        "peak_effort_N",
+                                        "minimum_condition_ratio",
+                                        "clearance_bound_mm",
+                                        "max_joint_error_bound_mm",
+                                    )
+                                    if k in r
+                                }
+                            ]
+                        )
+                    )
+                    if method == "articulation":
+                        body.append(
+                            f'<p><a href="search/{folder.name}/{phase}/{key}/{a["id"]}/playback.html">Play the solved assembly motion</a></p>'
+                        )
+                        if r["exclusions"]:
+                            body.append("<p>Excluded interfaces</p>" + table(r["exclusions"]))
                 if method == "variation":
                     body.append(table(list(r["responses"].values())))
                     if "samples" in r:
@@ -188,6 +222,46 @@ def render(c, out, result, history, base):
     <p>{fmt(c["basis"])}</p><p>{fmt(result["scope"])}</p></article>"""
     ]
     html.append(search_section(c, history))
+    if "redesign" in c:
+        from redesign import proposal
+
+        records = proposal(c, history)
+        tables["redesign.csv"] = records
+        html.append(
+            "<h2>Changes from the original design</h2><p>"
+            + fmt(c["redesign"]["basis"])
+            + '</p><p><a href="redesign.csv">Every adjustment and outcome</a> · Baseline '
+            + fmt(history[0]["id"])
+            + " · "
+            + fmt(history[0]["status"])
+            + " "
+            + fmt(history[0]["reasons"])
+            + "</p>"
+        )
+        if a:
+            html.append(table([v for v in records if v["status"] == "SELECTED"]))
+        else:
+            html.append("<p>No acceptable adjustment in the approved range.</p>")
+    for trial in history:
+        if trial["rejected_at"] != "validation":
+            continue
+        for spec in c["validation"].get("analyses", []):
+            if spec["solver"] != "articulation":
+                continue
+            for load_id in c["loads"]:
+                path = (
+                    "search/"
+                    + trial["id"]
+                    + "/validation/"
+                    + load_id
+                    + "/"
+                    + spec["id"]
+                    + "/playback.html"
+                )
+                if (out / path).is_file():
+                    html.append(
+                        f'<p><a href="{path}">Inspect rejected motion {trial["id"]} · {load_id} · {spec["id"]}</a></p>'
+                    )
     plan = review_plan(c)
     tables["verification-plan.csv"] = plan
     html.extend(
@@ -262,6 +336,11 @@ def render(c, out, result, history, base):
             ]
         if "viewer" in a:
             html += ["<h2>Assembly articles</h2>", table(read(folder / "assembly/articles.csv"))]
+            if (folder / "assembly/tooling.csv").exists():
+                html += [
+                    "<h2>Cutter width and reach</h2>",
+                    table(read(folder / "assembly/tooling.csv")),
+                ]
             if a["unweighed"]:
                 html.append("<p>Mass incomplete for " + fmt(", ".join(a["unweighed"])) + ".</p>")
             if (folder / "assembly/mates.csv").exists():

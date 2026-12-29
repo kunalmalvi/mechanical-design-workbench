@@ -67,8 +67,8 @@ ROUTES = [
     ),
     (
         "mechanisms",
-        r"cam|motion|collision|travel|robot\w*|kinematic\w*|stroke",
-        ["cam", "sweep", "robot"],
+        r"cam|motion|collision|travel|robot\w*|kinematic\w*|stroke|linkages?|hinge\w*|crank\w*|sliders?|four.bar|singularit\w*",
+        ["kinematics", "articulation", "cam", "sweep", "robot"],
         "Joints, travel, velocity, keep-out regions and cycle",
     ),
     (

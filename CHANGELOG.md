@@ -1,5 +1,13 @@
 # Change history
 
+## 6.7.0
+
+- Solve one driven planar degree of freedom with pins, slides, fixed couplings and signed gear ratios. Inspect joint stops, closure, conditioning, speed and ideal effort.
+- Bind an ideal hinge to a measured STEP fit, check clearance along the interpolated path and [compare a collision and its correction in 3D](https://kunalmalvi.github.io/mechanical-design-workbench/#motion).
+- Rank changes from an approved baseline, retry rejected options and trace the outcome of each adjustment. Identify affected parts, loads, calculations and acceptance criteria in revision reviews.
+- Add eight parametric CAD features, cutter width and reach screens and a searchable offline starter catalogue with 11 sourced entries across seven families.
+- Add three [worked studies](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.7.0/docs/recipes.md#find-the-smallest-allowed-change) and 23 regression tests. Read the [motion model and limits](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.7.0/references/mechanisms.md) and the [upgrade guide](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.7.0/docs/release.md#upgrading-from-66).
+
 ## 6.6.0
 
 - Check complete input ranges, identify influential dimensions and estimate joint yield with reproducible samples. A favorable sample cannot waive a failed range check.
