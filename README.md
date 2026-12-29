@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**[Open the workbench](https://kunalmalvi.github.io/mechanical-design-workbench/)**　·　**[Get the AI skill](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.5.0/mechanical-design-workbench-skill-6.5.0.zip)**　·　**[Read the handbook](docs/index.md)**　·　**[Download v6.5.0](https://github.com/kunalmalvi/mechanical-design-workbench/releases/tag/v6.5.0)**
+**[Open the workbench](https://kunalmalvi.github.io/mechanical-design-workbench/)**　·　**[Get the AI skill](https://kunalmalvi.github.io/mechanical-design-workbench/#install)**　·　**[Read the handbook](docs/index.md)**　·　**[Latest release](https://github.com/kunalmalvi/mechanical-design-workbench/releases/latest)**
 
 [![Engineering verification](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/verification.yml)　[MIT license](LICENSE)　·　[Python 3.12](docs/installation.md)　·　[Signed builds](docs/release.md#verify-signed-provenance)
 
@@ -23,6 +23,7 @@ Start with a sketch, a measurement or a question in everyday words. Mechanical D
 
 - [**Describe your project**](https://kunalmalvi.github.io/mechanical-design-workbench/). Choose plain language or engineering detail. Answer what you know and keep the rest as open questions.
 - [**Change a number**](https://kunalmalvi.github.io/mechanical-design-workbench/#calculators). Explore weight, torque, power, speed, pressure, clearance and cost. See the formula and what happens when an input changes.
+- [**See what changes the answer**](https://kunalmalvi.github.io/mechanical-design-workbench/#lab). Move a slider and see which limit matters. Try a different load, a tighter fit or a change in material thickness.
 - [**Make a decision**](https://kunalmalvi.github.io/mechanical-design-workbench/#compare). Compare up to four options against your own limits. A cheaper design that fails a requirement drops out. Ties and failed searches stay visible.
 - [**Take it with you**](https://kunalmalvi.github.io/mechanical-design-workbench/#plan). Add results to the plan, save a draft to reopen later or copy a brief for your AI agent.
 
@@ -122,6 +123,9 @@ The lightest part might bend too far. The cheapest assembly might leave no room 
 | What mattered most? | The report lists your objectives in priority order and shows the worst value across operating conditions. |
 | Why did we pass over an option? | See where each design failed, from the first load check to assembly fit and final validation. |
 | What if nothing works? | Keep the failed trials and their reasons. Use them to plan a new design without silently relaxing the limits. |
+| Will it still work when parts vary? | [Check the full range](docs/recipes.md#what-changes-when-parts-vary), identify the dimension with the biggest effect and estimate yield under stated assumptions. |
+| How much will an acceptable part cost? | [Follow the production route](references/robust-design.md#manufacturing-route) from raw stock to assembly, including setups, scrap and tool access. |
+| Can I trust the simulation? | Inspect [mesh changes](references/robust-design.md#mesh-evidence), check physical balances and compare predictions with measurements held back from calibration. |
 | Can someone else check the choice? | [Replay the search](references/operations.md#replay-a-decision) against the recorded calculations, with a separate receipt to detect later changes. |
 
 ## Use with an AI agent
@@ -130,8 +134,8 @@ The lightest part might bend too far. The cheapest assembly might leave no room 
 
 | You have | Start here |
 | --- | --- |
-| A compatible skills directory | Extract the [portable skill ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.5.0/mechanical-design-workbench-skill-6.5.0.zip) and [set up your runtime](docs/installation.md). |
-| Codex, Claude Code, Cursor or VS Code with Copilot | Get the [full source ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.5.0/mechanical-design-workbench-source-6.5.0.zip) and [connect local tools using MCP](docs/agents.md#connect-the-local-tool-server). |
+| A compatible skills directory | Extract the [portable skill ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/latest) and [set up your runtime](docs/installation.md). |
+| Codex, Claude Code, Cursor or VS Code with Copilot | Get the [full source ZIP](https://github.com/kunalmalvi/mechanical-design-workbench/releases/latest) and [connect local tools using MCP](docs/agents.md#connect-the-local-tool-server). |
 | A checkout of this repository | Open the folder with your agent. Start with [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) or [SKILL.md](SKILL.md). |
 | An existing 6.1 installation | [Back up and migrate the old directory](docs/agents.md#migrate-from-61). Keep older evidence with its original software. |
 
@@ -155,10 +159,10 @@ The installer preserves existing customizations by stopping on differences. [Che
 
 ## Run with Docker
 
-Explore the [example studies](#example-studies) without setting up Python. This command lists the available cases.
+Explore the [example studies](#example-studies) without setting up Python. This command lists the cases in the latest published image. For repeatable runs, pin the image digest and keep the matching release files.
 
 ```bash
-docker run --rm --network none ghcr.io/kunalmalvi/mechanical-design-workbench:6.5.0 examples
+docker run --rm --network none ghcr.io/kunalmalvi/mechanical-design-workbench:latest examples
 ```
 
 [Run a study and save the report](docs/release.md#run-the-container) · [View the package](https://github.com/kunalmalvi/mechanical-design-workbench/pkgs/container/mechanical-design-workbench)
@@ -192,16 +196,19 @@ The third option, `D0003`, reaches **75.09 °C** against a **76 °C** limit in t
 - `requirements.csv` gives the values, limits and margins for each condition.
 - `manifest.json` records file hashes, solver identity and runtime information.
 
-Use a fresh output directory for each calculation. The `--details` option returns JSON with the governing conditions, margins, rejection examples and file paths. The `verify` command reconstructs the choice from saved measurements and recalculates supported drive and load-path results. It leaves CAD and full simulations to a fresh run. See [agent integration](docs/agents.md#integrate-with-an-automated-runner) for a working Python example and [operations](references/operations.md) for controlled reviews.
+Use a fresh output directory for each calculation. The `--details` option returns JSON with the governing conditions, margins, rejection examples and file paths. The `verify` command reconstructs the choice from saved measurements and recalculates supported component, variation, production, drive and load-path results. It leaves CAD and full simulations to a fresh run. See [agent integration](docs/agents.md#integrate-with-an-automated-runner) for a working Python example and [operations](references/operations.md) for controlled reviews.
 
 </details>
 
 ## Example studies
 
-These twelve exercises show how to ask different engineering questions. [Explore the methods](docs/index.md) or choose a case to reproduce. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
+These fifteen exercises show how to ask different engineering questions. [Explore the methods](docs/index.md) or choose a case to reproduce. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
 
 | Study | Engineering question | Profile |
 | --- | --- | --- |
+| [Spring travel](assets/cases/design-spring.json) | Does the design still work when dimensions and material stiffness vary together? | Core |
+| [Bearing replacement](assets/cases/design-bearing.json) | Do two parts of the same size meet the same speed, seal and clearance requirements? | Core |
+| [Removable brace](assets/cases/design-brace.json) | What is the cost per good part after machining, joining, assembly and scrap? | Core |
 | [Drive and mounts](assets/cases/design-drive.json) | Which shafts, bearings, gear width and bolt group carry both operating loads? | Core |
 | [Service opening](assets/cases/design-access.json) | Can the tool get in and the part come out through a machinable opening? | Engineering |
 | [Enclosure cooling](assets/cases/design-thermal.json) | Which conductance meets the temperature limit over a repeating duty cycle? | Core |

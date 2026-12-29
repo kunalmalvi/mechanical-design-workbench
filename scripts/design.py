@@ -23,6 +23,9 @@ from units import unit_of
 
 # A study file can select reviewed adapters, never a Python file, command, or module path.
 STUDY = {
+    "variation",
+    "component",
+    "route",
     "transmission",
     "loadpath",
     "process",
@@ -130,6 +133,25 @@ def analysis_inputs(a, env, geometry):
     fields(a, "id solver case read")
     solver = a["solver"]
     check(solver in STUDY | GEOMETRY, "unregistered adapter")
+    if solver == "variation":
+        for item in a["case"]["inputs"].values():
+            for key in ("low", "nominal", "high"):
+                if isinstance(item[key], dict):
+                    check(
+                        unit(item[key]["unit"]) == unit(item["unit"]), "wrong variation input unit"
+                    )
+        for spec in a["case"]["responses"]:
+            for key in ("min", "max"):
+                if isinstance(spec.get(key), dict):
+                    check(
+                        unit(spec[key]["unit"]) == unit(spec["unit"]), "wrong variation limit unit"
+                    )
+    if solver == "route":
+        for item in [a["case"], *a["case"]["operations"]]:
+            for key in ("stock_cost", "setup_cost", "consumables", "rate_per_h"):
+                if isinstance(item.get(key), dict):
+                    expected = a["case"]["currency"] + ("/h" if key == "rate_per_h" else "")
+                    check(unit(item[key]["unit"]) == unit(expected), "wrong route cost unit")
     params = resolve(a["case"], env)
     require_parts = solver in GEOMETRY or (solver == "convergence" and params["solver"] == "solid")
     if require_parts:
@@ -240,11 +262,17 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
         records.directory(loc)
         analyses = spec.get("analyses", [])
         for index, a in enumerate(analyses):
-            # The two static solvers still return valid demands on overload.
+            # These analyses retain valid measurements after a limit failure.
             # Keep the rejection and show the actual demand, without sending
             # an invalid candidate into a downstream solver.
             last = index == len(analyses) - 1
-            diagnostics = last and a["solver"] in ("transmission", "loadpath")
+            diagnostics = last and a["solver"] in (
+                "transmission",
+                "loadpath",
+                "component",
+                "variation",
+                "route",
+            )
             error = analysis(a, env, loc, geometry, records, diagnostics=diagnostics)
             if error:
                 fails.append(load + "." + a["id"] + " (" + error + ")")

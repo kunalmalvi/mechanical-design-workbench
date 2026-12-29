@@ -33,6 +33,7 @@ SUFFIXES = (
     "m2_s",
     "mm2",
     "mm3",
+    "mm4",
     "MPa",
     "Pa",
     "kPa",
@@ -88,6 +89,7 @@ ALIASES = {
     "m2_s": "m^2/s",
     "mm2": "mm^2",
     "mm3": "mm^3",
+    "mm4": "mm^4",
     "C": "degC",
     "°C": "degC",
     "1": "dimensionless",
@@ -102,12 +104,17 @@ ALIASES = {
 
 
 def unit_of(metric, result):
+    if metric == "rate_per_h":
+        return None  # the route adapter checks declared currency per hour
+    if metric.startswith("responses.") and "responses" in result:
+        _, key, item = metric.split(".")
+        return "count" if item == "outside" else result["responses"][key]["unit"]
     if metric.startswith("selected.metrics.") and "metric_units" in result:
         return result["metric_units"][metric.split(".")[-1]]
     key = next((k for k in reversed(metric.split(".")) if not k.isdigit()), "")
     if key in ("rpm", "seconds", "deg", "rad", "mm"):
         return key
-    if key in {"priced_subtotal", "total_cost", "unit_cost", "lifecycle_pv", "target_margin"}:
+    if key in {"priced_subtotal", "total_cost", "unit_cost", "lifecycle_pv", "target_margin", "setup_cost", "material_cost", "expected_run_cost"}:
         return result.get("currency")
     if key in {"mean", "pooled_within_sigma", "overall_sigma"} and "unit" in result:
         return result["unit"]
@@ -117,6 +124,16 @@ def unit_of(metric, result):
         return "count"
     if key.endswith("_ratio") or key in (
         "predicted_survival",
+        "factor",
+        "Kt",
+        "Kts",
+        "Kf",
+        "coefficient",
+        "slenderness",
+        "k_factor",
+        "effective_factor",
+        "active_turns",
+        "spring_index",
         "demonstrated_lower_bound",
         "Cp",
         "Cpk",

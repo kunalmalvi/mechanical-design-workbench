@@ -76,6 +76,7 @@ def summarize(case, result, options, checks):
         case="case.json",
         report="report.html",
         candidates="candidates.csv",
+        verification_plan="verification-plan.csv",
         result="result.json",
         manifest="manifest.json",
     )
@@ -247,6 +248,26 @@ class Replay:
         check(isinstance(r, dict), "invalid solver record")
         if solver in ("transmission", "loadpath"):
             numerical(solver, params, r, location)
+        elif solver in ("variation", "route", "component"):
+            import variation, route, component
+
+            module = {"variation": variation, "route": route, "component": component}[solver]
+            expected = module.solve(params, None, None)
+            check(exact(expected, r), solver + " replay mismatch")
+            if solver == "variation":
+                table(location / "bounds.csv", list(expected["responses"].values()))
+                table(location / "sensitivity.csv", expected["sensitivity"])
+            elif solver == "route":
+                table(location / "route.csv", expected["operations"])
+            else:
+                table(location / "capacity.csv", expected["checks"])
+        elif solver == "convergence":
+            import convergence
+
+            check(
+                exact(convergence.study(params, location, assembly or location, replay=True), r),
+                "mesh refinement replay mismatch",
+            )
         elif solver == "plate":
             plate_evidence(params, r, location, assembly)
         elif solver == "service":
@@ -293,7 +314,7 @@ def replay_search(folder, case, result, source_dir):
         exact(result, expected), "search result differs from replayed ranking, counts or selection"
     )
     page, tables = render(study, folder, expected, history, source_dir or folder)
-    for filename in ("decision.csv", "sources.csv", "requirements.csv"):
+    for filename in ("decision.csv", "sources.csv", "requirements.csv", "verification-plan.csv"):
         if filename in tables:
             table(folder / filename, tables[filename])
         else:

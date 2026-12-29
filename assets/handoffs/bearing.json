@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "metric": "basicLife",
+      "method": "reference",
+      "basis": "One million revolutions multiplied by the cube of 14100 N divided by radial load, then divided by revolutions per hour",
+      "tolerance": 1e-07,
+      "values": {
+        "rated": [
+          18024.82638888889,
+          "h"
+        ],
+        "lowSpeed": [
+          16022.067901234566,
+          "h"
+        ]
+      }
+    }
+  ]
+}

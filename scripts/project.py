@@ -206,6 +206,10 @@ def case_value(root, row, ev, record):
         "loadpath.py",
         "service.py",
         "plate.py",
+        "component.py",
+        "variation.py",
+        "route.py",
+        "convergence.py",
     ):
         check(result.get("verification_failures") == 0, "unresolved design or audit evidence")
     if m["solver"] == "assembly.py":

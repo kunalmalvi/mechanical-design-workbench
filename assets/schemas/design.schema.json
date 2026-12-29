@@ -32,7 +32,7 @@
         "type":"object","additionalProperties":false,"required":["id","solver","case","read"],
         "properties":{
           "id":{"$ref":"#/$defs/text"},"case":{"type":"object"},
-          "solver":{"enum":["process","stack","dynamics","thermal","servo","flow","joint","wireline","commission","cam","plc","twin","robot","stepped_beam","convergence","modal","solid","sweep","transmission","loadpath","plate","service"]},
+          "solver":{"enum":["process","stack","dynamics","thermal","servo","flow","joint","wireline","commission","cam","plc","twin","robot","stepped_beam","convergence","modal","solid","sweep","transmission","loadpath","plate","service","variation","component","route"]},
           "read":{"type":"object","additionalProperties":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/text"}}}
         }
       }}

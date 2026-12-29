@@ -13,7 +13,7 @@ const studies = [
     compute(g, ambient, limit) {
       const a = Math.exp(-180*g/240), b = Math.exp(-90*g/240);
       const peak = Math.max(25,ambient)+(75*(1-a)+8*a*(1-b))/(g*(1-a*b));
-      return { value: peak.toFixed(2)+" °C", margin: limit-peak, unit: "°C" };
+      return { value: peak.toFixed(2)+" °C", margin: limit-peak, unit: "°C", driver: "peak temperature" };
     }
   },
   {
@@ -28,7 +28,7 @@ const studies = [
     compute(bore, t, p) {
       const gap = Math.round((bore-20)*1000);
       const lo=gap-t-p, hi=gap+t+p;
-      return { value: lo+" to "+hi+" µm", margin: Math.min(lo-10,70-hi), unit: "µm" };
+      return { value: lo+" to "+hi+" µm", margin: Math.min(lo-10,70-hi), unit: "µm", driver: lo-10 <= 70-hi ? "minimum clearance" : "maximum clearance" };
     }
   },
   {
@@ -42,15 +42,51 @@ const studies = [
     metric: "Stress / extension",
     compute(depth, force, limit) {
       const stress=force/(10*depth), stretch=stress*60/200;
-      return { value: stress.toFixed(2)+" MPa / "+stretch.toFixed(2)+" µm", margin: 100*Math.min(1-stress/limit,1-stretch/5), unit: "%" };
+      return { value: stress.toFixed(2)+" MPa / "+stretch.toFixed(2)+" µm", margin: 100*Math.min(1-stress/limit,1-stretch/5), unit: "%", driver: stress/limit >= stretch/5 ? "stress" : "extension" };
+    }
+  },
+  {
+    name: "Spring", key: "spring", unit: "mm",
+    title: "How far will the spring move?",
+    question: "Choose the thinnest wire that keeps travel between 2 and 6.3 mm and fits a 14.45 mm opening. Try changing the wire tolerance.",
+    axes: [["Maximum force", "N", 30, 90, 45, 1], ["Wire tolerance ±", "µm", 0, 100, 25, 5]],
+    values: [1.8, 2, 2.2, 2.3, 2.4],
+    describe: "A guided compression spring has eight active turns. The light load is 30 N. Mean coil diameter ranges from 11.9 to 12.1 mm and shear modulus from 77 to 81 GPa. The displayed range spans both loads and all dimensional extremes. This travel and fit calculation excludes stress, fatigue and seating. The local study adds nominal stress and solid height checks.",
+    formula: "Travel = 64 × force × coil diameter³ / (shear modulus × wire diameter⁴), using N, mm and MPa. Margin is the smallest distance to a travel or outside diameter limit.",
+    metric: "Travel range",
+    compute(wire, force, tolerance) {
+      const d = Math.round(1000 * wire);
+      const low = 64 * 30 * 11.9**3 / (81000 * ((d+tolerance)/1000)**4);
+      const high = 64 * force * 12.1**3 / (77000 * ((d-tolerance)/1000)**4);
+      const margins = [low-2, 6.3-high, (14450-12100-d-tolerance)/1000];
+      const margin = Math.min(...margins);
+      const driver = ["minimum travel", "maximum travel", "outside diameter"][margins.indexOf(margin)];
+      return {value: low.toFixed(3)+" to "+high.toFixed(3)+" mm", margin, unit: "mm", driver};
     }
   }
 ];
+function marginLabel(row) {
+  const m = Math.abs(row.margin);
+  return (m > 0 && m < 0.001 ? "<0.001" : Number(m.toFixed(3))) + " " + row.unit;
+}
+function explain(rows, selected) {
+  if (selected < 0) {
+    const r = rows.reduce((a,b) => a.margin >= b.margin ? a : b);
+    return "The closest option misses the " + r.driver + " limit by " + marginLabel(r) + ". Review the available options and assumptions.";
+  }
+  const r = rows[selected];
+  const reason = r.margin === 0 ? "The selection is exactly at the " + r.driver + " limit." :
+    "The smallest margin is " + marginLabel(r) + " at the " + r.driver + " limit.";
+  const previous = rows[selected-1];
+  return previous ? reason + " The next smaller option misses its " + previous.driver + " limit by " + marginLabel(previous) + "." :
+    reason + " This is the smallest option tested.";
+}
 function evaluateStudy(i, x, y) {
   const s=studies[i];
   if (![x,y].every((v,k)=>Number.isFinite(v) && v>=s.axes[k][2] && v<=s.axes[k][3])) throw RangeError("Value outside the study");
   const rows=s.values.map(v=>({option:v,...s.compute(v,x,y)}));
-  return {rows, selected:rows.findIndex(r=>r.margin>=0)};
+  const selected = rows.findIndex(r=>r.margin>=0);
+  return {rows, selected, explanation: explain(rows, selected)};
 }
 if (typeof module!=="undefined") module.exports={studies,evaluateStudy};
 if (typeof document!=="undefined") {
@@ -66,7 +102,8 @@ if (typeof document!=="undefined") {
         el("v"+k).textContent=v+" "+s.axes[k][1];
         return v;
       });
-      const {rows,selected}=evaluateStudy(i,x,y);
+      const {rows,selected,explanation}=evaluateStudy(i,x,y);
+      el("whyChoice").textContent=explanation;
       el("choice").textContent=selected<0?"No option meets the limits":rows[selected].option+" "+s.unit;
       el("choice").dataset.empty=String(selected<0);
       el("records").replaceChildren();
@@ -74,7 +111,7 @@ if (typeof document!=="undefined") {
         const tr=el("records").insertRow();
         const state=j===selected?"Selected":r.margin>=0?"Meets limits":"Rejected";
         tr.className=j===selected?"chosen":"";
-        [r.option+" "+s.unit,r.value,(r.margin>0?"+":"")+Number(r.margin.toFixed(3))+" "+r.unit,state].forEach(text=>tr.insertCell().textContent=text);
+        [r.option+" "+s.unit,r.value,(r.margin < 0 ? "−" : r.margin > 0 ? "+" : "")+marginLabel(r),state].forEach(text=>tr.insertCell().textContent=text);
       });
     };
     s.axes.forEach(([label,unit,min,max,v,step],k)=>{

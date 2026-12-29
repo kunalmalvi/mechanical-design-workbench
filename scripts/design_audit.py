@@ -1,6 +1,7 @@
 """Compare two controlled designs or correlate a selected load-case prediction with external measurements."""
 
 import csv
+from fractions import Fraction
 from pathlib import Path
 from caseio import check, fields, load, run, scalar, sha
 from dfx_common import txt, rows, output, nn
@@ -102,11 +103,83 @@ def changes(old, new, key=""):
         yield dict(field=key, prior=old, current=new)
 
 
+def calibration(spec, records):
+    """Fit one additive correction per metric. Never let training rows qualify a prediction."""
+    import math
+
+    fields(spec, "basis fit_loads")
+    txt(spec["basis"])
+    groups = spec["fit_loads"]
+    check(
+        isinstance(groups, dict) and set(groups) == {r["id"] for r in records},
+        "declare fit loads per metric",
+    )
+    summary = []
+    details = []
+    for key, selection in groups.items():
+        data = [r for r in records if r["id"] == key]
+        check(len({r["record"] for r in data}) == len(data), "reused calibration record")
+        fit = set(rows(selection))
+        check(
+            len(fit) == len(selection) and fit < {r["load"] for r in data},
+            "need distinct fit and holdout loads",
+        )
+        train = [r for r in data if r["load"] in fit]
+        test = [r for r in data if r["load"] not in fit]
+
+        def error(r):
+            return Fraction(str(r["observed"])) - Fraction(str(r["predicted"]))
+
+        bias = sum(map(error, train)) / len(train)
+        radius = sum(Fraction(str(r["uncertainty"])) for r in train) / len(train)
+        failed = 0
+        for r in test:
+            residual = error(r) - bias
+            bound = abs(residual) + radius + Fraction(str(r["uncertainty"]))
+            ok = bound <= Fraction(str(r["allowed"]))
+            failed += int(not ok)
+            details.append(
+                dict(
+                    id=key,
+                    load=r["load"],
+                    unit=r["unit"],
+                    record=r["record"],
+                    predicted=r["predicted"],
+                    corrected=float(Fraction(str(r["predicted"])) + bias),
+                    observed=r["observed"],
+                    residual=float(residual),
+                    bound=float(bound),
+                    allowed=r["allowed"],
+                    passed=ok,
+                )
+            )
+
+        def rms(offset):
+            return math.hypot(*(float(error(r) - offset) for r in test)) / math.sqrt(len(test))
+
+        summary.append(
+            dict(
+                id=key,
+                unit=data[0]["unit"],
+                fit_count=len(train),
+                holdout_count=len(test),
+                bias=float(bias),
+                bias_uncertainty=float(radius),
+                raw_rmse=rms(0),
+                corrected_rmse=rms(bias),
+                failed_count=failed,
+            )
+        )
+    return summary, details
+
+
 def solve(c, out, base):
     common = "machine component revision component_revision configuration current"
     check(("prior" in c) != ("measurements_csv" in c), "choose a change or measurement study")
     fields(
-        c, common + (" prior reason" if "prior" in c else " measurements_csv basis origin limits")
+        c,
+        common + (" prior reason" if "prior" in c else " measurements_csv basis origin limits"),
+        "" if "prior" in c else "calibration",
     )
     current = base / c["current"]
     case, chosen, manifest = read(current, base)
@@ -193,7 +266,7 @@ def solve(c, out, base):
                 key in accepted and (key, txt(r["record"])) not in seen,
                 "duplicate or wrong observation",
             )
-            seen.add((key, r["record"]))
+            seen.add((key, txt(r["record"])))
             ref = reference[key]
             u = ref["unit"]
             check(
@@ -203,26 +276,41 @@ def solve(c, out, base):
             predicted = scalar(float(ref["actual"]))
             actual = scalar(float(r["observed"]))
             uncertainty = nn(float(r["uncertainty"]))
-            error = actual - predicted
-            bound = abs(error) + uncertainty
+            error = Fraction(str(actual)) - Fraction(str(predicted))
+            bound = abs(error) + Fraction(str(uncertainty))
             records.append(
                 dict(
                     load=key[0],
                     id=key[1],
                     instrument=txt(r["instrument"]),
-                    record=r["record"],
+                    record=txt(r["record"]),
+                    uncertainty=uncertainty,
                     unit=u,
                     predicted=predicted,
                     observed=actual,
-                    error=error,
-                    bound=bound,
+                    error=float(error),
+                    bound=float(bound),
                     allowed=accepted[key],
-                    passed=bound <= accepted[key],
+                    passed=bound <= Fraction(str(accepted[key])),
                 )
             )
     check({k for k, record in seen} == set(accepted), "incomplete measurement coverage")
     output(out, "residuals.csv", records)
     failures = sum(not r["passed"] for r in records)
+    if "calibration" in c:
+        stats, holdout = calibration(c["calibration"], records)
+        output(out, "calibration.csv", stats)
+        output(out, "holdout.csv", holdout)
+        return dict(
+            status="REVIEW_REQUIRED",
+            origin=c["origin"],
+            observation_count=len(records),
+            raw_failed_count=failures,
+            calibration=stats,
+            holdout_failed_count=sum(not r["passed"] for r in holdout),
+            verification_failures=1,
+            scope="Exploratory additive bias per metric, equal weights per observation. Bounds include supplied measurement errors only. Recheck the physical model on independent data before use.",
+        )
     return dict(
         observation_count=len(records),
         failed_count=failures,

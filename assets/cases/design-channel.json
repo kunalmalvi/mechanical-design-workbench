@@ -35,7 +35,8 @@
               "abs_tol": 0,
               "rel_tol": 0.03,
               "reference": {"calc": "drop*height**2/(12*mu*length)", "unit": "m/s"},
-              "reference_abs_tol": 0.0001
+              "reference_abs_tol": 0.0001,
+              "max_estimated_error": 0.00005
             }
           ]
         },

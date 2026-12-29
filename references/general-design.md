@@ -77,6 +77,9 @@ Examples exercise the same interface across unrelated domains.
 
 | Input file | What it exercises | Additional tools |
 | --- | --- | --- |
+| [Spring](../assets/cases/design-spring.json) | Guided compression, stress and travel with uncertain dimensions and stiffness | Core |
+| [Brace](../assets/cases/design-brace.json) | Column stability, tool access, shrinkage, scrap and cost per good part | Core |
+| [Bearing substitution](../assets/cases/design-bearing.json) | Manufacturer records, fit envelope, clearance class, seals, speed and radial life | Core |
 | [Supported drive](../assets/cases/design-drive.json) | Spur mesh, shaft and bearing selection, mounting reactions and site limits | Core |
 | [Service opening](../assets/cases/design-access.json) | Process rules on STEP, ordered disassembly and access for a tool | CadQuery, ezdxf, ReportLab |
 | [Guide and bush](../assets/cases/design-fit.json) | Fit corners, installed cylindrical surfaces, overlap and mass | CadQuery |
@@ -88,7 +91,7 @@ Examples exercise the same interface across unrelated domains.
 | [Return actuator](../assets/cases/design-actuator.json) | Offline compiled Structured Text with nominal, blocked supply, permit loss and stop traces | MatIEC and C compiler |
 | [Roll stand](../assets/cases/design-stand.json) | Component catalogue, tolerance corners, frame profiles, hardware envelopes and beam screening | CadQuery and ezdxf |
 
-Follow [Functional design](functional-design.md) for load transfer, sizing and removal order. Available in either phase are transmission, loadpath, process, stack, dynamics, thermal, servo, flow, joint, wireline, commission, cam, plc, twin, robot, stepped_beam and flow convergence. Generate geometry first for solid, modal, sweep, plate, service or solid convergence. Bind geometry inputs by occurrence instead of step. Service automatically includes every occurrence. Use the actual named, installed part. Validation has a fresh environment for each load. Recompute prior physics if needed. Verify mesh and boundary selection before trusting any value. Check command timing, signal polarity and fault logic independently of machinery safety.
+Follow [Functional design](functional-design.md) for load transfer, sizing and removal order. For range checks, material and process assumptions, see [Designing for variation](robust-design.md). Available in either phase are component, variation, route, transmission, loadpath, process, stack, dynamics, thermal, servo, flow, joint, wireline, commission, cam, plc, twin, robot, stepped_beam and flow convergence. Generate geometry first for solid, modal, sweep, plate, service or solid convergence. Bind geometry inputs by occurrence instead of step. Service automatically includes every occurrence. Use the actual named, installed part. Validation has a fresh environment for each load. Recompute prior physics if needed. Verify mesh and boundary selection before trusting any value. Check command timing, signal polarity and fault logic independently of machinery safety.
 
 For new model families use formulas directly or extend the project copy. The adapter signature is solve(case, out, base). Write outputs beneath out. Return finite JSON quantities with units, verification_failures and scope. Register a reviewed local adapter explicitly in design.py, track its input dependencies in caseio.py and add passing, failing and independent regression cases. Keep the original installed files intact. Do not execute code or paths from untrusted case files. Use separate trusted runners for vendor software and complex workflows. Read back their actual outputs and freeze the full evidence chain.
 
@@ -151,6 +154,8 @@ For a prismatic article set profile_axis to local X, Y or Z. The runner orients 
 Run design_audit.py with the five current identity fields and current giving the study output directory relative to the case. Place the audit case at the common project root containing the study directories and original dependencies. Preserve their relative paths. For revision comparison add prior and reason. Use different revision or configuration identifiers. Inspect changes.csv and recheck.csv. The tool conservatively lists all selected metrics for review. Compare geometry with change.py and reopen dependent work under lifecycle.py. A change review stays open until reviewed.
 
 For comparison against physical evidence supply measurements_csv, origin, basis and limits. Each limit is an object with load, id, unit and max_error. The CSV header in order is machine,revision,component,component_revision,configuration,load,id,unit,observed,uncertainty,instrument,record. Use one row per identified observation. The acceptance statistic is absolute prediction error plus the supplied nonnegative absolute uncertainty, in the same unit as the check. Treat uncertainty as a declared bound. Each requested measurement must be present. Use exercise for numerical tests. Only measured data from a traceable test can support a physical comparison. A label alone cannot establish authenticity. Correlate synchronized channels and calibrated video measurements separately as needed.
+
+For an exploratory correction, specify [training loads and independent test conditions](robust-design.md#independent-test-conditions). Keep the original error table and review the uncertainty allowances.
 
 ## Reference assumptions
 

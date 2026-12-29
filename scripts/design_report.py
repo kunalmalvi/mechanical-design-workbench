@@ -113,6 +113,54 @@ def search_section(c, history):
     return intro + '<p><a href="candidates.csv">Inspect every option and rejection</a></p>'
 
 
+def review_plan(c):
+    return [
+        dict(
+            phase=phase,
+            load=load,
+            criterion=r["id"],
+            expression=r["expr"],
+            unit=r["unit"],
+            comparator=r["op"],
+            limit=r["limit"],
+            status="UNREVIEWED",
+        )
+        for phase in ("screen", "validation")
+        for load in c["loads"]
+        for r in c.get(phase, {}).get("requirements", [])
+    ]
+
+
+def evidence_section(c, folder):
+    body = []
+    for phase in ("screen", "validation"):
+        for a in c.get(phase, {}).get("analyses", []):
+            method = a["solver"]
+            if method not in ("component", "variation", "convergence", "route"):
+                continue
+            for key in c["loads"]:
+                path = folder / phase / key / a["id"]
+                r = load(path / "output.json")
+                body.append(f"<h3>{fmt(key)} · {fmt(a['id'])} · {fmt(method)}</h3>")
+                if method == "variation":
+                    body.append(table(list(r["responses"].values())))
+                    if "samples" in r:
+                        body.append(
+                            f"<p>Joint pass estimate {r['pass_ratio']:.2%} across {r['samples']} independent uniform draws. One-sided lower confidence limit {r['lower_pass_ratio']:.3%} at {r['confidence']:.1%} confidence.</p>"
+                        )
+                if method == "component":
+                    body.append(table(r["checks"]))
+                if method == "convergence":
+                    body.append(table([dict(metric=k, **v) for k, v in r["trends"].items()]))
+                if method == "route":
+                    body.append(
+                        f"<p>Estimated cost per good unit {fmt(r['unit_cost'])} {fmt(r['currency'])}. Combined yield {r['overall_yield_ratio']:.2%}.</p>"
+                    )
+                    body.append(table(r["operations"]))
+                body.append("<p>" + fmt(r["scope"]) + "</p>")
+    return "".join(body)
+
+
 def render(c, out, result, history, base):
     """Build the report in memory for publication or a read-only comparison."""
     tables = {}
@@ -140,6 +188,34 @@ def render(c, out, result, history, base):
     <p>{fmt(c["basis"])}</p><p>{fmt(result["scope"])}</p></article>"""
     ]
     html.append(search_section(c, history))
+    plan = review_plan(c)
+    tables["verification-plan.csv"] = plan
+    html.extend(
+        [
+            "<h2>Calculation basis</h2>",
+            table(
+                [
+                    dict(
+                        criterion=r["id"],
+                        expression=r["expr"],
+                        unit=r["unit"],
+                        limit=r["limit"],
+                        rule=r["op"],
+                    )
+                    for phase in ("screen", "validation")
+                    for r in c.get(phase, {}).get("requirements", [])
+                ]
+            ),
+            '<p><a href="verification-plan.csv">Download checks by load</a> · <a href="case.json">Full model inputs</a></p>',
+            "<p>Plan each independent check using the applicable instrument, revision, uncertainty, witness and measurement record. Physical checks remain open.</p>",
+        ]
+    )
+    if c.get("definitions"):
+        html.append(
+            table(
+                [dict(variable=k, expression=v[0], unit=v[1]) for k, v in c["definitions"].items()]
+            )
+        )
     if a:
         folder = out / a["folder"]
         html.append(f"<h2>Selected configuration {a['id']}</h2>")
@@ -166,9 +242,10 @@ def render(c, out, result, history, base):
         html += ["<h2>Acceptance by load case</h2>", table(checks)]
         from selected_checks import artifacts
 
+        html.append(evidence_section(c, folder))
         links = artifacts(c, folder)
         if links:
-            html.append("<h2>Component and service evidence</h2><ul>")
+            html.append("<h2>Analysis files</h2><ul>")
             html.extend(
                 f'<li><a href="{fmt(path)}">{fmt(label)}</a></li>' for label, path in links.items()
             )

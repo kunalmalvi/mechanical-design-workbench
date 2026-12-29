@@ -1,0 +1,136 @@
+{
+  "machine": "Bearing replacement review",
+  "revision": "01",
+  "component": "SEAT20",
+  "component_revision": "A",
+  "configuration": "radial only",
+  "basis": "Published NSK data with illustrative requirements. Nominal seat, bilateral non-contact seals, C3 and grease speed. Basic ball bearing rating life per constant load. No claim of final fit, interchangeability or lubricant life.",
+  "parameters": {},
+  "constants": {
+    "seat": [
+      20,
+      "mm"
+    ],
+    "pocket": [
+      47,
+      "mm"
+    ],
+    "seatWidth": [
+      14,
+      "mm"
+    ],
+    "peak": [
+      2400,
+      "N"
+    ],
+    "revCount": [
+      1000000,
+      "revolution"
+    ]
+  },
+  "catalog_file": "bearing-catalog.json",
+  "catalog_issue": "NSK-web-2026-12-29",
+  "choices": [
+    {
+      "id": "b",
+      "allow": [
+        "NSK6205VVC3",
+        "NSK6204DDUCM",
+        "NSK6204VVC3"
+      ],
+      "basis": [
+        "published"
+      ]
+    }
+  ],
+  "loads": {
+    "rated": {
+      "radial": [
+        600,
+        "N"
+      ],
+      "speed": [
+        12000,
+        "rpm"
+      ]
+    },
+    "lowSpeed": {
+      "radial": [
+        900,
+        "N"
+      ],
+      "speed": [
+        4000,
+        "rpm"
+      ]
+    }
+  },
+  "screen": {
+    "requirements": [
+      {
+        "id": "shaftSeat",
+        "expr": "abs(b_bore-seat)",
+        "unit": "mm",
+        "op": "<=",
+        "limit": 0
+      },
+      {
+        "id": "housing",
+        "expr": "abs(b_diameter-pocket)",
+        "unit": "mm",
+        "op": "<=",
+        "limit": 0
+      },
+      {
+        "id": "axial",
+        "expr": "abs(b_width-seatWidth)",
+        "unit": "mm",
+        "op": "<=",
+        "limit": 0
+      },
+      {
+        "id": "clearanceClass",
+        "expr": "b_C3",
+        "unit": "1",
+        "op": ">=",
+        "limit": 1
+      },
+      {
+        "id": "seal",
+        "expr": "b_noncontactBoth",
+        "unit": "1",
+        "op": ">=",
+        "limit": 1
+      },
+      {
+        "id": "speedLimit",
+        "expr": "speed/b_greaseLimit",
+        "unit": "1",
+        "op": "<=",
+        "limit": 1
+      },
+      {
+        "id": "staticReserve",
+        "expr": "b_static/peak",
+        "unit": "1",
+        "op": ">=",
+        "limit": 2
+      },
+      {
+        "id": "basicLife",
+        "expr": "(b_dynamic/radial)**3*revCount/speed",
+        "unit": "h",
+        "op": ">=",
+        "limit": 12000
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "longestLife",
+      "expr": "(b_dynamic/radial)**3*revCount/speed",
+      "sense": "max",
+      "unit": "h"
+    }
+  ]
+}

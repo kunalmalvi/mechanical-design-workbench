@@ -5,6 +5,10 @@ from collections import defaultdict
 from caseio import check, count, scalar, sha
 
 METHODS = {
+    "variation": ["bounds.csv", "sensitivity.csv"],
+    "route": ["route.csv"],
+    "component": ["capacity.csv"],
+    "convergence": ["refinement.csv", "trends.csv", "boundary_drift.csv"],
     "transmission": ["shafts.csv", "bearings.csv", "interfaces.csv", "bolt_sites.csv"],
     "loadpath": ["interfaces.csv", "bolt_sites.csv"],
     "plate": ["detail.pdf", "holes.csv", "rules.csv", "profile.dxf"],

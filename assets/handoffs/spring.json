@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "metric": "nominal",
+      "method": "reference",
+      "basis": "30 and 45 N divided by G d^4 / (8 D^3 n) at 2 mm wire, 12 mm coil, 8 active turns and 79000 MPa",
+      "tolerance": 1e-07,
+      "values": {
+        "light": [
+          2.6248101265822785,
+          "mm"
+        ],
+        "full": [
+          3.9372151898734176,
+          "mm"
+        ]
+      }
+    }
+  ]
+}

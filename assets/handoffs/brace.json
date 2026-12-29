@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "metric": "reserve",
+      "method": "reference",
+      "basis": "Twice applied load divided by Euler capacity at 1728 mm^4, 800.5 mm pinned length and 200 GPa",
+      "tolerance": 1e-07,
+      "values": {
+        "service": [
+          0.6763191646698536,
+          "1"
+        ],
+        "peak": [
+          0.9393321731525746,
+          "1"
+        ]
+      }
+    }
+  ]
+}

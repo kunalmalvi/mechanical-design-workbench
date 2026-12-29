@@ -43,9 +43,11 @@ Run `verify` with `--details` on the original case and the completed folder. Add
 3. Open `search/ID/selection.json` and the relevant `checks.csv`. If a solver stopped before evaluating the requirements, read that load's `input.json` and `output.json`. A missing value in that row carries no numeric meaning.
 4. If `selected_rank` is null, there is no selected objective value. Review the limiting checks before revising the allowed options. A verification error has no usable decision.
 
-Replay resolves the input grid and catalogue, binds each executed analysis to its inputs, recomputes requirements and objectives from recorded values, and checks the ranked attempts, repeat, shortlist, summaries and report. It recalculates load paths and transmissions, reconciles part quantities and mass, rechecks both sets of interface measurements, reapplies machining rules and checks service distance samples. For other adapters it uses the saved solver output.
+Replay resolves the input grid and catalogue, binds each executed analysis to its inputs, recomputes requirements and objectives from recorded values, and checks the ranked attempts, repeat, shortlist, summaries and report. It recalculates load paths and transmissions, reconciles part quantities and mass, rechecks both sets of interface measurements, reapplies machining rules and checks service distance samples. It reruns the [component, route and variation calculations](robust-design.md) and checks their exported tables. For mesh studies it rechecks saved grid inputs, recorded equilibrium or flow checks, trends, any references and declared boundary limits. It does not reconstruct the mesh or solve the field equations again. For other adapters it uses the saved solver output.
 
 Replay uses the same decision logic as generation. A consistent record can still contain a bad model or an incorrect measurement. Keep a trusted receipt, inspect the source data and independently check a governing value. Rebuild in a new directory to rerun CAD or numerical simulations.
+
+Every search includes `verification-plan.csv` with one row per declared criterion and load, even for infeasible cases and phases that never ran. `UNREVIEWED` means that physical verification is outstanding. Keep a separate controlled copy to record test method, instrument, calibration, owner, result and disposition. Editing the original invalidates its receipt.
 
 ## Check a selected assembly
 

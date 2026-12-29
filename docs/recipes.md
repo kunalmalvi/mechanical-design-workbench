@@ -2,6 +2,27 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## What changes when parts vary?
+
+[Move the sliders](https://kunalmalvi.github.io/mechanical-design-workbench/#lab) in **Spring** or reproduce the full selection locally. These three studies use the core profile.
+
+```bash
+mkdir -p runs
+python scripts/machine.py run assets/cases/design-spring.json runs/return --details
+python scripts/machine.py run assets/cases/design-brace.json runs/brace --details
+python scripts/machine.py run assets/cases/design-bearing.json runs/bearing --details
+```
+
+Retain each `manifest_sha256` separately. Verify each result with its own value, for example `python scripts/machine.py verify assets/cases/design-spring.json runs/return --sha256 DIGEST --details`. Keep the [bearing records](../assets/cases/bearing-catalog.json) beside the input file.
+
+| Question | Where to look | Reproduction check |
+| --- | --- | --- |
+| What if the dimensions vary? | `runs/return/search/D0001/validation/full/scatter/bounds.csv` | At 45 N the 1.8 mm wire gives 6.001 mm nominal travel. The predicted upper bound of 6.675 mm exceeds 6.3 mm. The 2 mm wire has an upper bound of 4.355 mm. |
+| Can we make and assemble the part at this cost? | `runs/brace/search/D0004/screen/peak/operations/route.csv` | The 12 mm section with an 18 mm opening leaves 1 mm radial clearance. The assumed stage yields give 92.169% overall yield and about INR 209.04 per good unit. |
+| Will a nominally similar part work? | `runs/bearing/candidates.csv` | The selection is 6204VVC3. The same-size 6204DDUCM fails the example’s seal, clearance class and rated speed criteria. Verify the current supplier record before ordering. |
+
+Use the [method guide](../references/robust-design.md) to check the assumptions behind each decision. File paths above apply to the original inputs. After an edit, find the selected ID and earlier rejections in the new record. For a workspace run, `seed` also copies independent comparison values. Update those from a separate calculation whenever the basis changes.
+
 ## Choose components for a drive
 
 Run the [drive study](../assets/cases/design-drive.json) in either profile. Keep the [catalogue](../assets/cases/stage-catalog.json) beside the case. This teaching dataset uses illustrative matched sets and prices. It contains no vendor recommendation.

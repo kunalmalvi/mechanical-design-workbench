@@ -1,0 +1,128 @@
+{
+  "issue": "NSK-web-2026-12-29",
+  "items": [
+    {
+      "id": "NSK6204VVC3",
+      "manufacturer": "NSK",
+      "mpn": "6204VVC3",
+      "source": "https://www.nsk.com/engineering/products/bearings/ball-bearings/deep-groove-ball-bearings/single-row-deep-groove-ball-bearings/6204vvc3-apn.html",
+      "basis": "published",
+      "data": {
+        "bore": [
+          20,
+          "mm"
+        ],
+        "diameter": [
+          47,
+          "mm"
+        ],
+        "width": [
+          14,
+          "mm"
+        ],
+        "dynamic": [
+          14100,
+          "N"
+        ],
+        "static": [
+          6600,
+          "N"
+        ],
+        "greaseLimit": [
+          17000,
+          "rpm"
+        ],
+        "C3": [
+          1,
+          "1"
+        ],
+        "noncontactBoth": [
+          1,
+          "1"
+        ]
+      }
+    },
+    {
+      "id": "NSK6204DDUCM",
+      "manufacturer": "NSK",
+      "mpn": "6204DDUCM",
+      "source": "https://www.nsk.com/engineering/products/bearings/ball-bearings/deep-groove-ball-bearings/single-row-deep-groove-ball-bearings/6204dducm-apn.html",
+      "basis": "published",
+      "data": {
+        "bore": [
+          20,
+          "mm"
+        ],
+        "diameter": [
+          47,
+          "mm"
+        ],
+        "width": [
+          14,
+          "mm"
+        ],
+        "dynamic": [
+          14100,
+          "N"
+        ],
+        "static": [
+          6600,
+          "N"
+        ],
+        "greaseLimit": [
+          11000,
+          "rpm"
+        ],
+        "C3": [
+          0,
+          "1"
+        ],
+        "noncontactBoth": [
+          0,
+          "1"
+        ]
+      }
+    },
+    {
+      "id": "NSK6205VVC3",
+      "manufacturer": "NSK",
+      "mpn": "6205VVC3",
+      "source": "https://www.nsk.com/engineering/products/bearings/ball-bearings/deep-groove-ball-bearings/single-row-deep-groove-ball-bearings/6205vvc3-apn.html",
+      "basis": "published",
+      "data": {
+        "bore": [
+          25,
+          "mm"
+        ],
+        "diameter": [
+          52,
+          "mm"
+        ],
+        "width": [
+          15,
+          "mm"
+        ],
+        "dynamic": [
+          15400,
+          "N"
+        ],
+        "static": [
+          7850,
+          "N"
+        ],
+        "greaseLimit": [
+          15000,
+          "rpm"
+        ],
+        "C3": [
+          1,
+          "1"
+        ],
+        "noncontactBoth": [
+          1,
+          "1"
+        ]
+      }
+    }
+  ]
+}

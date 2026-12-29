@@ -319,10 +319,10 @@
         <a class="back" href="#calculators">← Calculators</a>
         <h1>Interactive lab</h1>
         <p class="lead">
-          Try three worked examples. Move the sliders and watch which options still meet the limits.
+          Move a slider to see what still works, what fails and which limit decides the result.
         </p>
         <div class="pills" id="switch" role="group" aria-label="Select a calculation">
-          <button>Cooling</button><button>Fit</button><button>Strength</button>
+          <button>Cooling</button><button>Fit</button><button>Strength</button><button>Spring</button>
         </div>
         <div class="sheet">
           <div class="columns">
@@ -337,7 +337,10 @@
             </section>
             <section class="results">
               <div class="eyebrow">Selected option</div>
-              <div id="choice" aria-live="polite"></div>
+              <div aria-live="polite" aria-atomic="true">
+                <div id="choice"></div>
+                <p id="whyChoice"></p>
+              </div>
               <div class="data" tabindex="0" role="region" aria-label="Calculated options">
                 <table>
                   <thead>
@@ -395,8 +398,8 @@
             </p>
             <a
               class="btn primary"
-              href="https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.5.0/mechanical-design-workbench-skill-6.5.0.zip"
-              ><i data-icon="download"></i>Download skill · v6.5.0</a
+              href="https://github.com/kunalmalvi/mechanical-design-workbench/releases/latest"
+              ><i data-icon="download"></i>Find the latest skill ZIP</a
             >
             <p><a data-doc="docs/release.md#verify-signed-provenance">Verify your download →</a></p>
             <p><a data-doc="docs/agents.md#migrate-from-61">Updating from 6.1 →</a></p>
@@ -416,7 +419,7 @@
             </select>
             <pre id="command"></pre>
             <a
-              href="https://github.com/kunalmalvi/mechanical-design-workbench/releases/download/v6.5.0/mechanical-design-workbench-source-6.5.0.zip"
+              href="https://github.com/kunalmalvi/mechanical-design-workbench/releases/latest"
               >Get source ZIP ↗</a
             >
             · <a data-doc="docs/agents.md#connect-the-local-tool-server">Follow setup ↗</a>

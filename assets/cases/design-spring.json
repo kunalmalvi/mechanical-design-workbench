@@ -1,0 +1,211 @@
+{
+  "machine": "Guided return mechanism",
+  "component": "SPR01",
+  "component_revision": "A",
+  "revision": "01",
+  "configuration": "static",
+  "basis": "Sizing exercise. Fixed guide, round wire, eight active turns. Separate nominal stress and bounded travel checks. No endurance claim.",
+  "parameters": {
+    "wire": [
+      "mm",
+      1.8,
+      2,
+      2.2,
+      2.3,
+      2.4
+    ]
+  },
+  "constants": {
+    "wireTol": [
+      0.025,
+      "mm"
+    ]
+  },
+  "loads": {
+    "light": {
+      "force": [
+        30,
+        "N"
+      ]
+    },
+    "full": {
+      "force": [
+        45,
+        "N"
+      ]
+    }
+  },
+  "screen": {
+    "analyses": [
+      {
+        "id": "spring",
+        "solver": "component",
+        "case": {
+          "kind": "compression_spring",
+          "basis": "Illustrative guided spring drawing and assumed static allowables",
+          "wire_mm": {
+            "calc": "wire",
+            "unit": "mm"
+          },
+          "mean_diameter_mm": 12,
+          "active_turns": 8,
+          "G_MPa": 79000,
+          "free_mm": 42,
+          "solid_mm": {
+            "calc": "10*wire",
+            "unit": "mm"
+          },
+          "reserve_mm": 2,
+          "force_N": {
+            "calc": "force",
+            "unit": "N"
+          },
+          "allowable_MPa": 950,
+          "factor": 1.2
+        },
+        "read": {
+          "stroke": [
+            "deflection_mm",
+            "mm"
+          ],
+          "stress": [
+            "stress_ratio",
+            "1"
+          ]
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "capacity",
+        "expr": "stress",
+        "unit": "1",
+        "op": "<=",
+        "limit": 1
+      },
+      {
+        "id": "nominal",
+        "expr": "stroke",
+        "unit": "mm",
+        "op": "<=",
+        "limit": 6.3
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "stock",
+      "expr": "wire",
+      "unit": "mm",
+      "sense": "min"
+    },
+    {
+      "id": "returnTravel",
+      "expr": "stroke",
+      "unit": "mm",
+      "sense": "max"
+    }
+  ],
+  "validation": {
+    "analyses": [
+      {
+        "id": "scatter",
+        "solver": "variation",
+        "case": {
+          "basis": "Illustrative independent diameter, wire and modulus ranges. Force fixed within each load.",
+          "inputs": {
+            "w": {
+              "unit": "mm",
+              "nominal": {
+                "calc": "wire",
+                "unit": "mm"
+              },
+              "low": {
+                "calc": "wire-wireTol",
+                "unit": "mm"
+              },
+              "high": {
+                "calc": "wire+wireTol",
+                "unit": "mm"
+              }
+            },
+            "coil": {
+              "unit": "mm",
+              "nominal": 12,
+              "low": 11.9,
+              "high": 12.1
+            },
+            "modulus": {
+              "unit": "MPa",
+              "nominal": 79000,
+              "low": 77000,
+              "high": 81000
+            },
+            "load": {
+              "unit": "N",
+              "nominal": {
+                "calc": "force",
+                "unit": "N"
+              },
+              "low": {
+                "calc": "force",
+                "unit": "N"
+              },
+              "high": {
+                "calc": "force",
+                "unit": "N"
+              }
+            }
+          },
+          "responses": [
+            {
+              "id": "stroke",
+              "unit": "mm",
+              "expr": "64*load*coil**3/(modulus*w**4)",
+              "max": 6.3,
+              "min": 2
+            },
+            {
+              "id": "outside",
+              "unit": "mm",
+              "expr": "coil+w",
+              "max": 14.45
+            }
+          ],
+          "sampling": {
+            "distribution": "independent_uniform",
+            "seed": 7321,
+            "samples": 8192,
+            "confidence": 0.95
+          }
+        },
+        "read": {
+          "upper": [
+            "responses.stroke.upper",
+            "mm"
+          ],
+          "od": [
+            "responses.outside.upper",
+            "mm"
+          ]
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "travel",
+        "expr": "upper",
+        "unit": "mm",
+        "op": "<=",
+        "limit": 6.3
+      },
+      {
+        "id": "envelope",
+        "expr": "od",
+        "unit": "mm",
+        "op": "<=",
+        "limit": 14.45
+      }
+    ]
+  }
+}

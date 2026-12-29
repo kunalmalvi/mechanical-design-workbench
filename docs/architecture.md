@@ -39,6 +39,8 @@ After lexicographic sorting, one objective requires retaining only the initial t
 
 [Material reconciliation](../scripts/assembly_records.py) uses the recorded volume of each positioned occurrence. A part with no mass basis keeps total mass unknown. [Component checks](../scripts/selected_checks.py) recalculate supported analytical loads and replay recorded manufacturing rules and service sampling. A new native simulation or independent measurement requires a separate run. See [verification scope](../references/operations.md#replay-a-decision).
 
+[Variation](../scripts/variation.py) evaluates a restricted expression tree over intervals, nominal values and optional joint samples. [Component](../scripts/component.py) and [route](../scripts/route.py) share the same study interface. Replay calls these calculations without a writer and compares the returned values and CSV records. [Refinement](../scripts/convergence.py) has a separate read-only path. It checks saved model parameters, physical consistency and grid trends without running meshing or field solvers. [Regression tests](../tests/test_robustness.py) cover the independent equations and inconsistent records. A successful replay cannot establish the validity of the underlying model.
+
 ## Data and decision model
 
 The [study schema](../assets/schemas/design.schema.json) checks structure. Runtime validation handles formulas, quantities, solver fields and allowed combinations. The number of candidate designs multiplied by the number of load cases is limited to 5,000 per batch. The search ranks enumerated designs by objectives in order. A finite grid cannot establish a global optimum over a continuous domain.

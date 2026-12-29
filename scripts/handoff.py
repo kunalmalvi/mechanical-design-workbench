@@ -65,6 +65,7 @@ def prepare(root, run):
     links = {
         "Simulation and design report": "study/report.html",
         "All candidates": "study/candidates.csv",
+        "Verification plan": "study/verification-plan.csv",
         "Editable study": "inputs/case.json",
         "Solver manifest": "study/manifest.json",
     }

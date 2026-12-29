@@ -1,5 +1,14 @@
 # Change history
 
+## 6.6.0
+
+- Check complete input ranges, identify influential dimensions and estimate joint yield with reproducible samples. A favorable sample cannot waive a failed range check.
+- Add five component calculations and an ordered manufacturing route with allowances, tool access, stage yields and cost per good unit. Try the spring, brace and bearing substitution studies.
+- Explain limiting conditions in the [interactive lab](https://kunalmalvi.github.io/mechanical-design-workbench/#lab). Adjust the force and wire tolerance to see the spring selection change.
+- Check mesh trends and saved physics evidence, track structural boundary drift and require a flow extrapolation limit when specified. Compare calibration against held-out loads with explicit measurement uncertainty.
+- Preserve nominal dimensions paired with tolerances in a brief. Distinguish prices, sample counts, seeds and percentages.
+- Include a verification plan for every search, strengthen replay and add 23 regression tests. Read the [method guide](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.6.0/references/robust-design.md) and [upgrade notes](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.6.0/docs/release.md#upgrading-from-65). Preserve old runs with their original software.
+
 ## 6.5.0
 
 - Explain the choice in the study report, workspace handoff and agent response. Inspect objective priority, rank after screening, rejection stage and the first higher-ranked failures.

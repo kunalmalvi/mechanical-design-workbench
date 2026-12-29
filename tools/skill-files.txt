@@ -4,6 +4,7 @@ agents/openai.yaml
 assets/cases/align.json
 assets/cases/bar.json
 assets/cases/beam.json
+assets/cases/bearing-catalog.json
 assets/cases/bending.json
 assets/cases/cavity/0/U
 assets/cases/cavity/0/p
@@ -20,6 +21,8 @@ assets/cases/contact.json
 assets/cases/coupon.json
 assets/cases/design-access.json
 assets/cases/design-actuator.json
+assets/cases/design-bearing.json
+assets/cases/design-brace.json
 assets/cases/design-cam.json
 assets/cases/design-channel.json
 assets/cases/design-drive.json
@@ -29,6 +32,7 @@ assets/cases/design-link.json
 assets/cases/design-panel.json
 assets/cases/design-pattern.json
 assets/cases/design-sources.json
+assets/cases/design-spring.json
 assets/cases/design-stand.json
 assets/cases/design-thermal.json
 assets/cases/fatigue.json
@@ -63,11 +67,14 @@ assets/cases/twin.json
 assets/cases/viewer.json
 assets/cases/wireline.json
 assets/handoffs/access.json
+assets/handoffs/bearing.json
+assets/handoffs/brace.json
 assets/handoffs/drive.json
 assets/handoffs/fit.json
 assets/handoffs/link.json
 assets/handoffs/panel.json
 assets/handoffs/pattern.json
+assets/handoffs/spring.json
 assets/handoffs/thermal.json
 assets/icon.svg
 assets/mcp.in
@@ -90,6 +97,7 @@ references/manufacturing.md
 references/operations.md
 references/plc.md
 references/project.md
+references/robust-design.md
 references/systems.md
 references/toolchain.md
 references/verification.md
@@ -108,6 +116,7 @@ scripts/capability.py
 scripts/caseio.py
 scripts/change.py
 scripts/commission.py
+scripts/component.py
 scripts/condition.py
 scripts/convergence.py
 scripts/cutcheck.py
@@ -160,6 +169,7 @@ scripts/reconcile.py
 scripts/reliability.py
 scripts/review.py
 scripts/robot.py
+scripts/route.py
 scripts/runcheck.py
 scripts/selected_checks.py
 scripts/service.py
@@ -181,6 +191,7 @@ scripts/topology.py
 scripts/transmission.py
 scripts/twin.py
 scripts/units.py
+scripts/variation.py
 scripts/viewer.py
 scripts/wireline.py
 scripts/workbench.py
