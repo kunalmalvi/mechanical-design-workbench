@@ -90,7 +90,7 @@ class Robust(unittest.TestCase):
                 k = h * (0.98 if scenario["factor_loss"] == "adverse" else 1)
                 self.assertAlmostEqual(float(check["actual"]), temp(k, t), places=9)
         item = next(row for row in self.rows("robustness.csv") if row["candidate"] == "D0003")
-        self.assertAlmostEqual(float(item["nominal_margin"]), 0.90865518)
+        self.assertAlmostEqual(float(item["original_duty_margin"]), 0.90865518)
         self.assertAlmostEqual(float(item["worst_margin"]), -0.26746160)
         self.assertEqual(item["combined_only"], "True")
         self.assertEqual(r["details"]["governing"][0]["loads"], [item["worst_load"]])
@@ -328,6 +328,9 @@ class Robust(unittest.TestCase):
         p = workbench.plan(self.root, "multi")
         r = workbench.solve(self.root, "multi", p["input_sha256"])
         self.assertFalse(r["review"]["holds"])
+        review = (self.root / r["entry"]).read_text(encoding="utf8")
+        self.assertIn("Margins across operating conditions", review)
+        self.assertIn("S00008", review)
         checks = runcheck.rows(self.root / "runs/multi" / r["run_id"] / "review/cross-checks.csv")
         self.assertEqual(len(checks), 8)
         self.assertTrue(all(x["passed"] == "True" for x in checks))
@@ -343,6 +346,7 @@ class Robust(unittest.TestCase):
         self.assertEqual(choices[2]["screen_rank"], "")
         self.assertAlmostEqual(float(choices[2]["nominal_objective_coolest"]), temp(2, 42))
         self.assertEqual(choices[3]["screen_rank"], "1")
+        self.assertEqual(choices[3]["comparison"], "FIRST_ACROSS_CONDITIONS")
 
     def test_multiple_levels_and_scaled_output(self):
         c = robust()

@@ -242,7 +242,30 @@ def prepare(root, run):
     if attention:
         page += f"<p>{attention} local formula responses need review. Inspect slopes, domains and saturation in the response table.</p>"
     if grid:
-        page += f"<h2>Operating variation</h2><p>{grid['loads']} conditions per option. {grid['combined_failures']} governing failures appeared only in combination. {grid['unreached']} blocked and {grid['downstream_not_run']} later conditions untested. {escape(grid['scope'])}</p>"
+        from runcheck import rows
+
+        page += f"""<h2>Operating variation</h2>
+        <p>First after screening · Original duties <b>{escape(grid["nominal_screen_first"] or "none")}</b> · All included conditions <b>{escape(grid["robust_screen_first"] or "none")}</b></p>
+        <p>{grid["loads"]} conditions per option · {grid["unreached"]} blocked · {grid["downstream_not_run"]} later checks not attempted</p>
+        <p>Failures seen only when factors coincide at the governing duty · {grid["combined_failures"]}</p>
+        <p>{escape(grid["scope"])}</p>"""
+        comparisons = [
+            dict(
+                candidate=row["candidate"],
+                requirement=row["requirement"],
+                unit=row["unit"],
+                original_duty=row["original_duty"],
+                original_duty_margin=row["original_duty_margin"],
+                worst_load=row["worst_load"],
+                worst_margin=row["worst_margin"],
+                complete=row["complete"],
+            )
+            for row in rows(study / "robustness.csv")
+            if row["candidate"] == run["selected"] or row["combined_only"] == "True"
+        ]
+        if comparisons:
+            page += table("Margins across operating conditions", comparisons[:30])
+            page += "<p>Both margins include any requirement allowance. See robustness.csv for all comparisons. In Governing loads, nominal margin is the reserve before the allowance at that same load.</p>"
     search = run["details"]["search"]
     page += "<h2>Choice of design</h2><p>" + escape(search["explanation"]) + "</p>"
     if run["checked"]:

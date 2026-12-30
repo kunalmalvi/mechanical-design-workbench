@@ -240,8 +240,9 @@ def render(c, out, result, history, base, gates, probes, model_checks, robust=No
         html.append(f"""<h2>Combined operating conditions</h2>
         <p>First after screening · Original duties <strong>{fmt(summary["nominal_screen_first"] or "none")}</strong> · All included conditions <strong>{fmt(summary["robust_screen_first"] or "none")}</strong>. Assembly and later checks can change this order.</p>
         <p>{summary["loads"]} conditions per option · {summary["excluded_loads"]} excluded · {summary["screened"]} screening attempts · {summary["unreached"]} blocked · {summary["downstream_not_run"]} later checks not attempted</p>
-        <p>{summary["combined_failures"]} worst requirement failures occurred only in combinations at the governing duty. {summary["scope"]}</p>
-        <p>Nominal margin uses the original duties. Both margins include any requirement allowance. A blank margin is unavailable.</p>""")
+        <p>Failures seen only when factors coincide at the governing duty · {summary["combined_failures"]}</p>
+        <p>{summary["scope"]}</p>
+        <p>Original duty margin covers the base loads. Worst margin covers every assessed condition. Both include any requirement allowance. A blank margin is unavailable.</p>""")
         html.append(
             "<p>"
             + " · ".join(f'<a href="{path}">{path}</a>' for path in summary["evidence"])

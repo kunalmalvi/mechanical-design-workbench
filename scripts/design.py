@@ -643,7 +643,7 @@ def explore(c, out, base, records):
                 total_mass_kg=cad["total_mass_kg"],
                 unweighed=cad["unweighed"],
             )
-        row["comparison"] = "NOMINAL_FIRST"
+        row["comparison"] = "FIRST_ACROSS_CONDITIONS" if records.robust else "NOMINAL_FIRST"
         comparison.worst = worst
         winner = (
             row,
