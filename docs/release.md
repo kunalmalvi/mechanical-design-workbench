@@ -2,6 +2,12 @@
 
 Use this procedure to distribute a tested revision to a controlled engineering workspace. Assign separate responsibility for product acceptance, physical validation and manufacturing authorization.
 
+## Upgrading from 6.12
+
+Retain the original runtime and receipts. Renew implementation contracts and replan active studies before regenerating evidence in fresh directories. Existing cases continue using their declared loads. The optional `robustness` block expands physical conditions. Reconcile any older allowances against the physical inputs to avoid double counting. Plan the full workload before running CAD or simulations.
+
+Test the [combined cooling study](recipes.md#when-two-small-changes-coincide). Expect 40 candidate and condition pairs, one combined failure and D0004 selected. For manual reference tables supply a value and unit for every included condition. Archive the four additional evidence tables. Updated integrations should follow the load IDs in `conditions.csv` and the assembly paths in `scenarios.csv`.
+
 ## Upgrading from 6.11
 
 Preserve prior cases, receipts and their original runtime. Rebuild active studies in fresh directories and renew implementation contracts or host approvals that use the changed digest. Read CSV records by header. New objective bounds, domains and references are optional. Existing balances now run for every reached candidate and load in their phase. Inspect previously rejected alternatives before reusing an earlier recommendation.
@@ -81,12 +87,12 @@ Open [GitHub Releases](https://github.com/kunalmalvi/mechanical-design-workbench
 
 | File | Use |
 | --- | --- |
-| `mechanical-design-workbench-skill-6.12.0.zip` | Extract the skill folder into an [agent's discovery directory](agents.md#add-the-skill-to-another-project). |
-| `mechanical-design-workbench-source-6.12.0.zip` | Set up a development environment or use the project installer. |
+| `mechanical-design-workbench-skill-6.13.0.zip` | Extract the skill folder into an [agent's discovery directory](agents.md#add-the-skill-to-another-project). |
+| `mechanical-design-workbench-source-6.13.0.zip` | Set up a development environment or use the project installer. |
 | `release.json` | Check the source tree, member hashes and runtime profiles. |
 | `SHA256SUMS` | Check both ZIPs and the inventory for changes. |
 
-Run `sha256sum -c SHA256SUMS` in that folder. Expect three `OK` results. Compare the hashes with a separately trusted record when authenticity matters. Match the `source_tree` field to `git rev-parse 'v6.12.0^{tree}'` in a verified checkout with tags. Use the matching version throughout.
+Run `sha256sum -c SHA256SUMS` in that folder. Expect three `OK` results. Compare the hashes with a separately trusted record when authenticity matters. Match the `source_tree` field to `git rev-parse 'v6.13.0^{tree}'` in a verified checkout with tags. Use the matching version throughout.
 
 ## Verify signed provenance
 
@@ -94,10 +100,10 @@ Starting with 6.2.0, the publication workflow uses GitHub artifact attestations 
 
 ```bash
 repo=kunalmalvi/mechanical-design-workbench
-for f in mechanical-design-workbench-{skill,source}-6.12.0.zip SHA256SUMS release.json; do
+for f in mechanical-design-workbench-{skill,source}-6.13.0.zip SHA256SUMS release.json; do
   gh attestation verify "$f" -R "$repo" || exit 1
 done
-gh attestation verify oci://ghcr.io/kunalmalvi/mechanical-design-workbench:6.12.0 -R "$repo"
+gh attestation verify oci://ghcr.io/kunalmalvi/mechanical-design-workbench:6.13.0 -R "$repo"
 ```
 
 For controlled installations substitute the digest from the release notes for the Docker tag. Review the [publication workflow](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/publish.yml), the linked verification run and the release tree. GitHub-generated source archives are outside this procedure. See the [verification reference](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).
@@ -109,7 +115,7 @@ The [GitHub Container Registry package](https://github.com/kunalmalvi/mechanical
 Run these commands in Bash on Linux from a writable directory. The bind mount keeps your report after the container exits.
 
 ```bash
-image=ghcr.io/kunalmalvi/mechanical-design-workbench:6.12.0
+image=ghcr.io/kunalmalvi/mechanical-design-workbench:6.13.0
 docker pull "$image"
 docker run --rm --network none "$image" doctor
 out=$(mktemp -d "$PWD/study.XXXXXXXX")

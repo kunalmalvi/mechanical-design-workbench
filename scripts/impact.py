@@ -6,6 +6,7 @@ from caseio import load
 ACTIONS = {
     "identity": "Confirm effectivity, approvals and superseded records",
     "parameter": "Recheck downstream dimensions and purchased items",
+    "condition": "Recheck joint variation, exclusions and worst-case margins",
     "load": "Revisit duty assumptions, durability and acceptance test conditions",
     "source": "Confirm supplier revision, qualification and substitution limits",
     "dependency": "Review the changed input file and regenerate its dependent records",
@@ -46,6 +47,15 @@ def evidence(root, case, selection, manifest):
             with (root / file).open(encoding="utf-8-sig", newline="") as fp:
                 for row in csv.DictReader(fp):
                     add(domain, "/".join(row[k] for k in keys), row)
+    labels = list(case["loads"])
+    if "robustness" in case:
+        add("condition", "plan", case["robustness"])
+        labels = []
+        with (root / "conditions.csv").open(encoding="utf-8-sig", newline="") as stream:
+            for row in csv.DictReader(stream):
+                add("condition", row["load"], row)
+                if not row["exclusion"]:
+                    labels.append(row["load"])
     folder = root / selection["folder"]
     if "assembly" in selection:
         model = load(folder / "assembly/model.json")
@@ -63,7 +73,7 @@ def evidence(root, case, selection, manifest):
             add("tooling", row["part"] + "/" + row["id"], row)
     for phase in ("screen", "validation"):
         for analysis in case.get(phase, {}).get("analyses", []):
-            for label in case["loads"]:
+            for label in labels:
                 path = folder / phase / label / analysis["id"]
                 if (path / "input.json").is_file():
                     domain = (

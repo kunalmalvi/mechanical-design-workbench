@@ -7,6 +7,7 @@
   "dependentRequired":{"catalog_file":["choices","catalog_issue"],"choices":["catalog_file","catalog_issue"],"catalog_issue":["choices","catalog_file"]},
   "properties":{
     "integrity":{"$ref":"#/$defs/integrity"},
+    "robustness":{"$ref":"#/$defs/robustness"},
     "machine":{"$ref":"#/$defs/text"},"component":{"$ref":"#/$defs/text"},"revision":{"$ref":"#/$defs/text"},
     "component_revision":{"$ref":"#/$defs/text"},"configuration":{"$ref":"#/$defs/text"},"basis":{"$ref":"#/$defs/text"},
     "parameters":{"type":"object","additionalProperties":{"type":"array","minItems":2,"prefixItems":[{"$ref":"#/$defs/text"}],"items":{"type":"number"}}},
@@ -23,6 +24,33 @@
     }}
   },
   "$defs":{
+    "robustness":{
+      "type":"object","additionalProperties":false,"required":["factors"],"properties":{
+        "budget":{"type":"integer","minimum":1,"maximum":5000},
+        "factors":{"type":"array","minItems":1,"maxItems":12,"items":{"$ref":"#/$defs/factor"}},
+        "exclude":{"type":"array","minItems":1,"maxItems":64,"items":{
+          "type":"object","additionalProperties":false,"required":["when","basis"],"properties":{
+            "when":{"type":"object","minProperties":2,"additionalProperties":{"$ref":"#/$defs/text"}},
+            "basis":{"$ref":"#/$defs/text"}
+          }
+        }}
+      }
+    },
+    "factor":{
+      "type":"object","additionalProperties":false,"required":["id","basis","levels"],"properties":{
+        "id":{"$ref":"#/$defs/text"},"basis":{"$ref":"#/$defs/text"},
+        "subdivisions":{"type":"integer","minimum":1,"maximum":32},
+        "levels":{"type":"object","minProperties":1,"maxProperties":32,"additionalProperties":{
+          "type":"object","minProperties":1,"additionalProperties":{
+            "type":"object","minProperties":1,"maxProperties":1,"additionalProperties":false,
+            "properties":{
+              "scale":{"type":"number"},
+              "add":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[{"type":"number"},{"$ref":"#/$defs/text"}]}
+            }
+          }
+        }}
+      }
+    },
     "integrity":{
       "type":"object","additionalProperties":false,"minProperties":1,
       "properties":{

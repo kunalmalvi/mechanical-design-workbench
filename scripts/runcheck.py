@@ -9,6 +9,7 @@ from pathlib import Path
 from caseio import check, count, dependencies, inventory, load, scalar, script_files, sha
 from identity import contract, validate
 from selected_checks import table, artifacts
+import robustness
 
 SOLVER = Path(__file__).resolve().with_name("design.py")
 
@@ -38,7 +39,7 @@ def measurements(path, phase, case):
 
     specs = case[phase]["requirements"]
     criteria = {r["id"]: r for r in specs}
-    expected = {(k, key) for k in case["loads"] for key in criteria}
+    expected = {(k, key) for k in robustness.Grid(case).points for key in criteria}
     data = rows(path)
     check(
         expected and len(criteria) == len(specs) and len(data) == len(expected),
@@ -99,7 +100,7 @@ def summarize(case, result, options, checks):
         scope=result["scope"],
         search=search_summary(case, options),
         coverage=coverage(case),
-        loads=list(case["loads"]),
+        loads=list(robustness.Grid(case).points),
         rejected=len(rejected),
         screened_only=sum(row["status"] == "SCREENED" for row in options),
         rejection_examples=[dict(id=row["id"], reasons=row["reasons"]) for row in rejected[:3]],
@@ -108,6 +109,8 @@ def summarize(case, result, options, checks):
         evidence=files,
     )
     summary["integrity"] = result["integrity"]
+    for path in result["integrity"].get("robustness", {}).get("evidence", []):
+        files[path.split(".")[0]] = path
     if result["integrity"]["checks"]:
         files["model_checks"] = "model-checks.csv"
     files["requirement_trace"] = "requirement-trace.csv"
@@ -342,6 +345,11 @@ class Replay:
             service_evidence(params, r, location, assembly)
         return r
 
+    def reuse(self, solver, params, location, assembly, source):
+        result = self.analysis(solver, params, location, assembly)
+        check(exact(result, load(source / "output.json")), "reused solver result changed")
+        return result
+
     def checks(self, folder, values):
         if values:
             table(folder / "checks.csv", values)
@@ -353,7 +361,7 @@ class Replay:
         check(exact(load(folder / "model.json"), model), f"resolved model mismatch at {folder}")
         cad = load(folder / "output.json")
         interfaces = verify_interfaces(folder, model, cad, allow_rejected=True)
-        if folder.parent.parent.name != "challenges":
+        if folder.parent.parent.name not in ("challenges", "variants"):
             self.interfaces = interfaces
         return cad
 
@@ -392,6 +400,7 @@ def replay_search(folder, case, result, source_dir):
         backend.gates,
         backend.probes,
         backend.model_checks,
+        backend.robust,
     )
     for filename in (
         "decision.csv",
@@ -403,6 +412,7 @@ def replay_search(folder, case, result, source_dir):
         "requirement-probes.csv",
         "model-checks.csv",
         "redesign.csv",
+        *robustness.TABLES,
     ):
         if filename in tables:
             table(folder / filename, tables[filename])
@@ -464,6 +474,7 @@ def decision(folder, case, result, details=None, *, source_dir=None):
         "wrong trial parameters",
     )
     declared = {}
+    labels = robustness.Grid(case).points
     actuals = {}
     combined = []
     for phase in ("screen", "validation"):
@@ -476,7 +487,7 @@ def decision(folder, case, result, details=None, *, source_dir=None):
             check(key not in declared, "duplicate criterion")
             declared[key] = r["unit"]
             fn = min if r["op"] == ">=" else max
-            actuals[key] = fn(values[load_name, key] for load_name in case["loads"])
+            actuals[key] = fn(values[load_name, key] for load_name in labels)
         if phase == "screen":
             _, repeat = measurements(trial / "repeat/screen/checks.csv", phase, case)
             check(
@@ -492,7 +503,7 @@ def decision(folder, case, result, details=None, *, source_dir=None):
     )
     check(rows(folder / "requirements.csv") == combined, "requirements summary differs")
     interfaces = replay_search(folder, case, result, source_dir)
-    proof = artifacts(case, trial)
+    proof = artifacts(case | dict(loads=labels), trial)
     if details is not None:
         details.update(summarize(case, result, options, combined))
         if proof:

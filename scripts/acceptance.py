@@ -94,7 +94,9 @@ def targets(a):
 
 
 def coverage(c):
-    return requirement_review.Review(c).analyze(targets)
+    import robustness
+
+    return robustness.preflight(c, requirement_review.Review(c).analyze(targets))
 
 
 def require_clear(c):

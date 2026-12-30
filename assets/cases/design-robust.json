@@ -1,0 +1,48 @@
+{
+  "machine": "Combined variation in enclosure cooling",
+  "revision": "01",
+  "component": "TA04",
+  "component_revision": "A",
+  "configuration": "joint thermal conditions",
+  "basis": "Numerical exercise. One-node periodic thermal balance with two duty phases. Lumped temperatures only. Variations are illustrative and independent.",
+  "parameters": {"conductance": ["W/K", 1, 1.5, 2, 3, 5]},
+  "constants": {"capacity": [240, "J/K"]},
+  "loads": {"shop": {"ambient": [25, "degC"]}, "hot": {"ambient": [42, "degC"]}},
+  "robustness": {
+    "budget": 40,
+    "factors": [
+      {
+        "id": "room",
+        "basis": "Exercise only. Both rooms can run 0.6 K warmer than their nominal conditions.",
+        "levels": {"warmer": {"ambient": {"add": [0.6, "K"]}}}
+      },
+      {
+        "id": "cooler",
+        "basis": "Exercise only. An independent 2 percent reduction in delivered conductance.",
+        "levels": {"reduced": {"conductance": {"scale": 0.98}}}
+      }
+    ]
+  },
+  "screen": {
+    "analyses": [
+      {
+        "id": "thermalCycle",
+        "solver": "thermal",
+        "case": {
+          "nodes": ["motor"],
+          "ambient_C": {"calc": "ambient", "unit": "degC"},
+          "capacitance_J_K": [{"calc": "capacity", "unit": "J/K"}],
+          "ambient_W_K": [{"calc": "conductance", "unit": "W/K"}],
+          "links": [],
+          "phases": [{"duration_s": 180, "heat_W": [75]}, {"duration_s": 90, "heat_W": [8]}]
+        },
+        "read": {"peak": ["peak_upper_bound_C.0", "degC"]}
+      }
+    ],
+    "requirements": [{"id": "hotspot", "expr": "peak", "unit": "degC", "op": "<=", "limit": 76}]
+  },
+  "objectives": [
+    {"id": "smallest", "expr": "conductance", "unit": "W/K", "sense": "min"},
+    {"id": "coolest", "expr": "peak", "unit": "degC", "sense": "min"}
+  ]
+}

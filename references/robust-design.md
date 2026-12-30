@@ -12,6 +12,81 @@ Use this guide when a nominal calculation gives the wrong decision once loads, d
 
 Use the core interpreter for the numerical examples. Structural meshing needs the engineering profile. For a standalone analysis, save the resolved inputs as JSON and run `python "$S/scripts/variation.py" case.json new-output`. Substitute `component.py` or `route.py` as needed. Inspect `result.json` and `verification_failures`. Inside a design study, use `solver`, `case` and `read` as in the examples. The design engine rejects a failed analysis even if the particular metric read by the caller meets its limit.
 
+## Combine operating and manufacturing variations
+
+Use a `robustness` study to answer a physical question such as “What if a warmer room coincides with degraded cooling?” Start with the [complete cooling case](../assets/cases/design-robust.json). Keep your base duties under `loads`. Add justified changes to the independent quantities that drive the model. The workbench includes the original inputs and every combination of the listed levels across factors and base loads. It applies all changes for a point before recalculating definitions, solver inputs, measured demands, ratings and objectives.
+
+```json
+{
+  "robustness": {
+    "budget": 40,
+    "factors": [
+      {
+        "id": "room",
+        "basis": "Exercise room rise across both duties",
+        "levels": {"warmer": {"ambient": {"add": [0.6, "K"]}}}
+      },
+      {
+        "id": "cooler",
+        "basis": "Illustrative conductance loss",
+        "levels": {"reduced": {"conductance": {"scale": 0.98}}}
+      }
+    ]
+  }
+}
+```
+
+Run `python scripts/machine.py preflight assets/cases/design-robust.json`. Here five designs × two duties × two room states × two cooler states give **40** candidate and condition pairs. Expect `coverage.robustness.loads` to be 8. Review `specification`, units, sources and any exclusions before approving the digest. A study with no `robustness` field uses its original loads.
+
+### Define the physical changes
+
+- Give each factor an ID, a specific `basis` and 1–32 named alternatives. Each factor has an automatic `nominal` level. A level can change one or more declared parameters, constants or load variables. All other inputs stay at baseline for that factor. Use a single factor for variables that move together. Alternative levels within it are mutually exclusive. Independent factors combine. Each input belongs to at most one factor.
+- `add` is a signed difference with a compatible unit, for example `{"add": [-100, "um"]}` on a dimension in millimetres. For Celsius temperatures supply differences in K. `scale` is a dimensionless multiplier relative to the original quantity. Scaling absolute °C is invalid. Choose a physically meaningful temperature origin. Resolve any model range restrictions before applying a change.
+- To vary a catalogue property, multiply it by a named independent factor in a definition and vary that input. Keep part identities and the purchased rating evidence intact. A manufacturing deviation affects the delivered dimension. The nominal parameter and the redesign edit penalty still identify the proposed drawing. For a fixed nominal price or order quantity, use a separate input that the deviation leaves unchanged.
+- Optional `subdivisions` from 1 to 32 inserts equally spaced points from nominal toward **each** level. With 2, a shift of 0.6 K is checked at 0, 0.3 and 0.6 K. Linked changes share the same fraction. The ledger names intermediate levels such as `warmer@1/2`. Repeat at finer resolution and compare the actual limiting values and locations when a response may turn inside the range.
+- Use up to 12 factors. The grid may have at most 5,000 conditions before exclusions. The default `budget` allows up to 5,000 included candidate and condition pairs. Lower this to bound screening work. It counts pairs, excluding repeat passes and extra analyses inside a pair. `ROBUST_BUDGET` holds the plan. Review a smaller grid or split into documented batches and reconcile every candidate across all required batches. Never treat a batch winner as a global decision.
+
+For example, these two quantities share one moving condition. Each stays nominal or both move as specified. This example describes deterministic dependence. A covariance matrix or production distribution requires separate evidence.
+
+```json
+{
+  "id": "toolSetting",
+  "basis": "Exercise only. Both cuts share the same signed tool offset.",
+  "levels": {
+    "high": {"bore": {"add": [10, "um"]}, "slot": {"add": [10, "um"]}},
+    "low": {"bore": {"add": [-10, "um"]}, "slot": {"add": [-10, "um"]}}
+  }
+}
+```
+
+An optional `exclude` list under `robustness` takes up to 64 rules. Each `when` matches at least two named non-nominal factor levels simultaneously. Other factors can take any state. A rule matches exact level names, including subdivision labels, and applies to every base duty. Preserve the physical basis and evidence. Exclude a combination only when it cannot occur. A rare or undesirable event can still be a required load. An example rule for separate factors called `mode` and `drive` follows.
+
+```json
+{
+  "when": {"mode": "transport", "drive": "coupled"},
+  "basis": "Exercise fixture physically removes the drive before entering transport mode."
+}
+```
+
+### Read the results
+
+| Evidence | How to use it |
+| --- | --- |
+| `conditions.csv` | Map each load ID to a base duty, levels and any exclusion. Original load IDs remain unchanged. Generated IDs depend on the case order. Compare physical conditions across revisions. |
+| `scenarios.csv` | Inspect effective varied inputs, solver reuse and the assembly path relative to the candidate. `BLOCKED` indicates that calculations stopped before reaching all checks. `NOT_RUN` identifies later stages the search never tried. |
+| `robustness.csv` | Compare remaining margins on original duties with the worst observed value under all included conditions. Both margins include the same requirement allowance. Read `complete` and assessment counts before relying on a margin. `combined_only` means the worst result failed while the original and all isolated changes passed for that requirement at the governing duty. |
+| `sensitivity.csv` | For one factor, hold the duty and other factors fixed and compare the available levels. The maximum high minus low across matched groups gives `span`. Use the two load IDs to inspect the actual inputs. Empty spans indicate no pair. Review missing samples. A span is specific to this response, range and grid. |
+| `candidates.csv` | Compare `nominal_screen_rank` and `nominal_objective_ID` with `screen_rank` and `objective_ID`. Both order passing options by the worst load per objective, in priority order. An early rank has no assembly or final approval meaning. |
+| `integrity.robustness` | Read first-place screen IDs, attempts, blocked conditions, downstream omissions, reuse counts and the number of new variant assemblies. Use the final `selected` field for the outcome. |
+
+All required conditions must pass. A robust screen rejection can eliminate a candidate that would pass every original duty. Expensive CAD and validation run for candidates reached by the search. When the resolved assembly changes, inspect `search/ID/variants/LOAD/assembly/`. Identical models within the candidate reuse geometry. The selected assembly link points to the nominal drawing configuration. The tested variants remain in the record.
+
+For supported deterministic numerical adapters the engine can reuse equal resolved inputs for the same analysis within one candidate and phase pass. Each load gets its own result files and fresh capacity, requirement and objective comparisons. The selected screen runs again with a fresh cache. Declared model checks run on every reached condition. Controlled challenges start from an original load. Replaying a study reconstructs scenario coverage, comparisons and the decision from the recorded evidence. Independent handoff checks need a result at every included load, including generated labels.
+
+### Limits of the evidence
+
+The guarantee covers only the named levels and sampled intermediate points under the declared models. An interior peak, unmodeled interaction, different tolerance or excluded combination can change the result. Use [interval enclosures](#bounds-and-sampling) when the equations permit them. Validate the controlling condition against a separate calculation, a refined model or a physical test. Keep `uncertainty` on requirements and objectives for separate justified allowances. Avoid counting the same physical variation twice. Do not infer yield, probability of failure or continuous certification from a finite grid.
+
 ## Bounds and sampling
 
 This standalone input asks whether the smallest gap meets 0.8 mm when dimensions come from drawings with different units.

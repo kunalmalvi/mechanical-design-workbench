@@ -41,6 +41,7 @@ async def exercise(project):
     )
     path.write_text(json.dumps(study))
     uncertain = wb.plan(workspace, "uncertain")["input_sha256"]
+    robust = wb.seed(workspace, "robust", "robust")["input_sha256"]
     for harness in ["codex", "claude", "cursor", "copilot"]:
         skill = Path(install(project, harness)["path"])
         config_text = config(
@@ -53,6 +54,7 @@ async def exercise(project):
                 "held=" + held,
                 "fault=" + fault,
                 "uncertain=" + uncertain,
+                "robust=" + robust,
             ],
         )
         if harness == "codex":
@@ -96,6 +98,7 @@ async def exercise(project):
                 "cooling",
                 "fault",
                 "held",
+                "robust",
                 "uncertain",
             ]
             assert (
@@ -142,6 +145,22 @@ async def exercise(project):
                 assert verified["review"]["integrity"]["failed"] == [
                     "AMBIGUOUS_RANKING"
                 ]
+                grid = await call("plan_study", study="robust")
+                assert grid["coverage"]["robustness"]["candidate_loads"] == 40
+                chosen = await call("run_study", study="robust", input_sha256=robust)
+                replay = await call(
+                    "verify_record",
+                    study="robust",
+                    run_id=chosen["run_id"],
+                    record_sha256=chosen["record_sha256"],
+                )
+                assert replay["selected"] == "D0004" and not replay["review"]["holds"]
+                stats = replay["review"]["integrity"]["robustness"]
+                assert (
+                    stats["nominal_screen_first"] == "D0003"
+                    and stats["combined_failures"] == 1
+                    and stats["screened"] == 40
+                )
             bad = await client.call_tool(
                 "run_study", dict(study="cooling", input_sha256="f" * 64)
             )

@@ -201,7 +201,7 @@ def evidence_section(c, folder):
     return "".join(body)
 
 
-def render(c, out, result, history, base, gates, probes, model_checks):
+def render(c, out, result, history, base, gates, probes, model_checks, robust=None):
     """Build the report in memory for publication or a read-only comparison."""
     tables = {}
     a = result["selected"]
@@ -209,6 +209,12 @@ def render(c, out, result, history, base, gates, probes, model_checks):
         "objective_" + o["id"]: f"objective {o['id']} ({o['unit']}, {o['sense']})"
         for o in c["objectives"]
     }
+    from acceptance import coverage
+
+    review = coverage(c)
+    if robust:
+        c = c | dict(loads=robust.grid.points)
+        tables.update({k: v for k, v in robust.tables.items() if v})
     title = fmt(c["machine"])
     style = """body{font:16px/1.5 system-ui;color:#162e40;margin:auto;max-width:1160px;padding:3vw}
     h1{font-size:clamp(26px,4vw,52px);line-height:1.1;margin:14px 0}
@@ -228,10 +234,27 @@ def render(c, out, result, history, base, gates, probes, model_checks):
     <p>{fmt(c["basis"])}</p><p>{fmt(result["scope"])}</p></article>"""
     ]
     html.append(search_section(c, history))
-    from acceptance import coverage
-
-    review = coverage(c)
     integrity = result["integrity"]
+    if robust:
+        summary = integrity["robustness"]
+        html.append(f"""<h2>Combined operating conditions</h2>
+        <p>First after screening · Original duties <strong>{fmt(summary["nominal_screen_first"] or "none")}</strong> · All included conditions <strong>{fmt(summary["robust_screen_first"] or "none")}</strong>. Assembly and later checks can change this order.</p>
+        <p>{summary["loads"]} conditions per option · {summary["excluded_loads"]} excluded · {summary["screened"]} screening attempts · {summary["unreached"]} blocked · {summary["downstream_not_run"]} later checks not attempted</p>
+        <p>{summary["combined_failures"]} worst requirement failures occurred only in combinations at the governing duty. {summary["scope"]}</p>
+        <p>Nominal margin uses the original duties. Both margins include any requirement allowance. A blank margin is unavailable.</p>""")
+        html.append(
+            "<p>"
+            + " · ".join(f'<a href="{path}">{path}</a>' for path in summary["evidence"])
+            + "</p>"
+        )
+        html.append(
+            table(sorted(tables["robustness.csv"], key=lambda r: not r["combined_only"])[:30])
+        )
+        if "sensitivity.csv" in tables:
+            html.append(
+                "<h3>Largest matched changes by factor</h3><p>Hold other factors and duty fixed. Compare spans only for the same requirement. Inspect the full tables for missing outputs.</p>"
+            )
+            html.append(table(tables["sensitivity.csv"][:20]))
     html.append("<h2>Model integrity</h2><p>" + fmt(integrity["state"].replace("_", " ")) + "</p>")
     rank = integrity["ranking"]
     html.append(
@@ -536,8 +559,8 @@ def render(c, out, result, history, base, gates, probes, model_checks):
     return "\n".join(html), tables
 
 
-def publish(c, out, result, history, base, gates, probes, model_checks):
-    page, tables = render(c, out, result, history, base, gates, probes, model_checks)
+def publish(c, out, result, history, base, gates, probes, model_checks, robust=None):
+    page, tables = render(c, out, result, history, base, gates, probes, model_checks, robust)
     for filename, rows in tables.items():
         output(out, filename, rows)
     (out / "report.html").write_text(page, encoding="utf-8")

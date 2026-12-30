@@ -50,6 +50,8 @@ Run `verify` with `--details` on the original case and the completed folder. Add
 
 Check [decision evidence](model-integrity.md#read-the-evidence) for failed or incomplete comparisons and possible rivals. Replay reproduces the model checks on every reached phase, the declared objective intervals, each decision to stop or run a later stage and the provisional candidate's controlled changes. A ranking hold alone can have no `model-checks.csv`.
 
+For [combined conditions](robust-design.md#combine-operating-and-manufacturing-variations), preserve `conditions.csv`, `scenarios.csv`, `robustness.csv` and `sensitivity.csv`. Replay reconstructs the included and excluded grid, nominal and varied screen ranks, matched comparisons, input reuse and variant assembly bindings. Inspect the scope of each adapter below.
+
 Replay resolves the input grid and catalogue, binds each executed analysis to its inputs, recomputes requirements and objectives from recorded values, and checks the ranked attempts, repeat, shortlist, summaries and report. It recalculates load paths and transmissions, reconciles part quantities and mass, rechecks both sets of interface measurements, reapplies machining rules and checks service distance samples. It reruns the [component, route and variation calculations](robust-design.md) and checks their exported tables. For mesh studies it rechecks saved grid inputs, recorded equilibrium or flow checks, trends, any references and declared boundary limits. It uses the recorded native mesh evidence. See the additional checks below.
 
 | Recorded method | What verification repeats, including rejected trials |

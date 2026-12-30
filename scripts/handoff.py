@@ -76,6 +76,10 @@ def prepare(root, run):
     if (study / "solver-checks.csv").is_file():
         links["Solver decisions and capacity checks"] = "study/solver-checks.csv"
     result["integrity"] = run["integrity"]
+    grid = run["integrity"].get("robustness")
+    if grid:
+        for path in grid["evidence"]:
+            links[path] = "study/" + path
     if (study / "model-checks.csv").is_file():
         links["Engineering model checks"] = "study/model-checks.csv"
     if run["status"] == "MODEL_REVIEW_REQUIRED":
@@ -237,6 +241,8 @@ def prepare(root, run):
     attention = run["requirement_probes"]["attention"]
     if attention:
         page += f"<p>{attention} local formula responses need review. Inspect slopes, domains and saturation in the response table.</p>"
+    if grid:
+        page += f"<h2>Operating variation</h2><p>{grid['loads']} conditions per option. {grid['combined_failures']} governing failures appeared only in combination. {grid['unreached']} blocked and {grid['downstream_not_run']} later conditions untested. {escape(grid['scope'])}</p>"
     search = run["details"]["search"]
     page += "<h2>Choice of design</h2><p>" + escape(search["explanation"]) + "</p>"
     if run["checked"]:

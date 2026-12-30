@@ -1,5 +1,12 @@
 # Change history
 
+## 6.13.0
+
+- Cross operating and manufacturing variations across the design grid. Support linked input changes, intermediate points, documented exclusions and explicit screening budgets.
+- Recompute physical inputs and changed assemblies. Reuse identical numerical inputs within a candidate pass, repeat the selected screen and check the full evidence on replay.
+- Compare original and varied screening ranks, trace combined failures and report matched sensitivity spans, blocked calculations and untested stages.
+- Add 26 regressions, a tested agent workflow and a [combined cooling study](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.13.0/docs/recipes.md#when-two-small-changes-coincide). See [upgrade guidance](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.13.0/docs/release.md#upgrading-from-612).
+
 ## 6.12.0
 
 - Check physical balances across all reached candidates and loads. Preserve disputed rejections and distinguish missing comparisons after an upstream stop.

@@ -112,7 +112,18 @@ class Operations(unittest.TestCase):
         caseio.dump(self.out / "manifest.json", m)
         with self.assertRaisesRegex(ValueError, "implementation"):
             runcheck.verify(self.src, self.out)
-        self.assertEqual(len(self.cli("examples")["examples"]), 20)
+        inventory = ROOT / "tools/skill-files.txt"
+        expected = [
+            k
+            for k in inventory.read_text().splitlines()
+            if k.startswith("assets/cases/design-")
+            and k.endswith(".json")
+            and k != "assets/cases/design-sources.json"
+        ]
+        self.assertIn("assets/cases/design-robust.json", expected)
+        self.assertEqual(
+            [Path(row["file"]).as_posix() for row in self.cli("examples")["examples"]], expected
+        )
 
     def test_single_writer_and_stale_record(self):
         self.freeze()
@@ -213,7 +224,9 @@ class Operations(unittest.TestCase):
         info = {k: self.c[k] for k in design.IDENTITY.split()}
         caseio.dump(
             self.src,
-            dict(info, current=stage.name + "/02", prior=stage.name + "/01", reason="revision review"),
+            dict(
+                info, current=stage.name + "/02", prior=stage.name + "/01", reason="revision review"
+            ),
         )
         caseio.execute(design_audit.solve, self.src, self.out)
         self.assertEqual(caseio.load(self.out / "result.json")["status"], "REVIEW_REQUIRED")

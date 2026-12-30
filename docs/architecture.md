@@ -30,6 +30,7 @@ flowchart TD
 | Automation | [machine.py](../scripts/machine.py) | One design case, a fresh destination, optional independent contract and machine-readable outcome |
 | File handling | [caseio.py](../scripts/caseio.py) | Strict JSON, dependencies, script hashes and a completion manifest |
 | Model integrity | [model_integrity.py](../scripts/model_integrity.py) | Trace active inputs, check required loads, recompute the affected phase and verify physical balances before confirming selection |
+| Joint variation | [robustness.py](../scripts/robustness.py) | Enumerate linked levels and independent combinations, budget screening work, resolve physical inputs, reuse matching analyses and compare matched responses |
 | Decision integrity | [decision_integrity.py](../scripts/decision_integrity.py) | Check input domains before phase analyses, compare requirement decisions with independent expressions and identify rivals under bounded objective variation |
 | Requirement review | [requirement_review.py](../scripts/requirement_review.py) and [acceptance.py](../scripts/acceptance.py) | Trace sources, identify provable direction and interval problems, stop held studies and reconstruct local formula responses on replay |
 | Exploration | [design.py](../scripts/design.py) and [engineering_math.py](../scripts/engineering_math.py) | Dimensioned expressions, discrete alternatives, load cases, registered adapters and ordered objectives |

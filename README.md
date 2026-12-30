@@ -123,6 +123,7 @@ The lightest part might bend too far. The cheapest assembly might leave no room 
 
 | Question | Where to look in a local study |
 | --- | --- |
+| What if two small changes happen together? | [Test combinations](docs/recipes.md#when-two-small-changes-coincide). Find a limit that fails only when conditions coincide, then trace the decision to the inputs, geometry and measurements. |
 | Could we have ruled out the best option by mistake? | [Check rejected designs](docs/recipes.md#challenge-a-rejection) against a separate calculation. See the exact load and margin where the two answers disagree. |
 | Is first place too close to call? | [Give uncertain objectives a range](references/model-integrity.md#check-the-ranking). The workbench checks rivals that could tie or win and shows when you need better measurements. |
 | Did the simulation actually use my inputs? | [Trace the load path through the model](references/model-integrity.md). Catch disconnected boundaries and investigate identical solver inputs. |
@@ -224,6 +225,7 @@ These twenty exercises show how to ask different engineering questions. [Explore
 
 | Study | Engineering question | Profile |
 | --- | --- | --- |
+| [Combined operating conditions](assets/cases/design-robust.json) | Does the same option still qualify when independent changes happen together? | Core |
 | [Hydraulic cooling](assets/cases/design-cooling.json) | Does the heat entering the cooler match the hydraulic losses, and will a hotter room break the limit? | Core |
 | [Linkage](assets/cases/design-linkage.json) | How small a change gives the required stroke without exceeding the drive torque? | Core |
 | [Moving assembly](assets/cases/design-swing.json) | Can the parts pass at both ends and still collide in the middle? [Play in 3D](https://kunalmalvi.github.io/mechanical-design-workbench/#motion) | Engineering |

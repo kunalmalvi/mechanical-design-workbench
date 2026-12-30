@@ -4,6 +4,7 @@ import acceptance
 import requirement_review
 import model_integrity
 import decision_integrity
+import robustness
 import importlib
 import itertools
 import redesign
@@ -221,6 +222,12 @@ class Generate:
         dump(location / "output.json", result)
         return load(location / "output.json")
 
+    def reuse(self, solver, params, location, assembly, source):
+        import shutil
+
+        shutil.copytree(source, location)
+        return load(location / "output.json")
+
     def checks(self, folder, values):
         if values:
             output(folder, "checks.csv", values)
@@ -235,12 +242,16 @@ class Generate:
         return cad
 
 
-def analysis(a, env, folder, geometry, records, *, diagnostics=False):
+def analysis(a, env, folder, geometry, records, *, diagnostics=False, audit=None, source=None):
     params = analysis_inputs(a, env, geometry)
     solver = a["solver"]
     location = folder / name(a["id"])
-    assembly = folder.parents[1] / "assembly" if geometry else None
-    r = records.analysis(solver, params, location, assembly)
+    assembly = source or (folder.parents[1] / "assembly" if geometry else None)
+    r = (
+        audit.analysis(a, params, location, assembly)
+        if audit
+        else records.analysis(solver, params, location, assembly)
+    )
     reasons = acceptance.verdict(solver, params, r)
     # Some rejected adapters have no downstream quantities (e.g. no die path).
     ratings = [] if reasons else acceptance.capacities(a, env, r, read_metric)
@@ -277,7 +288,7 @@ def cost(spec, env):
 
 def evaluate(c, environment, folder, records, validation=False, geometry=None):
     phase = "validation" if validation else "screen"
-    spec = c[phase]
+    spec = c.get(phase, {"requirements": []})
     repeat = folder.name == "repeat"
     candidate = folder.parent.name if repeat else folder.name
     integrity = c.get("integrity", {})
@@ -290,16 +301,28 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
         if repeat
         else set()
     )
+    study = records.robust
+    audit = (
+        robustness.Phase(study, records, folder, candidate, phase, repeat, geometry)
+        if study
+        else None
+    )
+    labels = study.grid.points if study else c["loads"]
     folder = folder / phase
     records.directory(folder)
     values = []
     fails = []
     measures = {}
     ranks = []
-    for load, inputs in c["loads"].items():
-        env = environment.copy()
-        for k, v in inputs.items():
-            bind(env, k, qty(*v))
+    for load in labels:
+        start = len(fails)
+        if audit:
+            env = study.grid.prepare(environment, load)
+            audit.begin(load, env)
+        else:
+            env = environment.copy()
+            for k, v in c["loads"][load].items():
+                bind(env, k, qty(*v))
         loc = folder / load
         records.directory(loc)
         limits = list(
@@ -311,6 +334,8 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
         if outside:
             reason = "outside domain " + ", ".join(outside)
             fails.append(load + " " + reason)
+            if audit:
+                audit.current["reason"] = reason
             if not repeat:
                 records.model_checks.extend(
                     decision_integrity.comparisons(
@@ -318,6 +343,20 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
                     )
                 )
             continue
+        source = None
+        resolved = geometry
+        if audit and geometry is not None:
+            source, resolved = audit.geometry(env)
+            if resolved["verification_failures"]:
+                reason = "changed assembly failed " + audit.current["assembly"]
+                audit.current.update(status="BLOCKED", reason=reason)
+                fails.append(load + " " + reason)
+                records.model_checks.extend(
+                    decision_integrity.comparisons(
+                        c, phase, env, candidate, load, "baseline", reason, blocked=True
+                    )
+                )
+                continue
         analyses = spec.get("analyses", [])
         for index, a in enumerate(analyses):
             # These analyses retain valid measurements after a limit failure.
@@ -332,7 +371,9 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
                 "variation",
                 "route",
             )
-            error = analysis(a, env, loc, geometry, records, diagnostics=diagnostics)
+            error = analysis(
+                a, env, loc, resolved, records, diagnostics=diagnostics, audit=audit, source=source
+            )
             if error:
                 fails.append(load + "." + a["id"] + " (" + error + ")")
                 if not diagnostics:
@@ -345,7 +386,7 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
                     break
         else:
             key = (phase, load)
-            if key not in records.samples or validation or folder.parent.name == "repeat":
+            if phase in c and (key not in records.samples or validation or repeat):
                 records.samples[key] = (candidate, env)
             scores = {}
             for r in spec["requirements"]:
@@ -392,13 +433,21 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
             )
             if not validation:
                 ranks.append([cost(o, env) for o in c["objectives"]])
+                if audit:
+                    audit.objectives[load] = ranks[-1]
+            if audit:
+                audit.current["status"] = "REJECTED" if len(fails) > start else "PASSED"
+        if audit:
+            audit.current["reason"] = " ".join(fails[start:])
+    if audit:
+        study.capture(audit, values)
     records.checks(folder, values)
     metrics = {
         r["id"]: float((min if r["op"] == ">=" else max)(measures[r["id"]]))
         for r in spec["requirements"]
-        if len(measures.get(r["id"], [])) == len(c["loads"])
+        if len(measures.get(r["id"], [])) == len(labels)
     }
-    ranking = [max(v) for v in zip(*ranks)] if len(ranks) == len(c["loads"]) else []
+    ranking = [max(v) for v in zip(*ranks)] if len(ranks) == len(labels) else []
     return fails, metrics, ranking
 
 
@@ -406,7 +455,7 @@ def validate(c):
     fields(
         c,
         IDENTITY + " basis parameters constants loads screen objectives",
-        "definitions assembly validation resources catalog_file catalog_issue choices redesign integrity",
+        "definitions assembly validation resources catalog_file catalog_issue choices redesign integrity robustness",
     )
     check(acceptance.ADAPTERS == STUDY | GEOMETRY, "incomplete adapter policies")
     for k in IDENTITY.split() + ["basis"]:
@@ -454,6 +503,8 @@ def validate(c):
         unit(o["unit"])
     redesign.axes(c)
     model_integrity.validate(c)
+    if "robustness" in c:
+        robustness.Grid(c)
     check(not c.get("resources") or "assembly" in c, "unused CAD resources")
     check(
         isinstance(c["parameters"], dict) and isinstance(c["constants"], dict),
@@ -492,6 +543,7 @@ def explore(c, out, base, records):
     search = out / "search"
     records.directory(search)
     records.model_checks = []
+    records.robust = robustness.Study(c) if "robustness" in c else None
     comparison = decision_integrity.Ranking(c["objectives"])
     history = []
     admitted = []
@@ -557,7 +609,7 @@ def explore(c, out, base, records):
                 )
                 continue
         result = {}
-        if "validation" in c:
+        if "validation" in c or (records.robust and cad is not None):
             failed, result, _ = evaluate(c, env, trial, records, True, cad)
             if failed:
                 row.update(status="REJECTED", rejected_at="validation", reasons=" ".join(failed))
@@ -623,6 +675,8 @@ def explore(c, out, base, records):
         comparison.summarize(),
         history,
     )
+    if records.robust:
+        integrity["robustness"] = records.robust.finish(history)
     if integrity["failed"]:
         if chosen:
             selected_row.update(
@@ -671,7 +725,17 @@ def solve(c, out, base):
     backend = Generate(resources(c, base))
     result, history = explore(c, out, base, backend)
     output(out, "candidates.csv", history)
-    publish(c, out, result, history, base, backend.gates, backend.probes, backend.model_checks)
+    publish(
+        c,
+        out,
+        result,
+        history,
+        base,
+        backend.gates,
+        backend.probes,
+        backend.model_checks,
+        backend.robust,
+    )
     return result
 
 

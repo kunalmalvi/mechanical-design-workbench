@@ -36,6 +36,7 @@ assets/cases/design-link.json
 assets/cases/design-linkage.json
 assets/cases/design-panel.json
 assets/cases/design-pattern.json
+assets/cases/design-robust.json
 assets/cases/design-sources.json
 assets/cases/design-spring.json
 assets/cases/design-stand.json
@@ -83,6 +84,7 @@ assets/handoffs/link.json
 assets/handoffs/linkage.json
 assets/handoffs/panel.json
 assets/handoffs/pattern.json
+assets/handoffs/robust.json
 assets/handoffs/spring.json
 assets/handoffs/swing.json
 assets/handoffs/thermal.json
@@ -193,6 +195,7 @@ scripts/reliability.py
 scripts/requirement_review.py
 scripts/review.py
 scripts/robot.py
+scripts/robustness.py
 scripts/route.py
 scripts/runcheck.py
 scripts/selected_checks.py

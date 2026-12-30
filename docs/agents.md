@@ -58,7 +58,7 @@ Review paths before trusting the workspace. Settings contain machine-specific ab
 The setup output identifies the interpreter, skill directory and study workspace. In the target project, use the printed interpreter and skill paths for `PY` and `S`. With the default Codex layout in a POSIX shell, run the following commands.
 
 ```bash
-PY="$PWD/.workbench/python-core-6.12.0/bin/python"
+PY="$PWD/.workbench/python-core-6.13.0/bin/python"
 S="$PWD/.agents/skills/mechanical-design-workbench"
 cd .workbench/studies
 "$PY" "$S/scripts/workbench.py" seed cooling thermal
@@ -76,6 +76,8 @@ On Windows the virtual environment interpreter is `Scripts/python.exe`. Inspect 
 | `verify_record` | Integrity and model decision check against a supplied record digest |
 | `study_history` | Locally consistent runs and unverified entries |
 | `compare_records` | Input, parameter and matched metric differences for one study |
+
+For studies with [joint variations](../references/robust-design.md#combine-operating-and-manufacturing-variations), compare `coverage.robustness.candidate_loads` with the approved budget and inspect `specification` in the plan. The top-level load list names base duties. Read `review.integrity.robustness` after a solve. Compare the nominal and combined screening decisions with the selected configuration, identify the governing point and report any unresolved coverage.
 
 Read [coverage](../references/decision-checks.md#before-a-solve) in the plan before asking for a solve. A top-level `REVIEW_REQUIRED` stops even an authorized solve. Report the IDs and messages in `coverage.holds`. Replan after correction and obtain a new host authorization for any new digest. A held request has no run ID or receipt. A completed `MODEL_REVIEW_REQUIRED` result includes a record and no selection. Retain and verify the receipt, report `review.integrity.failed`, `review.integrity.failed_candidates` and `review.integrity.ranking.rivals` and inspect [model integrity](../references/model-integrity.md). On a completed run check `details.requirement_probes.attention` and follow the [response guide](../references/decision-checks.md#inspect-a-local-response). In the final review distinguish known failures from absent ratings. Cite the governing load and separate the nominal margin from the remaining allowance-adjusted margin. A matched digest establishes which inputs were used. It cannot establish that all design limits were supplied.
 

@@ -106,7 +106,7 @@ def comparisons(
     spec = c.get("integrity", {})
     if not spec.get("references") and not spec.get("balances"):
         return
-    targets = {r["id"]: r for r in c[phase]["requirements"]}
+    targets = {r["id"]: r for r in c.get(phase, {}).get("requirements", [])}
     common = dict(candidate=candidate, phase=phase, load=label, scenario=scenario)
     for b in spec.get("balances", []):
         if b["phase"] != phase:

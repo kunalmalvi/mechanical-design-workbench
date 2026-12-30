@@ -2,6 +2,31 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## When two small changes coincide
+
+A 2 W/K cooler keeps the example motor within its 76 °C ceiling at the original duties. Would a warmer room or a slight reduction in heat rejection change the choice? The [combined study](../assets/cases/design-robust.json) checks both, individually and together, across five options.
+
+```bash
+python scripts/machine.py preflight assets/cases/design-robust.json
+python scripts/machine.py run assets/cases/design-robust.json runs/combined --details
+python scripts/machine.py verify assets/cases/design-robust.json runs/combined --sha256 MANIFEST_SHA256 --details
+```
+
+Replace `MANIFEST_SHA256` with the saved digest. Read the hot-duty rows for D0003 in `conditions.csv` and `search/D0003/screen/checks.csv`.
+
+| Hot duty at 2 W/K nominal | Predicted peak | Reserve |
+| --- | ---: | ---: |
+| Original conditions | 75.09 °C | +0.91 K |
+| Room warms by 0.6 K | 75.69 °C | +0.31 K |
+| Delivered conductance falls 2% | 75.67 °C | +0.33 K |
+| Both changes together | 76.27 °C | −0.27 K |
+
+The first screening choice moves from D0003 to D0004. At 3 W/K nominal the combined hot duty predicts 66.37 °C, leaving 9.63 K. In `robustness.csv` check `combined_only` and the governing load. In `sensitivity.csv` inspect matched spans. Run the `robust` example in the [workspace](../references/workspace.md) for an independent periodic calculation on the selected design at all eight points.
+
+For a hand check let G be delivered conductance in W/K and C = 240 J/K. Let a = exp(−180 G/C) and b = exp(−90 G/C). The cycle repeats when the temperature after the 75 W heating phase equals its value one period later. The peak above ambient is [75(1−a) + 8a(1−b)] / [G(1−ab)]. For D0003 in the combined condition use G = 1.96 W/K and ambient 42.6 °C.
+
+Both variations are illustrative assumptions. The [variation guide](../references/robust-design.md#combine-operating-and-manufacturing-variations) covers linked inputs, grid refinement, exclusions, changed geometry and limitations.
+
 ## Check force and pump capacity
 
 A linear fixture must advance against 5,000 N. Each stroke covers 100 mm in one second. The supply varies from 5 to 5.2 MPa. An additional 150 N covers the assumed range of resistance. Which bore meets the force, pump input and flow limits at both pressures?

@@ -40,6 +40,19 @@ def audit(case, folder, run, specs):
     source = rows(folder / "requirements.csv")
     params = run["details"]["parameters"]
     covered = set()
+    labels = set(case["loads"])
+    changed = {}
+    if "robustness" in case:
+        import json
+
+        active = {
+            r["load"]: r["base"] for r in rows(folder / "conditions.csv") if not r["exclusion"]
+        }
+        labels = set(active)
+        for row in rows(folder / "scenarios.csv"):
+            if row["candidate"] == run["selected"] and row["phase"] == "screen":
+                changed[row["load"]] = json.loads(row["inputs"])
+        check(set(changed) == labels, "missing varied inputs")
     for spec in specs:
         fields(spec, "metric method tolerance", "analysis values basis")
         key, method = spec["metric"], spec["method"]
@@ -49,12 +62,12 @@ def audit(case, folder, run, specs):
         check(limit >= 0, "negative comparison tolerance")
         data = [r for r in source if r["id"] == key]
         check(
-            {r["load"] for r in data} == set(case["loads"]),
+            {r["load"] for r in data} == labels,
             "missing reference metric " + key,
         )
         if method == "reference":
             check(
-                set(spec["values"]) == set(case["loads"])
+                set(spec["values"]) == labels
                 and isinstance(spec["basis"], str)
                 and spec["basis"].strip(),
                 "incomplete reference",
@@ -63,7 +76,14 @@ def audit(case, folder, run, specs):
             load = r["load"]
 
             def value(k, u):
-                values = [d[k] for d in (case["constants"], case["loads"][load]) if k in d]
+                if k in changed.get(load, {}):
+                    raw, units = changed[load][k]
+                    from engineering_math import unit as parse_unit
+
+                    check(parse_unit(u) == parse_unit(units), "unexpected varied input unit")
+                    return scalar(float(raw))
+                base = active[load] if changed else load
+                values = [d[k] for d in (case["constants"], case["loads"][base]) if k in d]
                 if k in params:
                     values.append([params[k]["value"], params[k]["unit"]])
                 check(len(values) == 1 and values[0][1] == u, "need " + k + " in " + u)
