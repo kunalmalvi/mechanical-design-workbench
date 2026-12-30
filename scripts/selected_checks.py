@@ -2,9 +2,11 @@
 
 import math
 from collections import defaultdict
+from solver_records import TABLES
 from caseio import check, count, scalar, sha
 
 METHODS = {
+    **TABLES,
     "kinematics": ["motion.csv", "joints.csv"],
     "articulation": ["motion.csv", "joints.csv", "segments.csv", "distances.csv", "playback.html"],
     "variation": ["bounds.csv", "sensitivity.csv"],

@@ -57,6 +57,7 @@ SUFFIXES = (
     "h",
     "s",
     "C",
+    "K",
 )
 ALIASES = {
     "m3_s_sqrtPa": "m^3/s/Pa^0.5",
@@ -112,6 +113,10 @@ def unit_of(metric, result):
     if metric.startswith("selected.metrics.") and "metric_units" in result:
         return result["metric_units"][metric.split(".")[-1]]
     key = next((k for k in reversed(metric.split(".")) if not k.isdigit()), "")
+    if key.endswith("_pct"):
+        return "%"
+    if key == "cycles_min":
+        return "1/min"
     if key in ("rpm", "seconds", "deg", "rad", "mm"):
         return key
     if key in {"priced_subtotal", "total_cost", "unit_cost", "lifecycle_pv", "target_margin", "setup_cost", "material_cost", "expected_run_cost"}:
@@ -142,6 +147,13 @@ def unit_of(metric, result):
         "Pp",
         "Ppk",
         "bite_margin",
+        "tail_probability",
+        "load_fraction",
+        "saturated_fraction",
+        "spectral_radius",
+        "relative_error",
+        "momentum_relative_L2",
+        "max_div_H_over_U",
     ):
         return "1"
     for u in sorted(("L_min",) + SUFFIXES, key=len, reverse=True):

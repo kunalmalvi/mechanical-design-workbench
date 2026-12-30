@@ -21,7 +21,7 @@
           "links": [],
           "phases": [{"duration_s": 180, "heat_W": [75]}, {"duration_s": 90, "heat_W": [8]}]
         },
-        "read": {"peak": ["sampled_peak_C.0", "degC"]}
+        "read": {"peak": ["peak_upper_bound_C.0", "degC"]}
       }
     ],
     "requirements": [{"id": "hotspot", "expr": "peak", "unit": "degC", "op": "<=", "limit": 76}]

@@ -1,6 +1,7 @@
 """Verify a design study against the original inputs and per-load decision records."""
 
 import csv
+from decimal import Decimal
 import json
 import math
 import os
@@ -33,6 +34,8 @@ def rows(path):
 
 
 def measurements(path, phase, case):
+    from engineering_math import margin_to_limit
+
     specs = case[phase]["requirements"]
     criteria = {r["id"]: r for r in specs}
     expected = {(k, key) for k in case["loads"] for key in criteria}
@@ -58,11 +61,9 @@ def measurements(path, phase, case):
             and float(r["limit"]) == limit,
             "criterion differs from input",
         )
-        margin = actual - limit if op == ">=" else limit - actual
+        margin = margin_to_limit(Decimal(r["actual"]), limit, op)
         check(
-            r["passed"] == "True"
-            and margin >= 0
-            and math.isclose(float(r["margin"]), margin, rel_tol=1e-12, abs_tol=1e-12),
+            r["passed"] == "True" and margin >= 0 and float(r["margin"]) == margin,
             "inconsistent acceptance margin",
         )
         values[pair] = actual
@@ -127,7 +128,9 @@ def summarize(case, result, options, checks):
         groups.setdefault(row["id"], []).append(row)
     for key, group in groups.items():
         top = chosen["metrics"][key]
-        worst = [row for row in group if float(row["actual"]) == top]
+        extreme = min if group[0]["op"] == ">=" else max
+        demand = extreme(Decimal(row["actual"]) for row in group)
+        worst = [row for row in group if Decimal(row["actual"]) == demand]
         r = worst[0]
         summary["governing"].append(
             dict(
@@ -271,7 +274,11 @@ class Replay:
         )
         r = load(location / "output.json")
         check(isinstance(r, dict), "invalid solver record")
-        if solver in ("kinematics", "articulation"):
+        import solver_records
+
+        if solver in solver_records.TABLES and (solver != "joint" or params["model"] == "preload"):
+            solver_records.verify(solver, params, r, location)
+        elif solver in ("kinematics", "articulation"):
             import kinematics
             from selected_checks import same
 

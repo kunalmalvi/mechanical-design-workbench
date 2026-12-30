@@ -90,16 +90,21 @@ def stepped(span, barrel, width, journal, diameter, E, density, force, divisions
 
 
 def solve(c, out, base):
+    from solver_records import Evidence
+
+    return compute(c, Evidence(out))
+
+
+def compute(c, evidence):
     """Uniform centered load on a symmetric three-section stepped shaft or beam."""
     from caseio import fields, scalar
-    from dfx_common import output
 
     keys = "span_mm center_length_mm load_width_mm end_diameter_mm center_diameter_mm E_MPa density_kg_m3 force_N"
     fields(c, keys)
     args = [scalar(c[k], 0) for k in keys.split()]
     coarse, fine = [stepped(*args, n) for n in (2, 4)]
     delta = abs(coarse["mode_Hz"] / fine["mode_Hz"] - 1)
-    output(out, "refinement.csv", [coarse, fine])
+    evidence.records("refinement.csv", [coarse, fine])
     return dict(
         coarse=coarse,
         fine=fine,

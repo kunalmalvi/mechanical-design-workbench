@@ -58,7 +58,9 @@ def resources(c, base):
 @lru_cache(maxsize=512)
 def unit(s):
     check(
-        isinstance(s, str) and 0 < len(s) <= 52 and re.fullmatch(r"[a-zA-Z0-9_*/.^ ()%-]+", s),
+        isinstance(s, str)
+        and 0 < len(s) <= 52
+        and (s in ALIASES or re.fullmatch(r"[a-zA-Z0-9_*/.^ ()%-]+", s)),
         "invalid unit",
     )
     check(not re.search(r"\d{3}|\*\*", s), "use small exponents with ^")
@@ -74,19 +76,27 @@ def converted(x, u):
         return x.to(unit(u))
 
 
+def report_number(value):
+    """Check that conversion for a solver or JSON cannot erase a nonzero sign."""
+    result = scalar(float(value))
+    check(result != 0 or value == 0, "value underflows the numeric output range")
+    return result
+
+
 def number(x, u):
-    return scalar(float(converted(x, u).magnitude))
+    return report_number(converted(x, u).magnitude)
 
 
 def margin_to_limit(actual, limit, op):
+    check(op in (">=", "<="), "unknown comparison")
     with localcontext(FORMULA_CONTEXT):
         delta = Decimal(str(actual)) - Decimal(str(limit))
-        return scalar(float(delta if op == ">=" else -delta))
+        return report_number(delta if op == ">=" else -delta)
 
 
 def bind(env, k, v):
     check(name(k) not in env, "redefined variable " + k)
-    scalar(float(v.magnitude))
+    report_number(v.magnitude)
     env[k] = v
 
 
@@ -99,6 +109,14 @@ def tree(expr):
 
 
 def calc(expr, env):
+    def literal(n):
+        value = scalar(n.value)
+        # Preserve the spelling of decimal literals before the AST float rounds them.
+        if type(value) is float:
+            value = Decimal(ast.get_source_segment(expr, n))
+            report_number(value)
+        return Decimal(value)
+
     def visit(n):
         if isinstance(n, ast.Name):
             if n.id == "pi":
@@ -106,16 +124,16 @@ def calc(expr, env):
             check(n.id in env, "unbound input " + n.id)
             return env[n.id]
         if isinstance(n, ast.Constant):
-            return qty(scalar(n.value), "1")
+            return U.Quantity(literal(n), unit("1"))
         if isinstance(n, ast.UnaryOp) and type(n.op) in (ast.USub, ast.UAdd):
             return visit(n.operand) * (-1 if isinstance(n.op, ast.USub) else 1)
         if isinstance(n, ast.BinOp):
             if isinstance(n.op, ast.Pow):
                 check(
-                    isinstance(n.right, ast.Constant) and abs(scalar(n.right.value)) <= 12,
+                    isinstance(n.right, ast.Constant) and abs(literal(n.right)) <= 12,
                     "use a small literal power",
                 )
-                return visit(n.left) ** Decimal(str(n.right.value))
+                return visit(n.left) ** literal(n.right)
             if type(n.op) in OPS:
                 return OPS[type(n.op)](visit(n.left), visit(n.right))
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and not n.keywords:
@@ -139,7 +157,7 @@ def calc(expr, env):
     try:
         with localcontext(FORMULA_CONTEXT):
             v = visit(tree(expr))
-        scalar(float(v.magnitude))
+        report_number(v.magnitude)
         return v
     except Exception as exc:
         raise ValueError(f"cannot evaluate {expr!r} ({exc})") from exc
@@ -147,6 +165,14 @@ def calc(expr, env):
 
 def resolve(obj, env, target=""):
     if isinstance(obj, list):
+        if target == "links" and all(isinstance(row, list) for row in obj):
+            return [
+                [
+                    resolve(value, env, "conductance_W_K" if i == 2 else "")
+                    for i, value in enumerate(row)
+                ]
+                for row in obj
+            ]
         if target == "forces_s_N":
             return [
                 [

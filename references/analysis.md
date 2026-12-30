@@ -34,6 +34,8 @@ Use this model only for steady, constant-property, incompressible Newtonian plan
 
 Check iterations.json, pressure gradient, flux spread, local continuity, Reynolds number and resolved wall gradients. Inspect cells.csv and flow.npz. Pressure is gauge pressure including the imposed gradient. Flow is per unit out-of-plane depth. Remove blocks for the exact parallel-plate mean velocity Δp H²/(12 μ L). Compare profiles and flow, then refine both axes together. Exclude developing inlets, unsteady wakes, end effects, turbulence and heat transfer from this model. Use the appropriate solver for those effects.
 
+For a workbench study with `flow` or flow `convergence`, run [verification](operations.md#replay-a-decision) against the original case and receipt. It reassembles the staggered operator, removes the imposed pressure gradient from the saved gauge pressures and checks the momentum defect, flux, local divergence and cell averages. Inspect the grid mask for blocked passages. A small algebraic residual can coexist with a large discretization error.
+
 For general CFD, derive the fluid volume, check leaks, label patches, characterize Re, Ma and relevant dimensionless groups, identify moving domains, sources, operating points and property laws. Establish consistent pressure reference and inlet/outlet data, backflow and wall conditions. For turbulence, match layer spacing and wall treatment to the selected model. Resolve wakes, shear layers and narrow passages. Check mesh quality, mass, momentum and energy balances, force histories and transient time resolution. Supply a complete version-specific case and run commands. Consult installed examples and official docs for solver syntax. Separate geometry, meshing, setup, execution, convergence and validation.
 
 ## Dynamics and new physics
@@ -61,5 +63,19 @@ Reuse the same STEP, h_mm, E_MPa, nu and supports as solid.py. Omit loads and su
 ```
 
 Specify constant node capacities, node-to-ambient conductances and links [node1,node2,W/K]. Supply actual heat losses per node and phase. Omit initial_C for periodic operation or provide one temperature per node for a transient. Inspect temperatures.csv and repeat with more points_per_phase to resolve peaks. Check storage change, equilibrium at mean heat load and heat rejection. Validate thermal resistances, contact losses, flow assumptions and local temperature limits. For hydraulic dwell overheating investigate relief/bypass losses and unloading before sizing a cooler. A lumped calculation cannot resolve local fluid or semiconductor hot spots.
+
+### Between temperature samples
+
+Read `sampled_peak_C` and `peak_upper_bound_C` in node order. The difference is `peak_gap_K`. For a maximum temperature requirement bind the node's upper bound, for example `"peak": ["peak_upper_bound_C.0", "degC"]` in the [cooling study](../assets/cases/design-thermal.json).
+
+- If the upper bound meets the limit, the modeled interval is covered to numerical precision.
+- If a sampled value exceeds the limit, the model predicts a violation.
+- If only the upper bound exceeds it, the study cannot demonstrate compliance at that resolution. Double `points_per_phase` in a new run and compare again. Keep the original limit fixed.
+
+**A reproducible check.** Start two nodes at 100 °C and 0 °C in a 0 °C ambient. Give each a heat capacity of 1 J/K, a 1 W/K path to ambient and a shared 1 W/K link. Set the heat inputs to zero for 4 s. With two intervals, the second node reaches only 6.64 °C at the hottest saved point. Its continuous solution `50 (exp(−t) − exp(−3t))` reaches 19.25 °C at about 0.55 s. A 15 °C limit therefore fails. The [regression](../tests/test_core_integrity.py) checks this solution at three resolutions.
+
+For constant conductances and piecewise constant heat, capacity scaling gives independent exponential modes. Each mode is monotone within a phase. Summing the larger endpoint of each signed modal contribution gives an upper envelope on that interval. It can overestimate the true maximum when different contributions peak at opposite ends. This method uses floating-point arithmetic and covers the modeled nodes only.
+
+Use `node_energy_balance_J` and `max_abs_energy_balance_J` to check integrated input minus net conduction and change in storage. Over the entire network, input energy should equal `heat_to_ambient_J` plus `cycle_storage_change_J`. The solver uses analytic phase integrals. A periodic case should return to its initial temperatures. Verify material properties and actual heat sources separately.
 
 See [Machine studies](machine-studies.md) for integrated cases and [Evidence identity](evidence-identity.md) for revision-controlled project results.

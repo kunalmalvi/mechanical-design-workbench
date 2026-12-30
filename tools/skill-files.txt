@@ -191,6 +191,7 @@ scripts/servo.py
 scripts/sheet.py
 scripts/slider.py
 scripts/solid.py
+scripts/solver_records.py
 scripts/stack.py
 scripts/stepped_beam.py
 scripts/stlcheck.py

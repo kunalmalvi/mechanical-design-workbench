@@ -170,6 +170,10 @@ def study(c, out, base, *, replay=False):
         check(load(folder / "parameters.json") == d, "refinement parameters changed")
         r = load(folder / "solution.json")
         boundaries = physics(kind, d, folder, base, r)
+        if replay and kind == "flow":
+            from flow import verify
+
+            verify(d, folder, r)
         if i == 0:
             original = boundaries
         for j, (first, current) in enumerate(zip(original, boundaries, strict=True)):

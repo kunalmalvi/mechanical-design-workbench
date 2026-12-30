@@ -2,10 +2,16 @@
 
 import math
 from caseio import run, check, fields, scalar, count
-from dfx_common import rows, unique, txt, nn, output
+from dfx_common import rows, unique, txt, nn
 
 
 def solve(c, out, base):
+    from solver_records import Evidence
+
+    return compute(c, Evidence(out))
+
+
+def compute(c, evidence):
     required = "entry_mm exit_mm final_m_s reduction_limit flow_ratio_limit max_pull_N max_drive_kW"
     fields(c, required + " dies basis max_passes")
     txt(c["basis"])
@@ -84,11 +90,11 @@ def solve(c, out, base):
             score = (n + 1, max(peak, kw))
             if not bad and (d not in states or score < states[d][:2]):
                 states[d] = (*score, history + [step])
-    output(out, "transitions.csv", edges)
+    evidence.records("transitions.csv", edges)
     if final not in states:
         return dict(verification_failures=1, status="NO_FEASIBLE_PATH", transitions=len(edges))
     n, peak, path = states[final]
-    output(out, "schedule.csv", path)
+    evidence.records("schedule.csv", path)
     return dict(
         pass_count=n,
         peak_gross_drive_kW=peak,

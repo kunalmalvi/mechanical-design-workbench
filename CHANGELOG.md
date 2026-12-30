@@ -1,5 +1,13 @@
 # Change history
 
+## 6.8.0
+
+- Preserve decimal precision through acceptance, governing loads, objective ranking and frontier selection. Report the smallest signed stack margin and enforce exact drawing-pass and cylinder travel boundaries.
+- Resolve thermal cycles with long time constants, bound peaks between samples and check energy balance at every node. [See the worked peak check](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.8.0/references/analysis.md#between-temperature-samples).
+- Recalculate core numerical results and compare saved traces even for rejected trials. Rebuild channel momentum and continuity checks from pressure and face velocities on every grid.
+- Check nested formula units, reject nonnumeric dynamics inputs and select the engineering profile for contact and default cam STEP export.
+- Add 13 regression tests. Read [verification coverage](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.8.0/references/operations.md#replay-a-decision) and the [upgrade guide](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.8.0/docs/release.md#upgrading-from-67).
+
 ## 6.7.0
 
 - Solve one driven planar degree of freedom with pins, slides, fixed couplings and signed gear ratios. Inspect joint stops, closure, conditioning, speed and ideal effort.

@@ -129,6 +129,8 @@ The lightest part might bend too far. The cheapest assembly might leave no room 
 | Will it still work when parts vary? | [Check the full range](docs/recipes.md#what-changes-when-parts-vary), identify the dimension with the biggest effect and estimate yield under stated assumptions. |
 | How much will an acceptable part cost? | [Follow the production route](references/robust-design.md#manufacturing-route) from raw stock to assembly, including setups, scrap and tool access. |
 | Can I trust the simulation? | Inspect [mesh changes](references/robust-design.md#mesh-evidence), check physical balances and compare predictions with measurements held back from calibration. |
+| Could a temperature spike hide between samples? | [Bound the peak](references/analysis.md#between-temperature-samples), see how much the sampling interval matters and check heat balance at every node. |
+| What if a simulation file disagrees with the report? | [Check the saved evidence](references/operations.md#replay-a-decision) down to thermal and motion traces, or test a channel flow field against the discrete equations. |
 | Can someone else check the choice? | [Replay the search](references/operations.md#replay-a-decision) against the recorded calculations, with a separate receipt to detect later changes. |
 
 ## Use with an AI agent

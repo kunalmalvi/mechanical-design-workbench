@@ -308,9 +308,13 @@ def render(c, out, result, history, base):
         # The source tables have already escaped text fields. Parse signed values
         # as numbers so the spreadsheet guard does not quote a minus sign.
         import json
+        from decimal import Decimal
 
         tables["requirements.csv"] = [
-            {k: json.loads(v) if k in ("actual", "limit", "margin") else v for k, v in row.items()}
+            {
+                k: Decimal(v) if k == "actual" else json.loads(v) if k in ("limit", "margin") else v
+                for k, v in row.items()
+            }
             for row in checks
         ]
         html += ["<h2>Acceptance by load case</h2>", table(checks)]

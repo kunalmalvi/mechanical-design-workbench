@@ -1,6 +1,6 @@
 """Linear stack in mm with signed sensitivities, asymmetric limits and optional process covariance."""
 import numpy as np
-from decimal import Decimal
+from fractions import Fraction
 from scipy.special import ndtr
 from caseio import run,fields,scalar,count,check
 
@@ -24,20 +24,29 @@ def solve(c,out,base):
         check(low[-1]<=nom[-1]<=high[-1] and a[-1]!=0,"require absolute min <= nominal <= max, nonzero coefficient")
         if "mean_mm" in d or "sigma_mm" in d:
             means.append(scalar(d["mean_mm"])); sig.append(scalar(d["sigma_mm"],0))
-    a=np.array(a)
-    bounds=np.sort(np.array([low,high])*a,axis=0)
-    # Decimal arithmetic prevents binary cancellation from flipping acceptance at a limit.
-    pairs=[sorted([Decimal(str(k))*Decimal(str(x)) for x in (l,h)])
-           for k,l,h in zip(a,low,high)]
-    left,right=[float(sum(col)) for col in zip(*pairs)]
-    nominal=float(sum(Decimal(str(k))*Decimal(str(x)) for k,x in zip(a,nom)))
-    result=dict(nominal_mm=nominal,worst_case_mm=[left,right],
-                inside_limits=bool(left>=lo and right<=hi),
-                width_contributions_mm=dict(zip(names,bounds[1]-bounds[0])),
+    # Compare signed bounds exactly before converting to display precision.
+    def exact(x):
+        return Fraction(str(x))
+
+    def display(x):
+        value=scalar(float(x))
+        check(value or not x,"unrepresentable stack value")
+        return value
+
+    pairs=[sorted(exact(k)*exact(x) for x in (l,h)) for k,l,h in zip(a,low,high)]
+    left,right=map(sum,zip(*pairs))
+    nominal=sum(exact(k)*exact(x) for k,x in zip(a,nom))
+    margins=[]
+    if c["limits_mm"][0] is not None: margins.append(left-exact(lo))
+    if c["limits_mm"][1] is not None: margins.append(exact(hi)-right)
+    result=dict(nominal_mm=display(nominal),worst_case_mm=[display(left),display(right)],
+                minimum_margin_mm=display(min(margins)),inside_limits=min(margins)>=0,
+                width_contributions_mm={k:display(y-x) for k,(x,y) in zip(names,pairs)},
                 model="independent dimensional bounds, linear signed stack")
     if not sig:
         check(not set(c).intersection(["seed","samples","correlation"]),"missing process data")
         return result
+    a=np.array(a,dtype=float)
     n=len(a)
     check(len(sig)==n,"give mean and sigma for every term")
     corr=np.array(c.get("correlation",np.eye(n)),float)

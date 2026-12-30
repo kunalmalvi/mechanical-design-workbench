@@ -3,7 +3,13 @@ import numpy as np
 from scipy.signal import cont2discrete
 from caseio import check,fields,scalar,count,run
 
-def solve(c,out,base):
+def solve(c, out, base):
+    from solver_records import Evidence
+
+    return compute(c, Evidence(out))
+
+
+def compute(c, evidence):
     """Simulate a position step and optional load disturbance. Offline calculations only."""
     fields(c,"mass_kg drag_Ns_m stiffness_N_m kp_N_m kd_Ns_m ki_N_ms force_limit_N dt_s duration_s step_m band_m",
              "disturbance_N disturbance_s")
@@ -42,7 +48,7 @@ def solve(c,out,base):
         real=L[j].real+f*(L[j+1].real-L[j].real)
         if real<0: gm.append(-20*np.log10(-real))
     if L[-1].real<0 and abs(L[-1].imag)<1e-9: gm.append(-20*np.log10(-L[-1].real))
-    np.savetxt(out/"frequency.csv",np.c_[omega/(2*np.pi*dt),gain,phase],delimiter=",",comments="",header="frequency_Hz,loop_dB,phase_deg")
+    evidence.numeric("frequency.csv","frequency_Hz,loop_dB,phase_deg",np.c_[omega/(2*np.pi*dt),gain,phase])
     x=np.zeros(2); integ=0.; sol=[]
     for j in range(n+1):
         t=j*dt; e=target-x[0]
@@ -54,7 +60,7 @@ def solve(c,out,base):
         x=A@x+B[:,0]*(applied+extra)
     y=np.array(sol)
     check(np.isfinite(y).all(),"non-finite response")
-    np.savetxt(out/"response.csv",y,delimiter=",",comments="",header="time_s,x_m,v_m_s,error_m,demand_N,applied_N,load_N")
+    evidence.numeric("response.csv","time_s,x_m,v_m_s,error_m,demand_N,applied_N,load_N",y)
     outside=np.flatnonzero(abs(y[:,3])>band)
     return dict(spectral_radius=max(abs(poles)),linear_stable=bool(max(abs(poles))<1),
                 gain_crossings=margins,gain_changes_to_crossing_dB=gm,

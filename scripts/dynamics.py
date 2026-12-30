@@ -12,11 +12,19 @@ def integrate(rhs,state,end,n,max_step,rtol=1e-8,method="DOP853"):
     check(sol.success and len(sol.t)==n and np.isfinite(sol.y).all(),sol.message)
     return t,sol.y.T
 
-def solve(c,out,base):
+def solve(c, out, base):
+    from solver_records import Evidence
+
+    return compute(c, Evidence(out))
+
+
+def compute(c, evidence):
     """Integrate M x'' + C x' + K x + k3 x^3 = F(t). SI translational coordinates."""
     fields(c,"M_kg C_Ns_m K_N_m x0_m v0_m_s forces_s_N samples","cubic_N_m3 max_step_s rtol method")
     n=count(len(c["x0_m"]),1,100)
     def arr(data,shape):
+        raw=np.asarray(data,dtype=object)
+        check(raw.shape==shape and all(type(v) in (int,float) for v in raw.flat),"expected numeric matrix or vector")
         a=np.array(data,dtype=float)
         check(a.shape==shape and np.isfinite(a).all(),"bad matrix or vector")
         return a
@@ -49,8 +57,8 @@ def solve(c,out,base):
     energy=.5*np.sum((v@M)*v+(x@K)*x,axis=1)+.25*(x**4)@k3
     err=energy-energy[0]-y[:,-2]+y[:,-1]
     labels=["time_s"]+[f"{k}{j+1}_{u}" for k,u in (("x","m"),("v","m_s")) for j in range(n)]
-    np.savetxt(out/"response.csv",np.c_[t,y,energy,err],delimiter=",",comments="",
-          header=",".join(labels+["work_J","dissipation_J","energy_J","balance_error_J"]))
+    header=",".join(labels+["work_J","dissipation_J","energy_J","balance_error_J"])
+    evidence.numeric("response.csv",header,np.c_[t,y,energy,err])
     return dict(linear_natural_Hz=omega/(2*np.pi),max_abs_x_m=np.abs(x).max(0),max_abs_v_m_s=np.abs(v).max(0),
                 max_abs_energy_balance_J=np.abs(err).max(),max_step_s=step,method=method,
                 linear_samples_per_fastest_cycle=None if omega[-1]==0 else 2*np.pi*(N-1)/(end*omega[-1]),

@@ -14,7 +14,7 @@ from engineering_math import (
     converted,
     margin_to_limit,
     name,
-    number,
+    report_number,
     qty,
     resolve,
     resources,
@@ -135,6 +135,21 @@ def analysis_inputs(a, env, geometry):
     fields(a, "id solver case read")
     solver = a["solver"]
     check(solver in STUDY | GEOMETRY, "unregistered adapter")
+    if solver == "convergence":
+        for metric in a["case"]["metrics"]:
+            for key in (
+                "reference",
+                "reference_abs_tol",
+                "abs_tol",
+                "max_estimated_error",
+                "rel_tol",
+            ):
+                if isinstance(metric.get(key), dict):
+                    native = "1" if key == "rel_tol" else unit_of(metric["name"], {})
+                    check(
+                        native and unit(metric[key]["unit"]) == unit(native),
+                        "wrong convergence unit for " + key,
+                    )
     if solver == "variation":
         for item in a["case"]["inputs"].values():
             for key in ("low", "nominal", "high"):
@@ -248,7 +263,14 @@ def analysis(a, env, folder, geometry, records, *, diagnostics=False):
 
 
 def score(spec, env):
-    return number(calc(spec["expr"], env), spec["unit"])
+    value = converted(calc(spec["expr"], env), spec["unit"]).magnitude
+    report_number(value)
+    return value
+
+
+def cost(spec, env):
+    value = score(spec, env)
+    return value if spec["sense"] == "min" else value.copy_negate()
 
 
 def evaluate(c, environment, folder, records, validation=False, geometry=None):
@@ -307,12 +329,10 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
                 if margin < 0:
                     fails.append(load + "." + key)
             if not validation:
-                ranks.append(
-                    [score(o, env) * (1 if o["sense"] == "min" else -1) for o in c["objectives"]]
-                )
+                ranks.append([cost(o, env) for o in c["objectives"]])
     records.checks(folder, values)
     metrics = {
-        r["id"]: (min if r["op"] == ">=" else max)(measures[r["id"]])
+        r["id"]: float((min if r["op"] == ">=" else max)(measures[r["id"]]))
         for r in spec["requirements"]
         if len(measures.get(r["id"], [])) == len(c["loads"])
     }
@@ -411,7 +431,7 @@ def explore(c, out, base, records):
         records.selection(folder, params)
         failures, metrics, ranking = evaluate(c, env, folder, records)
         scores = {
-            o["id"]: v * (1 if o["sense"] == "min" else -1)
+            o["id"]: float(v) * (1 if o["sense"] == "min" else -1)
             for o, v in zip(c["objectives"], ranking)
         }
         row = dict(

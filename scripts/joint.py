@@ -105,7 +105,7 @@ RF
     )
 
 
-def preload(c, out):
+def preload(c, evidence):
     keys = "bolt_stiffness_N_mm member_stiffness_N_mm proof_MPa tensile_area_mm2 max_load_N"
     fields(c, "model preload_range_N basis " + keys)
     txt(c["basis"])
@@ -122,7 +122,7 @@ def preload(c, out):
             table.append(
                 dict(case=label, external_N=force, bolt_N=bolt, clamp_N=clamp, stress_MPa=bolt / A)
             )
-    output(out, "joint.csv", table)
+    evidence.records("joint.csv", table)
     stress = max(a["stress_MPa"] for a in table)
     return dict(
         load_fraction=C,
@@ -136,7 +136,12 @@ def preload(c, out):
 
 
 def solve(c, out, base):
-    return {"contact": contact, "preload": preload}[c["model"]](c, out)
+    from solver_records import Evidence
+
+    if c["model"] == "contact":
+        return contact(c, out)
+    check(c["model"] == "preload", "expected contact or preload")
+    return preload(c, Evidence(out))
 
 
 if __name__ == "__main__":
