@@ -3,6 +3,7 @@
 import acceptance
 import requirement_review
 import model_integrity
+import decision_integrity
 import importlib
 import itertools
 import redesign
@@ -277,6 +278,18 @@ def cost(spec, env):
 def evaluate(c, environment, folder, records, validation=False, geometry=None):
     phase = "validation" if validation else "screen"
     spec = c[phase]
+    repeat = folder.name == "repeat"
+    candidate = folder.parent.name if repeat else folder.name
+    integrity = c.get("integrity", {})
+    prior_failures = (
+        {
+            (r["load"], r["id"], r.get("reason"))
+            for r in records.model_checks
+            if r["candidate"] == candidate and r["phase"] == phase and r["passed"] is False
+        }
+        if repeat
+        else set()
+    )
     folder = folder / phase
     records.directory(folder)
     values = []
@@ -289,6 +302,22 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
             bind(env, k, qty(*v))
         loc = folder / load
         records.directory(loc)
+        limits = list(
+            decision_integrity.domains(integrity, phase, env, candidate, load, "baseline")
+        )
+        if not repeat:
+            records.model_checks.extend(limits)
+        outside = [v["id"] for v in limits if not v["passed"]]
+        if outside:
+            reason = "outside domain " + ", ".join(outside)
+            fails.append(load + " " + reason)
+            if not repeat:
+                records.model_checks.extend(
+                    decision_integrity.comparisons(
+                        c, phase, env, candidate, load, "baseline", reason, blocked=True
+                    )
+                )
+            continue
         analyses = spec.get("analyses", [])
         for index, a in enumerate(analyses):
             # These analyses retain valid measurements after a limit failure.
@@ -307,16 +336,18 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
             if error:
                 fails.append(load + "." + a["id"] + " (" + error + ")")
                 if not diagnostics:
+                    if not repeat:
+                        records.model_checks.extend(
+                            decision_integrity.comparisons(
+                                c, phase, env, candidate, load, "baseline", fails[-1]
+                            )
+                        )
                     break
         else:
             key = (phase, load)
             if key not in records.samples or validation or folder.parent.name == "repeat":
-                candidate = (
-                    folder.parent.parent.name
-                    if folder.parent.name == "repeat"
-                    else folder.parent.name
-                )
                 records.samples[key] = (candidate, env)
+            scores = {}
             for r in spec["requirements"]:
                 actual = score(r, env)
                 limit = scalar(r["limit"])
@@ -324,6 +355,7 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
                 bound = uncertainty.get("bound", 0)
                 margin = margin_to_limit(actual, limit, r["op"], bound)
                 key = r["id"]
+                scores[key] = actual
                 measures.setdefault(key, []).append(actual)
                 values.append(
                     dict(
@@ -348,6 +380,16 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
                         else ""
                     )
                     fails.append(load + "." + key + suffix)
+            comparisons = decision_integrity.comparisons(
+                c, phase, env, candidate, load, "repeat" if repeat else "baseline", scores=scores
+            )
+            # Keep repeat disagreements. A second pass must not inflate search coverage.
+            records.model_checks.extend(
+                x
+                for x in comparisons
+                if not repeat
+                or (not x["passed"] and (load, x["id"], x.get("reason")) not in prior_failures)
+            )
             if not validation:
                 ranks.append([cost(o, env) for o in c["objectives"]])
     records.checks(folder, values)
@@ -405,7 +447,8 @@ def validate(c):
                     "geometry analysis needs a generated assembly and validation phase",
                 )
     for o in rows(c["objectives"]):
-        fields(o, "id expr unit sense")
+        fields(o, "id expr unit sense", "uncertainty")
+        acceptance.validate_uncertainty(o)
         name(unique(o["id"], ids))
         check(o["sense"] in ("min", "max"), "objective sense")
         unit(o["unit"])
@@ -448,6 +491,8 @@ def explore(c, out, base, records):
     review = acceptance.require_clear(c)
     search = out / "search"
     records.directory(search)
+    records.model_checks = []
+    comparison = decision_integrity.Ranking(c["objectives"])
     history = []
     admitted = []
     for i, (env, params) in enumerate(combinations(c, base), 1):
@@ -470,6 +515,9 @@ def explore(c, out, base, records):
             **{"worst_" + a: b for a, b in metrics.items()},
             **{"objective_" + a: b for a, b in scores.items()},
         )
+        row["comparison"] = "REJECTED" if failures else "PENDING"
+        if failures and comparison.declared and ranking:
+            comparison.interval(ranking, row)
         history.append(row)
         if not failures:
             admitted.append((ranking, k, row, params, env, metrics))
@@ -480,6 +528,9 @@ def explore(c, out, base, records):
     chosen = None
     trial = cad = None
     for ranks, k, row, params, env, expected in ranked:
+        best, worst = comparison.interval(ranks, row) if comparison.declared else (ranks, ranks)
+        if not comparison.investigate(best, row):
+            continue
         trial = search / k
         cad = None
         if "assembly" in c:
@@ -511,6 +562,9 @@ def explore(c, out, base, records):
             if failed:
                 row.update(status="REJECTED", rejected_at="validation", reasons=" ".join(failed))
                 continue
+        if chosen:
+            comparison.rivals.append(k)
+            continue
         replay = trial / "repeat"
         records.directory(replay)
         failed, repeat, repeat_rank = evaluate(c, env, replay, records)
@@ -537,12 +591,43 @@ def explore(c, out, base, records):
                 total_mass_kg=cad["total_mass_kg"],
                 unweighed=cad["unweighed"],
             )
-        break
+        row["comparison"] = "NOMINAL_FIRST"
+        comparison.worst = worst
+        winner = (
+            row,
+            trial,
+            env,
+            cad,
+            records.samples.copy(),
+            getattr(records, "interfaces", None),
+        )
+    if chosen:
+        selected_row, trial, env, cad, records.samples, interfaces = winner
+        if interfaces is not None:
+            records.interfaces = interfaces
+    for option in history:
+        if option["rejected_at"] in ("assembly", "validation"):
+            if option["comparison"] in ("POSSIBLE_TIE", "CAN_OVERTAKE"):
+                comparison.excluded += 1
+                option["comparison"] = "OVERLAP_REJECTED"
+            else:
+                option["comparison"] = "REJECTED"
     integrity = model_integrity.assess(
-        c, chosen, trial, env if chosen else None, cad, records, review["integrity"]
+        c,
+        chosen,
+        trial,
+        env if chosen else None,
+        cad,
+        records,
+        review["integrity"],
+        comparison.summarize(),
+        history,
     )
     if integrity["failed"]:
-        row.update(status="HELD", reasons="model check failed " + ", ".join(integrity["failed"]))
+        if chosen:
+            selected_row.update(
+                status="HELD", reasons="model check failed " + ", ".join(integrity["failed"])
+            )
         chosen = None
     for row in history:
         row["screen_frontier"] = row["id"] in front
@@ -574,7 +659,7 @@ def explore(c, out, base, records):
         baseline=history[0],
         metric_units=units,
         screen_frontier=sorted(front),
-        scope="Discrete options and declared models only. SCREENED rows await downstream checks. No fabrication, safety or controller approval.",
+        scope="Discrete options and declared models only. SCREENED rows have no final selection. Inspect comparison and model_checks for coverage. No fabrication, safety or controller approval.",
     )
     return result, history
 

@@ -70,7 +70,43 @@ Substitute the saved receipt in the last command. Check `model-checks.csv`. The 
 | Raise room temperature to 46 °C | 73.53 °C | The 72 °C ceiling rejects this condition. Only the thermal analysis runs again. |
 | Increase pressure to 5.3 MPa at 40 °C | 68.06 °C | The temperature rises about 0.53 K. Both analyses run again. |
 
-The nominal loads remain unchanged. Expect four balance rows and two successful challenge rows. To test the hold, copy the input, change only the `hotRoom` challenge value from 46 to 41 and use a new output folder. The expected rejection no longer occurs. Confirm `MODEL_REVIEW_REQUIRED` and no selected option. Retain that receipt too. See [response checks](../references/model-integrity.md#challenges).
+The nominal loads remain unchanged. Expect ten balance rows (four candidates at two loads plus two controlled changes) and two successful challenge rows. To test the hold, copy the input, change only the `hotRoom` challenge value from 46 to 41 and use a new output folder. The expected rejection no longer occurs. Confirm `MODEL_REVIEW_REQUIRED` and no selected option. Retain that receipt too. See [response checks](../references/model-integrity.md#challenges).
+
+## Challenge a rejection
+
+Try this in a fresh directory under the repository root using the core or engineering interpreter. A small cooler may look inadequate when a model accidentally scales heat by the cooler size. The test below changes only the thermal input formula between the two files. The original example stays intact.
+
+```bash
+python - <<'PYTHON'
+from pathlib import Path
+import json
+root = Path("runs/rejection")
+root.mkdir(parents=True)
+case = json.loads(Path("assets/cases/design-cooling.json").read_text())
+case["parameters"]["conductance"] = ["W/K", 2, 3, 3.95, 4, 5]
+case["constants"]["reference"] = [4, "W/K"]
+case["screen"]["requirements"][0]["limit"] = 68
+for load in case["loads"].values():
+    load["ambient"] = [load["ambient"][0] + 273.15, "K"]
+checks = case["integrity"]
+del checks["challenges"]
+checks["references"] = [{
+    "id": "steady", "requirement": "hotspot",
+    "expr": "ambient + (energy-useful)/(period*conductance)",
+    "tolerance": 1e-6, "basis": "Steady periodic temperature under constant heat. Numerical allowance only."
+}]
+(root / "clean.json").write_text(json.dumps(case))
+thermal = case["screen"]["analyses"][1]["case"]
+thermal["phases"][0]["heat_W"][0]["calc"] = "loss * reference / conductance"
+(root / "fault.json").write_text(json.dumps(case))
+PYTHON
+python scripts/machine.py run runs/rejection/clean.json runs/rejection/a --details
+python scripts/machine.py run runs/rejection/fault.json runs/rejection/b --details
+```
+
+The first run chooses D0003 at 3.95 W/K. The second should exit 6 with `MODEL_REVIEW_REQUIRED`. D0004 at 4 W/K happens to satisfy both formulas because the extra factor is exactly one. Open `b/model-checks.csv` and filter to D0003, hot, steady. The faulty calculation gives 68.23 °C. The separate heat calculation gives 67.88 °C. Their signed margins disagree, so `FALSE_REJECTION` appears. The energy balance also disagrees by about 2.788 J per cycle. Resolve the thermal input before using the ranking.
+
+The reference uses absolute kelvin for addition and reports the result in the requirement's °C. It checks the thermal transfer using upstream energy, so a shared error in the hydraulic model could still affect both predictions. Keep both manifest receipts and [verify](../references/operations.md#replay-a-decision) each case against its own receipt.
 
 ## Find the smallest allowed change
 

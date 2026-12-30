@@ -108,7 +108,7 @@ def summarize(case, result, options, checks):
         evidence=files,
     )
     summary["integrity"] = result["integrity"]
-    if result["integrity"]["balances"] or result["integrity"]["challenges"]:
+    if result["integrity"]["checks"]:
         files["model_checks"] = "model-checks.csv"
     files["requirement_trace"] = "requirement-trace.csv"
     summary["requirement_probes"] = result["requirement_probes"]
@@ -438,7 +438,11 @@ def decision(folder, case, result, details=None, *, source_dir=None):
                 )
                 or (
                     result["status"] == "MODEL_REVIEW_REQUIRED"
-                    and sum(r["status"] == "HELD" for r in options) == 1
+                    and result["integrity"]["failed"]
+                    and (
+                        sum(r["status"] == "HELD" for r in options) == 1
+                        or all(r["status"] == "REJECTED" for r in options)
+                    )
                 )
             ),
             "inconsistent rejection record",

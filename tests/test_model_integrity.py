@@ -171,7 +171,7 @@ class Integrity(unittest.TestCase):
         self.assertTrue(r["checked"])
         self.assertEqual(r["integrity"]["rerun"], 1)
         self.assertEqual(r["integrity"]["reused"], 1)
-        self.assertEqual(r["integrity"]["balances"], 3)
+        self.assertEqual(r["integrity"]["balances"], 11)
         self.assertEqual(
             len(list((self.out / "search/D0003/challenges").rglob("temperatures.csv"))), 1
         )
@@ -263,7 +263,7 @@ class Integrity(unittest.TestCase):
         r = self.study(c)
         self.assertEqual(r["selected"], "D0003")
         summary = r["integrity"]
-        self.assertEqual((summary["rerun"], summary["reused"], summary["balances"]), (3, 1, 4))
+        self.assertEqual((summary["rerun"], summary["reused"], summary["balances"]), (3, 1, 10))
         rows = runcheck.rows(self.out / "model-checks.csv")
         self.assertEqual({row["passed"] for row in rows}, {"True"})
         expected = 40 + 5.2 * 3.141592653589793 * (400 + 364) * 100 / 1000 * (1 / 0.85 - 1) / 2 / 4

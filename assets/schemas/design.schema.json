@@ -19,7 +19,7 @@
     "screen":{"$ref":"#/$defs/phase"},"validation":{"$ref":"#/$defs/phase"},
     "objectives":{"type":"array","minItems":1,"items":{
       "type":"object","additionalProperties":false,"required":["id","expr","unit","sense"],
-      "properties":{"id":{"$ref":"#/$defs/text"},"expr":{"$ref":"#/$defs/text"},"unit":{"$ref":"#/$defs/text"},"sense":{"enum":["min","max"]}}
+      "properties":{"id":{"$ref":"#/$defs/text"},"expr":{"$ref":"#/$defs/text"},"unit":{"$ref":"#/$defs/text"},"sense":{"enum":["min","max"]},"uncertainty":{"$ref":"#/$defs/uncertainty"}}
     }}
   },
   "$defs":{
@@ -27,8 +27,25 @@
       "type":"object","additionalProperties":false,"minProperties":1,
       "properties":{
         "required_loads":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/text"}},
+        "domains":{"type":"array","minItems":1,"maxItems":64,"items":{"$ref":"#/$defs/domain"}},
+        "references":{"type":"array","minItems":1,"maxItems":64,"items":{"$ref":"#/$defs/reference"}},
         "balances":{"type":"array","minItems":1,"maxItems":64,"items":{"$ref":"#/$defs/balance"}},
         "challenges":{"type":"array","minItems":1,"maxItems":64,"items":{"$ref":"#/$defs/challenge"}}
+      }
+    },
+    "domain":{
+      "type":"object","additionalProperties":false,"required":["id","phase","expr","unit","basis"],
+      "anyOf":[{"required":["min"]},{"required":["max"]}],
+      "properties":{
+        "id":{"$ref":"#/$defs/text"},"phase":{"enum":["screen","validation"]},"expr":{"$ref":"#/$defs/text"},
+        "unit":{"$ref":"#/$defs/text"},"min":{"type":"number"},"max":{"type":"number"},"basis":{"$ref":"#/$defs/text"}
+      }
+    },
+    "reference":{
+      "type":"object","additionalProperties":false,"required":["id","requirement","expr","tolerance","basis"],
+      "properties":{
+        "id":{"$ref":"#/$defs/text"},"requirement":{"$ref":"#/$defs/text"},"expr":{"$ref":"#/$defs/text"},
+        "tolerance":{"type":"number","minimum":0},"basis":{"$ref":"#/$defs/text"}
       }
     },
     "balance":{

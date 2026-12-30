@@ -79,6 +79,19 @@ def prepare(root, run):
     if (study / "model-checks.csv").is_file():
         links["Engineering model checks"] = "study/model-checks.csv"
     if run["status"] == "MODEL_REVIEW_REQUIRED":
+        integrity = run["integrity"]
+        if integrity["failed_candidates"]:
+            holds.append(
+                "Conflicting evidence on "
+                + ", ".join(integrity["failed_candidates"])
+                + ". Review model-checks.csv."
+            )
+        if integrity["ranking"]["rivals"]:
+            holds.append(
+                "Inspect objective bounds in candidates.csv. A tie or change of order is possible with "
+                + ", ".join(integrity["ranking"]["rivals"])
+                + "."
+            )
         holds.append(
             "Selection withheld. Resolve model checks "
             + ", ".join(run["integrity"]["failed"])

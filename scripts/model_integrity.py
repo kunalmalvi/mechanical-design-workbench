@@ -1,6 +1,7 @@
-"""Trace independent inputs and test the provisional candidate against declared physics."""
+"""Trace independent inputs and check design decisions against declared physics."""
 
-from collections import defaultdict
+from collections import defaultdict, Counter
+import decision_integrity
 from decimal import Decimal, localcontext
 
 from caseio import check, fields, load, scalar
@@ -73,7 +74,7 @@ def validate(c):
     if "integrity" not in c:
         return
     spec = c["integrity"]
-    fields(spec, "", "required_loads balances challenges")
+    fields(spec, "", "required_loads balances challenges domains references")
     check(spec, "empty integrity specification")
     ids = set()
     targets = requirements(c)
@@ -81,13 +82,15 @@ def validate(c):
         required = set()
         for k in rows(spec["required_loads"]):
             name(unique(k, required))
-    for category in ("balances", "challenges"):
+    for category in ("balances", "challenges", "domains", "references"):
         if category not in spec:
             continue
         group = rows(spec[category])
         check(len(group) <= 64, "split large model check sets")
         for t in group:
-            if category == "balances":
+            if category in ("domains", "references"):
+                decision_integrity.validate(t, category, c, targets)
+            elif category == "balances":
                 fields(t, "id phase left right unit tolerance basis")
                 check(t["phase"] in PHASES and t["phase"] in c, "unknown balance phase")
                 parse(t["left"])
@@ -116,6 +119,7 @@ def validate(c):
                     "empty response interval",
                 )
             name(unique(t["id"], ids))
+            check(t["id"] != "AMBIGUOUS_RANKING", "reserved ranking finding")
             txt(t["basis"])
 
 
@@ -288,33 +292,14 @@ def connectivity(review):
         required_loads=spec.get("required_loads", []),
         challenges=spec.get("challenges", []),
         balances=spec.get("balances", []),
+        domains=spec.get("domains", []),
+        references=spec.get("references", []),
+        objective_bounds=[
+            dict(id=o["id"], unit=o["unit"], **o["uncertainty"])
+            for o in c["objectives"]
+            if "uncertainty" in o
+        ],
     )
-
-
-def balances(spec, phase, env, candidate, label, scenario):
-    for b in spec.get("balances", []):
-        if b["phase"] != phase:
-            continue
-        left, right = [converted(calc(b[k], env), b["unit"]).magnitude for k in ("left", "right")]
-        with localcontext(FORMULA_CONTEXT):
-            delta = left - right
-            report_number(delta)
-            passed = abs(delta) <= Decimal(str(b["tolerance"]))
-        yield dict(
-            kind="balance",
-            id=b["id"],
-            phase=phase,
-            candidate=candidate,
-            load=label,
-            scenario=scenario,
-            baseline=right,
-            actual=left,
-            delta=delta,
-            unit=b["unit"],
-            tolerance=b["tolerance"],
-            passed=passed,
-            basis=b["basis"],
-        )
 
 
 def intervention(c, base, item):
@@ -411,11 +396,15 @@ def response(c, trial, base, geometry, records, t):
         reused=[],
         rebuilt_assembly=False,
     )
-    reason = (
-        rerun(c, phase, env, geometry, trial, records, t, row)
-        if changed
-        else "No input change for this candidate."
-    )
+    limits = list(decision_integrity.domains(c["integrity"], phase, env, candidate, label, t["id"]))
+    yield from limits
+    outside = any(not d["passed"] for d in limits)
+    if not changed:
+        reason = "No input change for this candidate."
+    elif outside:
+        reason = "Challenge outside declared domain."
+    else:
+        reason = rerun(c, phase, env, geometry, trial, records, t, row)
     if reason:
         row["reason"] = reason
     else:
@@ -439,7 +428,9 @@ def response(c, trial, base, geometry, records, t):
         row.update(actual=actual, delta=delta, margin=margin, passed=passed)
         if not passed:
             row["reason"] = "Target response did not meet the declared expectation."
-        yield from balances(c["integrity"], phase, env, candidate, label, t["id"])
+    yield from decision_integrity.comparisons(
+        c, phase, env, candidate, label, t["id"], reason, blocked=outside
+    )
     yield row
 
 
@@ -471,15 +462,14 @@ def identical_inputs(c, trial, plan):
     return identical
 
 
-def assess(c, chosen, trial, base, geometry, records, plan):
+def assess(c, chosen, trial, base, geometry, records, plan, ranking, history):
     spec = c.get("integrity", {})
-    rows = []
-    records.model_checks = rows
+    rows = records.model_checks
     warnings = []
     if chosen:
         for (phase, label), (candidate, env) in records.samples.items():
             check(candidate == chosen["id"], "incorrect sample for model integrity")
-            rows.extend(balances(spec, phase, env, candidate, label, "baseline"))
+
         if spec.get("challenges"):
             records.directory(trial / "challenges")
             for item in spec["challenges"]:
@@ -491,23 +481,64 @@ def assess(c, chosen, trial, base, geometry, records, plan):
             if len(values) == 1 and len(c["loads"]) > 1:
                 warnings.append(r["id"])
     checks = [r for r in rows if r["kind"] == "challenge"]
-    failed = sorted({r["id"] for r in rows if not r["passed"]})
+    failed_by_candidate = defaultdict(set)
+    partial = set()
+    counts = Counter()
+    reasons = Counter()
+    checked = set()
+    for row in rows:
+        candidate = row["candidate"]
+        if row["passed"] is None:
+            partial.add(candidate)
+            counts["unreached"] += 1
+            continue
+        checked.add(candidate)
+        counts[row["kind"]] += 1
+        if not row["passed"]:
+            failed_by_candidate[candidate].add(row["id"])
+            reasons[row.get("reason", "")] += 1
+    for option in history:
+        candidate = option["id"]
+        option["model_findings"] = ", ".join(sorted(failed_by_candidate.get(candidate, ())))
+        option["model_checks"] = (
+            "CONFLICT"
+            if option["model_findings"]
+            else "PARTIAL"
+            if candidate in partial
+            else "PASSED"
+            if candidate in checked
+            else "NOT_EVALUATED"
+        )
+    failed = sorted({k for group in failed_by_candidate.values() for k in group})
+    if ranking["rivals"]:
+        failed.append("AMBIGUOUS_RANKING")
     state = (
-        "NOT_EVALUATED"
-        if not chosen
-        else "HOLD"
+        "HOLD"
         if failed
+        else "PARTIAL"
+        if partial
         else "CHECKS_PASSED"
         if rows
+        else "NOT_EVALUATED"
+        if not chosen
         else "NO_CHECKS_DECLARED"
     )
     result = dict(
         state=state,
         candidate=chosen["id"] if chosen else None,
         failed=failed,
+        failed_candidates=sorted(failed_by_candidate),
+        ranking=ranking,
+        checks=len(rows),
+        candidates_checked=len(checked),
+        unreached=counts["unreached"],
+        domains=counts["domain"],
+        references=counts["reference"],
+        false_acceptances=reasons["FALSE_ACCEPTANCE"],
+        false_rejections=reasons["FALSE_REJECTION"],
         unchanged_across_loads=warnings,
         identical_solver_inputs=identical_inputs(c, trial, plan) if chosen else [],
-        balances=len(rows) - len(checks),
+        balances=counts["balance"],
         challenges=len(checks),
         rerun=sum(len(r["rerun"]) for r in checks),
         reused=sum(len(r["reused"]) for r in checks),

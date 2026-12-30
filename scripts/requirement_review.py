@@ -463,6 +463,9 @@ class Review:
             if phase in self.c:
                 self.names = common.copy()
                 self.stage(phase, self.c[phase], targets)
+                from decision_integrity import inspect_phase
+
+                inspect_phase(self, phase, common)
         try:
             TopologicalSorter(self.dependencies).prepare()
         except CycleError as e:

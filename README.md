@@ -123,6 +123,8 @@ The lightest part might bend too far. The cheapest assembly might leave no room 
 
 | Question | Where to look in a local study |
 | --- | --- |
+| Could we have ruled out the best option by mistake? | [Check rejected designs](docs/recipes.md#challenge-a-rejection) against a separate calculation. See the exact load and margin where the two answers disagree. |
+| Is first place too close to call? | [Give uncertain objectives a range](references/model-integrity.md#check-the-ranking). The workbench checks rivals that could tie or win and shows when you need better measurements. |
 | Did the simulation actually use my inputs? | [Trace the load path through the model](references/model-integrity.md). Catch disconnected boundaries and investigate identical solver inputs. |
 | What happens if we deliberately push it past a limit? | [Run a controlled failure test](docs/recipes.md#test-two-connected-solvers). Change one input, rerun affected models and check that the same candidate fails for the expected reason. |
 | Would a worse result still pass? | [Check the direction of each limit](references/decision-checks.md#read-a-requirement). Catch reversed demand checks, formulas that cancel their own inputs and limits that cannot both be met. |
@@ -204,7 +206,7 @@ Open **`runs/heat-01/report.html`** to see the comparison. The third option is t
 The third option, `D0003`, reaches **75.09 °C** against a **76 °C** limit in the hotter environment. The next smaller option reaches **84.35 °C**.
 
 - `candidates.csv` records each option, its rank after screening and any rejection stage and reason.
-- `model-checks.csv` records any declared physical balances and controlled changes, including which analyses ran again.
+- `model-checks.csv` records declared input ranges, physical balances, reference comparisons and controlled changes. Check `candidates.csv` for ranking intervals and disputed rejections.
 - `solver-checks.csv` records executed solver decisions and capacity comparisons, including rejected trials.
 - `requirement-trace.csv` follows each rule back to its inputs. Where measurements are available, `requirement-probes.csv` shows what happens to the formula when one value moves up or down.
 - `requirements.csv` gives measured values, limits, nominal margins and remaining margins after declared allowances.

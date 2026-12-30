@@ -73,6 +73,8 @@ def search_summary(case, history):
         explanation = f"{chosen['id']} ranked {rank} of {len(ranked)} after screening and was the first to pass every required check."
     elif held := next((v for v in ranked if v["status"] == "HELD"), None):
         explanation = f"{held['id']} passed the nominal checks. Selection is withheld pending model review. Inspect the failed model checks before considering other options."
+    elif any(r.get("model_findings") for r in history):
+        explanation = "Model conflicts prevent a conclusion about feasibility. Inspect the disputed rejections."
     elif ranked:
         explanation = f"All {len(ranked)} ranked options failed a later check. Review the recorded failures before changing the design."
     else:
@@ -107,7 +109,7 @@ def search_section(c, history):
     <p>{fmt(info["explanation"])}</p>
     <p>Rejected during screening <strong>{counts["screen"]}</strong> · Assembly <strong>{counts["assembly"]}</strong> · Validation <strong>{counts["validation"]}</strong></p>
     <p>Compare worst values in priority order. The first difference decides the rank. Exact ties go to the earlier configuration ID.
-    Only the selected option completed every required check.</p>"""
+    Declared objective bounds can withhold selection even when the nominal order is clear.</p>"""
     if info["selected_rank"]:
         intro += "<h3>Selected objectives in priority order</h3>" + table(info["objectives"])
     if info["earlier_rejections"]:
@@ -231,6 +233,24 @@ def render(c, out, result, history, base, gates, probes, model_checks):
     review = coverage(c)
     integrity = result["integrity"]
     html.append("<h2>Model integrity</h2><p>" + fmt(integrity["state"].replace("_", " ")) + "</p>")
+    rank = integrity["ranking"]
+    html.append(
+        "<h3>Ranking under uncertainty</h3><p>" + fmt(rank["state"].replace("_", " ")) + "</p>"
+    )
+    if rank["bounds"]:
+        html.append(table(rank["bounds"]))
+        html.append(
+            "<p>Compare the first candidate at its worst bounds with each rival at its best, in priority order. Other objectives remain fixed. See candidates.csv for the intervals and exclusions.</p>"
+        )
+    if rank["rivals"]:
+        html.append(
+            "<p>A tie or change of order is possible with "
+            + fmt(", ".join(rank["rivals"]))
+            + ". Resolve uncertainty before choosing.</p>"
+        )
+    html.append(
+        f"<p>Options with model checks {integrity['candidates_checked']} of {len(history)} · Conflicting {len(integrity['failed_candidates'])} · Comparisons not reached {integrity['unreached']}</p>"
+    )
     if review["integrity"]["warnings"]:
         html.append(table(review["integrity"]["warnings"]))
     if integrity["identical_solver_inputs"]:
@@ -256,23 +276,26 @@ def render(c, out, result, history, base, gates, probes, model_checks):
                     {
                         k: row.get(k, "")
                         for k in (
+                            "candidate",
                             "id",
                             "load",
                             "scenario",
                             "kind",
                             "actual",
+                            "baseline",
+                            "delta",
                             "unit",
                             "passed",
                             "reason",
                         )
                     }
-                    for row in model_checks[:40]
+                    for row in sorted(model_checks, key=lambda v: v["passed"] is not False)[:40]
                 ]
             )
         )
     else:
         html.append(
-            "<p>No project-specific challenge or balance was evaluated. Review model applicability and independent evidence.</p>"
+            "<p>No project-specific model check was evaluated. Review model applicability and independent evidence.</p>"
         )
     html.append(
         "<h2>Decision coverage</h2><p>Remaining margin includes any declared one-sided uncertainty. A nominal check alone gives no uncertainty allowance.</p>"

@@ -136,6 +136,7 @@ scripts/component.py
 scripts/condition.py
 scripts/convergence.py
 scripts/cutcheck.py
+scripts/decision_integrity.py
 scripts/design.py
 scripts/design_audit.py
 scripts/design_report.py

@@ -48,6 +48,8 @@ Run `verify` with `--details` on the original case and the completed folder. Add
 3. Open `search/ID/selection.json` and the relevant `checks.csv`. If a solver stopped before evaluating the requirements, read that load's `input.json` and `output.json`. A missing value in that row carries no numeric meaning.
 4. If `selected_rank` is null, there is no selected objective value. Review the limiting checks before revising the allowed options. A verification error has no usable decision.
 
+Check [decision evidence](model-integrity.md#read-the-evidence) for failed or incomplete comparisons and possible rivals. Replay reproduces the model checks on every reached phase, the declared objective intervals, each decision to stop or run a later stage and the provisional candidate's controlled changes. A ranking hold alone can have no `model-checks.csv`.
+
 Replay resolves the input grid and catalogue, binds each executed analysis to its inputs, recomputes requirements and objectives from recorded values, and checks the ranked attempts, repeat, shortlist, summaries and report. It recalculates load paths and transmissions, reconciles part quantities and mass, rechecks both sets of interface measurements, reapplies machining rules and checks service distance samples. It reruns the [component, route and variation calculations](robust-design.md) and checks their exported tables. For mesh studies it rechecks saved grid inputs, recorded equilibrium or flow checks, trends, any references and declared boundary limits. It uses the recorded native mesh evidence. See the additional checks below.
 
 | Recorded method | What verification repeats, including rejected trials |

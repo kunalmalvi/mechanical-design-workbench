@@ -1,5 +1,12 @@
 # Change history
 
+## 6.12.0
+
+- Check physical balances across all reached candidates and loads. Preserve disputed rejections and distinguish missing comparisons after an upstream stop.
+- Add input validity ranges and separate requirement calculations with signed margins. Hold selection on a disagreement even when the nominal winner passes.
+- Compare bounded objectives in priority order. Check assembly and validation for rivals that could tie or win. Record the intervals and decisions for replay.
+- Add 22 regression tests and a ranking dispute through the installed agent server. See [the worked rejection](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.12.0/docs/recipes.md#challenge-a-rejection) and [upgrade guidance](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.12.0/docs/release.md#upgrading-from-611).
+
 ## 6.11.0
 
 - Detect disconnected load inputs, inactive design variables, duplicate conditions and missing declared duties. Flag identical solver inputs and flat responses across operating cases.
