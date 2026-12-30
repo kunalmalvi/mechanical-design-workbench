@@ -147,7 +147,7 @@ const html = fs.readFileSync(path.join(__dirname, "../docs/index.html"), "utf8")
 const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 assert.equal(ids.length, new Set(ids).size);
 const resources = [...html.matchAll(/(?:src|href)="([^"#]+)"/g)]
-  .map((m) => m[1])
+  .map((m) => m[1].split("?")[0])
   .filter((s) => !s.startsWith("https://"));
 for (const item of [
   ...resources,
