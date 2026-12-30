@@ -18,7 +18,9 @@ flowchart TD
     I -->|Yes| H
     I -->|No| G
     H -->|Accepted| J["Repeat screening and verify records"]
-    J --> K["Review the selected configuration and submit evidence"]
+    J --> N{"Declared model checks pass?"}
+    N -->|Hold| O["Retain the evidence and withhold selection"]
+    N -->|Yes or none declared| K["Review selection and remaining evidence gaps"]
 ```
 
 ## Responsibilities
@@ -27,6 +29,7 @@ flowchart TD
 | --- | --- | --- |
 | Automation | [machine.py](../scripts/machine.py) | One design case, a fresh destination, optional independent contract and machine-readable outcome |
 | File handling | [caseio.py](../scripts/caseio.py) | Strict JSON, dependencies, script hashes and a completion manifest |
+| Model integrity | [model_integrity.py](../scripts/model_integrity.py) | Trace active inputs, check required loads, recompute the affected phase and verify physical balances before confirming selection |
 | Requirement review | [requirement_review.py](../scripts/requirement_review.py) and [acceptance.py](../scripts/acceptance.py) | Trace sources, identify provable direction and interval problems, stop held studies and reconstruct local formula responses on replay |
 | Exploration | [design.py](../scripts/design.py) and [engineering_math.py](../scripts/engineering_math.py) | Dimensioned expressions, discrete alternatives, load cases, registered adapters and ordered objectives |
 | Joint motion | [kinematics.py](../scripts/kinematics.py) and [articulation.py](../scripts/articulation.py) | Scaled constraint solve, virtual work, STEP distance bounds and replay |

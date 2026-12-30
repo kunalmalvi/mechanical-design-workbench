@@ -71,6 +71,8 @@ def search_summary(case, history):
     rank = int(chosen["screen_rank"]) if chosen else None
     if chosen:
         explanation = f"{chosen['id']} ranked {rank} of {len(ranked)} after screening and was the first to pass every required check."
+    elif held := next((v for v in ranked if v["status"] == "HELD"), None):
+        explanation = f"{held['id']} passed the nominal checks. Selection is withheld pending model review. Inspect the failed model checks before considering other options."
     elif ranked:
         explanation = f"All {len(ranked)} ranked options failed a later check. Review the recorded failures before changing the design."
     else:
@@ -197,7 +199,7 @@ def evidence_section(c, folder):
     return "".join(body)
 
 
-def render(c, out, result, history, base, gates, probes):
+def render(c, out, result, history, base, gates, probes, model_checks):
     """Build the report in memory for publication or a read-only comparison."""
     tables = {}
     a = result["selected"]
@@ -227,6 +229,51 @@ def render(c, out, result, history, base, gates, probes):
     from acceptance import coverage
 
     review = coverage(c)
+    integrity = result["integrity"]
+    html.append("<h2>Model integrity</h2><p>" + fmt(integrity["state"].replace("_", " ")) + "</p>")
+    if review["integrity"]["warnings"]:
+        html.append(table(review["integrity"]["warnings"]))
+    if integrity["identical_solver_inputs"]:
+        html.append(
+            "<p>Different upstream duties produced identical solver inputs. Inspect the boundary conditions for "
+            + fmt(", ".join(integrity["identical_solver_inputs"]))
+            + ".</p>"
+        )
+    if integrity["unchanged_across_loads"]:
+        html.append(
+            "<p>Same requirement value under all declared loads. Check whether this is expected for "
+            + fmt(", ".join(integrity["unchanged_across_loads"]))
+            + ".</p>"
+        )
+    if model_checks:
+        tables["model-checks.csv"] = model_checks
+        html.append(
+            '<p><a href="model-checks.csv">Inspect physical comparisons and input changes</a>. Each challenge holds the candidate fixed and changes one independent input. A rejection test passes only when its named requirement fails.</p>'
+        )
+        html.append(
+            table(
+                [
+                    {
+                        k: row.get(k, "")
+                        for k in (
+                            "id",
+                            "load",
+                            "scenario",
+                            "kind",
+                            "actual",
+                            "unit",
+                            "passed",
+                            "reason",
+                        )
+                    }
+                    for row in model_checks[:40]
+                ]
+            )
+        )
+    else:
+        html.append(
+            "<p>No project-specific challenge or balance was evaluated. Review model applicability and independent evidence.</p>"
+        )
     html.append(
         "<h2>Decision coverage</h2><p>Remaining margin includes any declared one-sided uncertainty. A nominal check alone gives no uncertainty allowance.</p>"
     )
@@ -301,7 +348,7 @@ def render(c, out, result, history, base, gates, probes):
         )
         if a:
             html.append(table([v for v in records if v["status"] == "SELECTED"]))
-        else:
+        elif not result["integrity"]["failed"]:
             html.append("<p>No acceptable adjustment in the approved range.</p>")
     for trial in history:
         if trial["rejected_at"] != "validation":
@@ -466,8 +513,8 @@ def render(c, out, result, history, base, gates, probes):
     return "\n".join(html), tables
 
 
-def publish(c, out, result, history, base, gates, probes):
-    page, tables = render(c, out, result, history, base, gates, probes)
+def publish(c, out, result, history, base, gates, probes, model_checks):
+    page, tables = render(c, out, result, history, base, gates, probes, model_checks)
     for filename, rows in tables.items():
         output(out, filename, rows)
     (out / "report.html").write_text(page, encoding="utf-8")

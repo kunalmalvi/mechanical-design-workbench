@@ -107,6 +107,9 @@ def summarize(case, result, options, checks):
         governing=[],
         evidence=files,
     )
+    summary["integrity"] = result["integrity"]
+    if result["integrity"]["balances"] or result["integrity"]["challenges"]:
+        files["model_checks"] = "model-checks.csv"
     files["requirement_trace"] = "requirement-trace.csv"
     summary["requirement_probes"] = result["requirement_probes"]
     if result["requirement_probes"]["count"]:
@@ -349,7 +352,9 @@ class Replay:
         self.directories[folder.parent].add(folder.name)
         check(exact(load(folder / "model.json"), model), f"resolved model mismatch at {folder}")
         cad = load(folder / "output.json")
-        self.interfaces = verify_interfaces(folder, model, cad, allow_rejected=True)
+        interfaces = verify_interfaces(folder, model, cad, allow_rejected=True)
+        if folder.parent.parent.name != "challenges":
+            self.interfaces = interfaces
         return cad
 
     def finish(self):
@@ -379,7 +384,14 @@ def replay_search(folder, case, result, source_dir):
         exact(result, expected), "search result differs from replayed ranking, counts or selection"
     )
     page, tables = render(
-        study, folder, expected, history, source_dir or folder, backend.gates, backend.probes
+        study,
+        folder,
+        expected,
+        history,
+        source_dir or folder,
+        backend.gates,
+        backend.probes,
+        backend.model_checks,
     )
     for filename in (
         "decision.csv",
@@ -389,6 +401,7 @@ def replay_search(folder, case, result, source_dir):
         "solver-checks.csv",
         "requirement-trace.csv",
         "requirement-probes.csv",
+        "model-checks.csv",
         "redesign.csv",
     ):
         if filename in tables:
@@ -407,7 +420,7 @@ def decision(folder, case, result, details=None, *, source_dir=None):
         "candidate sequence mismatch",
     )
     check(
-        all(r["status"] in ("SCREENED", "SELECTED", "REJECTED") for r in options),
+        all(r["status"] in ("SCREENED", "SELECTED", "REJECTED", "HELD") for r in options),
         "unknown decision",
     )
     selected = [r for r in options if r["status"] == "SELECTED"]
@@ -416,9 +429,18 @@ def decision(folder, case, result, details=None, *, source_dir=None):
     check((folder / "report.html").stat().st_size > 0, "empty report")
     if a is None:
         check(
-            result["status"] == "NO_FEASIBLE_OPTION"
-            and failures
-            and all(r["status"] == "REJECTED" for r in options),
+            failures
+            and not selected
+            and (
+                (
+                    result["status"] == "NO_FEASIBLE_OPTION"
+                    and all(r["status"] == "REJECTED" for r in options)
+                )
+                or (
+                    result["status"] == "MODEL_REVIEW_REQUIRED"
+                    and sum(r["status"] == "HELD" for r in options) == 1
+                )
+            ),
             "inconsistent rejection record",
         )
         replay_search(folder, case, result, source_dir)
@@ -531,6 +553,7 @@ def verify(source, folder, expected=None, pin=None, *, details=False):
         selected=result["selected"]["id"] if ok else None,
         candidates=result["candidate_count"],
         requirement_probes=result["requirement_probes"],
+        integrity=result["integrity"],
         manifest_sha256=digest,
         contract_checked=expected is not None,
         receipt_checked=pin is not None,

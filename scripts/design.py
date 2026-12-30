@@ -2,6 +2,7 @@
 
 import acceptance
 import requirement_review
+import model_integrity
 import importlib
 import itertools
 import redesign
@@ -251,11 +252,15 @@ def analysis(a, env, folder, geometry, records, *, diagnostics=False):
     reason = ", ".join(reasons) if reasons else None
     if reason and not diagnostics:
         return reason
+    bind_results(a, r, env)
+    return reason
+
+
+def bind_results(a, r, env):
     for k, (path, u) in a["read"].items():
         inferred = unit_of(path, r)
         check(not inferred or unit(inferred) == unit(u), "source unit mismatch for " + path)
         bind(env, k, qty(read_metric(r, path), u))
-    return reason
 
 
 def score(spec, env):
@@ -359,7 +364,7 @@ def validate(c):
     fields(
         c,
         IDENTITY + " basis parameters constants loads screen objectives",
-        "definitions assembly validation resources catalog_file catalog_issue choices redesign",
+        "definitions assembly validation resources catalog_file catalog_issue choices redesign integrity",
     )
     check(acceptance.ADAPTERS == STUDY | GEOMETRY, "incomplete adapter policies")
     for k in IDENTITY.split() + ["basis"]:
@@ -405,6 +410,7 @@ def validate(c):
         check(o["sense"] in ("min", "max"), "objective sense")
         unit(o["unit"])
     redesign.axes(c)
+    model_integrity.validate(c)
     check(not c.get("resources") or "assembly" in c, "unused CAD resources")
     check(
         isinstance(c["parameters"], dict) and isinstance(c["constants"], dict),
@@ -439,7 +445,7 @@ def nondominated(ranked):
 def explore(c, out, base, records):
     """Apply the same search policy to live calculations and recorded measurements."""
     validate(c)
-    acceptance.require_clear(c)
+    review = acceptance.require_clear(c)
     search = out / "search"
     records.directory(search)
     history = []
@@ -472,6 +478,7 @@ def explore(c, out, base, records):
     for rank, (_, _, row, *_) in enumerate(ranked, 1):
         row["screen_rank"] = rank
     chosen = None
+    trial = cad = None
     for ranks, k, row, params, env, expected in ranked:
         trial = search / k
         cad = None
@@ -531,6 +538,12 @@ def explore(c, out, base, records):
                 unweighed=cad["unweighed"],
             )
         break
+    integrity = model_integrity.assess(
+        c, chosen, trial, env if chosen else None, cad, records, review["integrity"]
+    )
+    if integrity["failed"]:
+        row.update(status="HELD", reasons="model check failed " + ", ".join(integrity["failed"]))
+        chosen = None
     for row in history:
         row["screen_frontier"] = row["id"] in front
     units = {
@@ -547,7 +560,12 @@ def explore(c, out, base, records):
                 v["response"] not in ("INCREASING", "DECREASING") for v in records.probes
             ),
         ),
-        status="CHECKED_WITHIN_MODEL" if chosen else "NO_FEASIBLE_OPTION",
+        integrity=integrity,
+        status="MODEL_REVIEW_REQUIRED"
+        if integrity["failed"]
+        else "CHECKED_WITHIN_MODEL"
+        if chosen
+        else "NO_FEASIBLE_OPTION",
         selected=chosen,
         verification_failures=0 if chosen else 1,
         solver_check_count=len(records.gates),
@@ -568,7 +586,7 @@ def solve(c, out, base):
     backend = Generate(resources(c, base))
     result, history = explore(c, out, base, backend)
     output(out, "candidates.csv", history)
-    publish(c, out, result, history, base, backend.gates, backend.probes)
+    publish(c, out, result, history, base, backend.gates, backend.probes, backend.model_checks)
     return result
 
 

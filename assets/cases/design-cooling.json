@@ -1,0 +1,79 @@
+{
+  "machine": "Hydraulic heat rejection",
+  "component": "Cooler",
+  "revision": "01",
+  "component_revision": "A",
+  "configuration": "Continuous repeated strokes",
+  "basis": "Exercise only. All modeled pump and actuator losses enter one thermal node at the cycle average. Zero back pressure, seal friction and leakage. No local oil temperature or transient approval.",
+  "parameters": {"conductance": ["W/K", 2, 3, 4, 5]},
+  "constants": {"bore": [40, "mm"]},
+  "loads": {
+    "shop": {"supply": [5, "MPa"], "ambient": [25, "degC"]},
+    "hot": {"supply": [5.2, "MPa"], "ambient": [40, "degC"]}
+  },
+  "screen": {
+    "analyses": [
+      {
+        "id": "actuator", "solver": "process",
+        "case": {
+          "model": "cylinder", "bore_mm": {"calc": "bore", "unit": "mm"},
+          "rod_mm": 12, "stroke_mm": 100, "pump_efficiency": 0.85,
+          "phases": [
+            {
+              "name": "advance", "direction": "extend", "travel_mm": 100, "duration_s": 1,
+              "supply_MPa": {"calc": "supply", "unit": "MPa"}, "return_MPa": 0,
+              "seal_N": 0, "required_N": 5000
+            },
+            {
+              "name": "withdraw", "direction": "retract", "travel_mm": 100, "duration_s": 1,
+              "supply_MPa": {"calc": "supply", "unit": "MPa"}, "return_MPa": 0,
+              "seal_N": 0, "required_N": 1000
+            }
+          ]
+        },
+        "read": {
+          "loss": ["average_loss_W", "W"], "energy": ["input_J", "J"],
+          "useful": ["available_work_J", "J"], "period": ["cycle_s", "s"]
+        },
+        "capacities": {
+          "peak_pump_kW": {"limit": 0.85, "unit": "kW", "basis": "Exercise pump input"},
+          "peak_inlet_L_min": {"limit": 8, "unit": "L_min", "basis": "Exercise inlet flow"},
+          "peak_return_L_min": {"limit": 8, "unit": "L_min", "basis": "Exercise return flow"}
+        }
+      },
+      {
+        "id": "cooler", "solver": "thermal",
+        "case": {
+          "nodes": ["fluid"],
+          "ambient_C": {"calc": "ambient", "unit": "degC"},
+          "capacitance_J_K": [18000],
+          "ambient_W_K": [{"calc": "conductance", "unit": "W/K"}],
+          "links": [],
+          "phases": [{"duration_s": {"calc": "period", "unit": "s"}, "heat_W": [{"calc": "loss", "unit": "W"}]}]
+        },
+        "read": {"peak": ["peak_upper_bound_C.0", "degC"], "heat": ["mean_power_W", "W"]}
+      }
+    ],
+    "requirements": [{"id": "hotspot", "expr": "peak", "op": "<=", "unit": "degC", "limit": 72}]
+  },
+  "objectives": [{"id": "smallest", "expr": "conductance", "unit": "W/K", "sense": "min"}],
+  "integrity": {
+    "required_loads": ["shop", "hot"],
+    "balances": [{
+      "id": "heatTransfer", "phase": "screen", "left": "heat*period", "right": "energy-useful",
+      "unit": "J", "tolerance": 0.000001, "basis": "The thermal input over a stroke cycle must equal all modeled hydraulic losses. Numerical tolerance only."
+    }],
+    "challenges": [
+      {
+        "id": "hotRoom", "load": "hot", "input": "ambient", "value": 46, "unit": "degC",
+        "requirement": "hotspot", "expect": "reject", "min_delta": 5.999999, "max_delta": 6.000001,
+        "basis": "A 6 K rise translates the periodic solution and must exceed the ceiling for this exercise."
+      },
+      {
+        "id": "higherSupply", "load": "hot", "input": "supply", "value": 5.3, "unit": "MPa",
+        "requirement": "hotspot", "expect": "increase", "min_delta": 0.52, "max_delta": 0.54,
+        "basis": "The fixed stroke volume and efficiency imply an extra 2.12 W at the higher pressure, or about 0.53 K with this cooler."
+      }
+    ]
+  }
+}

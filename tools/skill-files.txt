@@ -26,6 +26,7 @@ assets/cases/design-bearing.json
 assets/cases/design-brace.json
 assets/cases/design-cam.json
 assets/cases/design-channel.json
+assets/cases/design-cooling.json
 assets/cases/design-drive.json
 assets/cases/design-fit.json
 assets/cases/design-force.json
@@ -105,6 +106,7 @@ references/inspection.md
 references/machine-studies.md
 references/manufacturing.md
 references/mechanisms.md
+references/model-integrity.md
 references/operations.md
 references/plc.md
 references/project.md
@@ -168,6 +170,7 @@ scripts/machine.py
 scripts/mesh.py
 scripts/mill.py
 scripts/modal.py
+scripts/model_integrity.py
 scripts/motion.py
 scripts/multibody.py
 scripts/netlist.py

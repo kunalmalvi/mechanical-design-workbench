@@ -468,7 +468,10 @@ class Review:
         except CycleError as e:
             self.phase = "dependencies"
             self.hold("CIRCULAR_REFERENCE", e.args[1][0], "Cycle: " + " -> ".join(e.args[1]))
+        from model_integrity import connectivity
+
         return dict(
+            integrity=connectivity(self),
             analyses=self.items,
             requirements=self.requirements,
             dependencies=self.dependencies,

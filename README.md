@@ -123,6 +123,8 @@ The lightest part might bend too far. The cheapest assembly might leave no room 
 
 | Question | Where to look in a local study |
 | --- | --- |
+| Did the simulation actually use my inputs? | [Trace the load path through the model](references/model-integrity.md). Catch disconnected boundaries and investigate identical solver inputs. |
+| What happens if we deliberately push it past a limit? | [Run a controlled failure test](docs/recipes.md#test-two-connected-solvers). Change one input, rerun affected models and check that the same candidate fails for the expected reason. |
 | Would a worse result still pass? | [Check the direction of each limit](references/decision-checks.md#read-a-requirement). Catch reversed demand checks, formulas that cancel their own inputs and limits that cannot both be met. |
 | Did we forget to check anything? | [Review coverage before solving](references/decision-checks.md#before-a-solve). Find unreferenced demands and see which checks lack an uncertainty allowance. |
 | What if the design passes by a tiny amount? | Compare the nominal reserve with a [documented uncertainty bound](references/decision-checks.md#capacity-and-uncertainty). See which options still qualify. |
@@ -202,12 +204,13 @@ Open **`runs/heat-01/report.html`** to see the comparison. The third option is t
 The third option, `D0003`, reaches **75.09 °C** against a **76 °C** limit in the hotter environment. The next smaller option reaches **84.35 °C**.
 
 - `candidates.csv` records each option, its rank after screening and any rejection stage and reason.
+- `model-checks.csv` records any declared physical balances and controlled changes, including which analyses ran again.
 - `solver-checks.csv` records executed solver decisions and capacity comparisons, including rejected trials.
 - `requirement-trace.csv` follows each rule back to its inputs. Where measurements are available, `requirement-probes.csv` shows what happens to the formula when one value moves up or down.
 - `requirements.csv` gives measured values, limits, nominal margins and remaining margins after declared allowances.
 - `manifest.json` records file hashes, solver identity and runtime information.
 
-If a command returns `REVIEW_REQUIRED` (exit 6), inspect `coverage.holds` before continuing. [Try a deliberately reversed limit](docs/recipes.md#challenge-a-requirement) to see what the review catches.
+If a command returns `REVIEW_REQUIRED` (exit 6), inspect `coverage.holds` before continuing. A completed `MODEL_REVIEW_REQUIRED` run also returns exit 6. Keep its receipt and inspect the [failed model checks](references/model-integrity.md#read-the-evidence). [Try a deliberately reversed limit](docs/recipes.md#challenge-a-requirement) to see what the review catches.
 
 Use a fresh output directory for each calculation. The `--details` option returns JSON with the governing conditions, margins, rejection examples and file paths. The `verify` command reconstructs the choice from saved measurements and recalculates supported component, variation, production, drive and load-path results. It leaves CAD and full simulations to a fresh run. See [agent integration](docs/agents.md#integrate-with-an-automated-runner) for a working Python example and [operations](references/operations.md) for controlled reviews.
 
@@ -215,10 +218,11 @@ Use a fresh output directory for each calculation. The `--details` option return
 
 ## Example studies
 
-These nineteen exercises show how to ask different engineering questions. [Explore the methods](docs/index.md) or choose a case to reproduce. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
+These twenty exercises show how to ask different engineering questions. [Explore the methods](docs/index.md) or choose a case to reproduce. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
 
 | Study | Engineering question | Profile |
 | --- | --- | --- |
+| [Hydraulic cooling](assets/cases/design-cooling.json) | Does the heat entering the cooler match the hydraulic losses, and will a hotter room break the limit? | Core |
 | [Linkage](assets/cases/design-linkage.json) | How small a change gives the required stroke without exceeding the drive torque? | Core |
 | [Moving assembly](assets/cases/design-swing.json) | Can the parts pass at both ends and still collide in the middle? [Play in 3D](https://kunalmalvi.github.io/mechanical-design-workbench/#motion) | Engineering |
 | [Linear guide](assets/cases/design-guide.json) | Which sourced component fits the space and the specified static load screen? | Core |

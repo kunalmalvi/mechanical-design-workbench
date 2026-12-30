@@ -1,5 +1,6 @@
 """Design admission policy, shared by live calculations and read-only replay."""
 
+import math
 import requirement_review
 import re
 
@@ -97,12 +98,39 @@ def coverage(c):
 
 
 def require_clear(c):
-    issues = coverage(c)["holds"]
+    review = coverage(c)
+    issues = review["holds"]
     if issues:
         raise ValueError(
             "REVIEW_REQUIRED "
             + " | ".join(h["code"] + " " + h["id"] + " " + h["message"] for h in issues)
         )
+    return review
+
+
+def thermal_balance(c, r):
+    """Independent cycle totals from input powers and durations, including heat storage."""
+    durations = [scalar(p["duration_s"], 0) for p in c["phases"]]
+    elapsed = math.fsum(durations)
+    check(
+        elapsed > 0 and math.isclose(elapsed, scalar(r["cycle_s"]), rel_tol=1e-12),
+        "thermal cycle duration mismatch",
+    )
+    loads = [
+        dt * scalar(q) for dt, p in zip(durations, c["phases"], strict=True) for q in p["heat_W"]
+    ]
+    energy = math.fsum(loads)
+    scale = max(1.0, math.fsum(map(abs, loads)))
+    check(
+        abs(scalar(r["mean_power_W"]) * elapsed - energy) <= 1e-10 * scale,
+        "thermal source energy mismatch",
+    )
+    storage = scalar(r["cycle_storage_change_J"])
+    rejected = scalar(r["heat_to_ambient_J"])
+    check(
+        abs(energy - rejected - storage) <= 1e-8 * (scale + abs(storage) + abs(rejected)),
+        "thermal global energy mismatch",
+    )
 
 
 def verdict(kind, c, r):
@@ -293,6 +321,7 @@ def verdict(kind, c, r):
         )
     elif kind == "thermal":
         nonnegative("max_abs_energy_balance_J")
+        thermal_balance(c, r)
         check(len(r.get("peak_upper_bound_C", [])) == len(c["nodes"]), "missing temperature bounds")
     elif kind == "dynamics":
         nonnegative("max_abs_energy_balance_J")

@@ -251,6 +251,9 @@ def inspect(workspace, study, run_id, pin=None):
         record["review"]["requirement_probes"] == verified["requirement_probes"],
         "formula response summary mismatch",
     )
+    check(
+        record["review"]["integrity"] == verified["integrity"], "model integrity summary mismatch"
+    )
     return dict(
         record,
         record_sha256=digest,
@@ -382,7 +385,7 @@ def main():
                 args["pin"] = args.pop("record_sha256")
             data = func(work, **args)
         print(json.dumps(data, allow_nan=False))
-        if data.get("status") == "REVIEW_REQUIRED":
+        if data.get("status") in ("REVIEW_REQUIRED", "MODEL_REVIEW_REQUIRED"):
             return 6
         return 3 if data.get("status") == "NO_FEASIBLE_OPTION" else 0
     except Exception as exc:

@@ -27,6 +27,12 @@ async def exercise(project):
     case["screen"]["requirements"][0]["op"] = ">="
     source.write_text(json.dumps(case))
     held = wb.plan(workspace, "held")["input_sha256"]
+    wb.seed(workspace, "fault", "cooling")
+    fault_source = workspace / "inputs/fault/case.json"
+    fault_case = json.loads(fault_source.read_text())
+    fault_case["integrity"]["challenges"][0]["value"] = 41
+    fault_source.write_text(json.dumps(fault_case))
+    fault = wb.plan(workspace, "fault")["input_sha256"]
     for harness in ["codex", "claude", "cursor", "copilot"]:
         skill = Path(install(project, harness)["path"])
         config_text = config(
@@ -34,7 +40,7 @@ async def exercise(project):
             sys.executable,
             skill,
             workspace,
-            ["cooling=" + digest, "held=" + held],
+            ["cooling=" + digest, "held=" + held, "fault=" + fault],
         )
         if harness == "codex":
             data = tomllib.loads(config_text)["mcp_servers"]
@@ -73,7 +79,11 @@ async def exercise(project):
                 assert not res.isError, str(res.content)[:500]
                 return res.structuredContent
 
-            assert (await call("capabilities"))["authorized"] == ["cooling", "held"]
+            assert (await call("capabilities"))["authorized"] == [
+                "cooling",
+                "fault",
+                "held",
+            ]
             assert (
                 await call("analyze_brief", text="Limit temperature to at most 76 °C")
             )["approved"] is False
@@ -88,6 +98,18 @@ async def exercise(project):
                     rejected["status"] == "REVIEW_REQUIRED" and not rejected["checked"]
                 )
                 assert not (workspace / "runs/held").exists()
+                disputed = await call("run_study", study="fault", input_sha256=fault)
+                assert (
+                    disputed["status"] == "MODEL_REVIEW_REQUIRED"
+                    and disputed["selected"] is None
+                )
+                evidence = await call(
+                    "verify_record",
+                    study="fault",
+                    run_id=disputed["run_id"],
+                    record_sha256=disputed["record_sha256"],
+                )
+                assert evidence["review"]["integrity"]["failed"] == ["hotRoom"]
             bad = await client.call_tool(
                 "run_study", dict(study="cooling", input_sha256="f" * 64)
             )

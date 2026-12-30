@@ -53,6 +53,25 @@ with TemporaryDirectory() as work:
 
 Next run the unmodified [thermal example](../README.md#quick-start). Inspect the `hotspot` rows in `requirement-probes.csv`. Raising `peak` should raise the reported temperature. To test the actual heat model, change the ambient temperature in a separate copy, rerun in a new folder and compare the same candidate under the same load. Keep the approved ceiling fixed. In this example, raising the hot ambient from 42 to 43 °C takes the 2 W/K option from 75.09 to 76.09 °C. The 76 °C ceiling rules it out and the study selects 3 W/K. Check `search/D0003/screen/checks.csv` in both runs to see why.
 
+## Test two connected solvers
+
+[Hydraulic cooling](../assets/cases/design-cooling.json) connects a cylinder cycle to a thermal network. The actuator supplies the average loss rate and cycle time. A balance compares heat input over one cycle with pump input energy minus available work. The example assumes all losses enter one node. Real oil temperature, leakage, cooling curves, pressure surges and transient duty require separate evidence.
+
+```bash
+python scripts/machine.py preflight assets/cases/design-cooling.json
+python scripts/machine.py run assets/cases/design-cooling.json runs/cooling --details
+python scripts/machine.py verify assets/cases/design-cooling.json runs/cooling --sha256 MANIFEST_SHA256 --details
+```
+
+Substitute the saved receipt in the last command. Check `model-checks.csv`. The first acceptable conductance is 4 W/K. At 5.2 MPa the modeled losses are about 220.25 J per two-second cycle. Divide 110.13 W by 4 W/K and add the 40 °C room temperature. The result is about 67.53 °C.
+
+| Controlled change on D0003 | Calculated temperature | Expected decision |
+| --- | ---: | --- |
+| Raise room temperature to 46 °C | 73.53 °C | The 72 °C ceiling rejects this condition. Only the thermal analysis runs again. |
+| Increase pressure to 5.3 MPa at 40 °C | 68.06 °C | The temperature rises about 0.53 K. Both analyses run again. |
+
+The nominal loads remain unchanged. Expect four balance rows and two successful challenge rows. To test the hold, copy the input, change only the `hotRoom` challenge value from 46 to 41 and use a new output folder. The expected rejection no longer occurs. Confirm `MODEL_REVIEW_REQUIRED` and no selected option. Retain that receipt too. See [response checks](../references/model-integrity.md#challenges).
+
 ## Find the smallest allowed change
 
 [Play the original and revised assemblies](https://kunalmalvi.github.io/mechanical-design-workbench/#motion). Each view uses geometry and motion exported by the analysis. Select **Closest sample** and **Top** to see the relationship between the moving arm and the fixed post.

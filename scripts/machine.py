@@ -198,6 +198,8 @@ def entry(args):
         )
     except Exception as exc:
         return 5, dict(status="VERIFICATION_FAILED", reason=str(exc))
+    if r["status"] == "MODEL_REVIEW_REQUIRED":
+        return 6, r
     return (0 if r["checked"] else 3), r
 
 

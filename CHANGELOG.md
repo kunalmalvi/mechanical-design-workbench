@@ -1,5 +1,12 @@
 # Change history
 
+## 6.11.0
+
+- Detect disconnected load inputs, inactive design variables, duplicate conditions and missing declared duties. Flag identical solver inputs and flat responses across operating cases.
+- Test the provisional candidate with controlled input changes. Recompute definitions and changed analyses, rebuild changed validation geometry and reuse matching solver records within the same study.
+- Check thermal cycle energy and declared balances between analyses. Preserve failed checks and withhold selection when a model misses an expected response.
+- Add 19 regressions and a [coupled hydraulic cooling study](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.11.0/docs/recipes.md#test-two-connected-solvers). See [model integrity](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.11.0/references/model-integrity.md) and [upgrade guidance](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.11.0/docs/release.md#upgrading-from-610).
+
 ## 6.10.0
 
 - Trace requirements through measurements, earlier analyses, definitions and load inputs. Distinguish direct limits, unresolved directions, indirect uses and missing ratings.

@@ -6,6 +6,7 @@
   "required":["machine","component","revision","component_revision","configuration","basis","parameters","constants","loads","screen","objectives"],
   "dependentRequired":{"catalog_file":["choices","catalog_issue"],"choices":["catalog_file","catalog_issue"],"catalog_issue":["choices","catalog_file"]},
   "properties":{
+    "integrity":{"$ref":"#/$defs/integrity"},
     "machine":{"$ref":"#/$defs/text"},"component":{"$ref":"#/$defs/text"},"revision":{"$ref":"#/$defs/text"},
     "component_revision":{"$ref":"#/$defs/text"},"configuration":{"$ref":"#/$defs/text"},"basis":{"$ref":"#/$defs/text"},
     "parameters":{"type":"object","additionalProperties":{"type":"array","minItems":2,"prefixItems":[{"$ref":"#/$defs/text"}],"items":{"type":"number"}}},
@@ -22,6 +23,31 @@
     }}
   },
   "$defs":{
+    "integrity":{
+      "type":"object","additionalProperties":false,"minProperties":1,
+      "properties":{
+        "required_loads":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/text"}},
+        "balances":{"type":"array","minItems":1,"maxItems":64,"items":{"$ref":"#/$defs/balance"}},
+        "challenges":{"type":"array","minItems":1,"maxItems":64,"items":{"$ref":"#/$defs/challenge"}}
+      }
+    },
+    "balance":{
+      "type":"object","additionalProperties":false,"required":["id","phase","left","right","unit","tolerance","basis"],
+      "properties":{
+        "id":{"$ref":"#/$defs/text"},"phase":{"enum":["screen","validation"]},
+        "left":{"$ref":"#/$defs/text"},"right":{"$ref":"#/$defs/text"},
+        "unit":{"$ref":"#/$defs/text"},"tolerance":{"type":"number","minimum":0},"basis":{"$ref":"#/$defs/text"}
+      }
+    },
+    "challenge":{
+      "type":"object","additionalProperties":false,"required":["id","input","unit","load","value","requirement","expect","basis"],
+      "properties":{
+        "id":{"$ref":"#/$defs/text"},"input":{"$ref":"#/$defs/text"},"load":{"$ref":"#/$defs/text"},
+        "unit":{"$ref":"#/$defs/text"},"value":{"type":"number"},"requirement":{"$ref":"#/$defs/text"},
+        "expect":{"enum":["increase","decrease","reject","unchanged"]},
+        "min_delta":{"type":"number"},"max_delta":{"type":"number"},"basis":{"$ref":"#/$defs/text"}
+      }
+    },
     "intent":{
       "type":"object","additionalProperties":false,"required":["input","direction","basis"],
       "properties":{"input":{"$ref":"#/$defs/text"},"direction":{"enum":["minimum","maximum"]},"basis":{"$ref":"#/$defs/text"}}

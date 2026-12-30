@@ -75,6 +75,11 @@ class Core(unittest.TestCase):
             with self.subTest(expr=expr):
                 c = offset()
                 c["screen"]["requirements"][0].update(expr=expr, limit=1)
+                # This fixed expression intentionally omits shift. First verify
+                # the stale duty is caught, then isolate the arithmetic test.
+                with self.assertRaisesRegex(ValueError, "DISCONNECTED_LOAD"):
+                    design.acceptance.require_clear(c)
+                c["loads"] = {"fixed": {}}
                 self.out = self.root / str(len(expr))
                 self.study(c)
                 self.assertEqual(load(self.out / "result.json")["status"], "NO_FEASIBLE_OPTION")

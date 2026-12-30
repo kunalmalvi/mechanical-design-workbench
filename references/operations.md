@@ -31,7 +31,7 @@ machine.py runs design studies. Standalone solvers retain their individual comma
 | 3 | Completed calculation without a feasible option | Review rejected trials and authorized variables. |
 | 4 | Missing requirements, runtime error or invalid solver input | Inspect diagnostics and FAILED.json when present. |
 | 5 | Contract, run contents or verification failed | Suspend the decision and locate trusted originals. |
-| 6 | `REVIEW_REQUIRED` during preflight or run. No solve took place. | Inspect `coverage.holds`, resolve the requirement with its owner and replan. |
+| 6 | `REVIEW_REQUIRED` before solving, or `MODEL_REVIEW_REQUIRED` after a completed calculation | For a plan hold resolve `coverage.holds`. For a model hold preserve the receipt and inspect `integrity.failed` and [the evidence](model-integrity.md#read-the-evidence). |
 
 Read checked, selected, candidates and manifest_sha256. Keep the digest in an independent controlled record and pass it to verify with --sha256. Retain a separately approved contract. Check contract_checked and receipt_checked to determine which comparisons took place. Matching checksums cannot authenticate an approver.
 

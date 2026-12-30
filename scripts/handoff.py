@@ -75,7 +75,16 @@ def prepare(root, run):
     result["requirement_probes"] = run["requirement_probes"]
     if (study / "solver-checks.csv").is_file():
         links["Solver decisions and capacity checks"] = "study/solver-checks.csv"
-    if not run["checked"]:
+    result["integrity"] = run["integrity"]
+    if (study / "model-checks.csv").is_file():
+        links["Engineering model checks"] = "study/model-checks.csv"
+    if run["status"] == "MODEL_REVIEW_REQUIRED":
+        holds.append(
+            "Selection withheld. Resolve model checks "
+            + ", ".join(run["integrity"]["failed"])
+            + "."
+        )
+    elif not run["checked"]:
         holds.append("No feasible candidate in the declared search.")
     else:
         detail = run["details"]
@@ -244,4 +253,5 @@ def prepare(root, run):
         holds=holds,
         artifacts=links,
         requirement_probes=run["requirement_probes"],
+        integrity=run["integrity"],
     )
