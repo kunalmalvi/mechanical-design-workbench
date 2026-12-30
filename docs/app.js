@@ -63,7 +63,7 @@ function navigate() {
   );
   for (const p of document.querySelectorAll(".page")) p.hidden = p !== page;
   if (page.id === "motion") showMotion($("revised").getAttribute("aria-pressed") === "true");
-  else $("previewMotion").removeAttribute("src");
+  else leaveMotion();
   const navId = { plan: "workspace", lab: "calculators", motion: "calculators" }[page.id] || page.id;
   for (const a of document.querySelectorAll("nav a")) {
     if (a.hash === "#" + navId) a.setAttribute("aria-current", "page");
@@ -767,12 +767,61 @@ $("blank").onclick = () => resetTable(true);
 $("compareReset").onclick = () => resetTable(false);
 resetTable(false);
 
+let preferPlan = false;
+let webGLAvailable;
+let motionRequest;
+let stopMotion;
+
+function leaveMotion() {
+  motionRequest?.abort();
+  stopMotion?.();
+  $("previewMotion").removeAttribute("src");
+  $("motionProgress").hidden = true;
+  $("planMotion").hidden = true;
+}
+
+async function loadMotion(src) {
+  leaveMotion();
+  if (webGLAvailable === undefined) {
+    const context = document.createElement("canvas").getContext("webgl2", { antialias: true });
+    webGLAvailable = Boolean(context);
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+  const flat = preferPlan || !webGLAvailable;
+  $("viewModes").hidden = !webGLAvailable;
+  $("fullMotion").hidden = !webGLAvailable;
+  $("spatial").setAttribute("aria-pressed", String(!flat));
+  $("planar").setAttribute("aria-pressed", String(flat));
+  $("previewMotion").hidden = flat;
+  if (!flat) {
+    $("previewMotion").src = src;
+    return;
+  }
+  const progress = $("motionProgress");
+  progress.textContent = "Loading the top view…";
+  progress.hidden = false;
+  motionRequest = new AbortController();
+  const { signal } = motionRequest;
+  try {
+    const response = await fetch(src, { signal });
+    if (!response.ok) throw new Error("No playback");
+    const text = await response.text();
+    if (signal.aborted) return;
+    stopMotion = mountMotion($("planMotion"), text);
+    $("planMotion").hidden = false;
+    progress.hidden = true;
+  } catch {
+    if (!signal.aborted) progress.textContent =
+      "Could not load the recorded geometry. Open this page on the hosted workbench and retry.";
+  }
+}
+
 function showMotion(revised) {
   const src = revised ? "media/swing-after.html" : "media/swing-before.html";
   $("original").setAttribute("aria-pressed", String(!revised));
   $("revised").setAttribute("aria-pressed", String(revised));
   $("fullMotion").href = src;
-  if ($("previewMotion").getAttribute("src") !== src) $("previewMotion").src = src;
+  loadMotion(src);
   $("previewMotion").title = revised ? "Revised arm and post in 3D" : "Original arm and post in 3D";
   $("motionOutcome").textContent = revised
     ? "The arm clears the post throughout the modelled move."
@@ -780,6 +829,12 @@ function showMotion(revised) {
   $("motionDetail").textContent = revised
     ? "Moving the post out by 8 mm gives a conservative lower bound of 2.149 mm along the interpolated path. The required gap is 1.5 mm."
     : "The arm needs 1.5 mm of clearance. At 60 mm from the pivot the gap closes to zero. Moving the post out one 4 mm step still leaves contact.";
+}
+for (const mode of ["spatial", "planar"]) {
+  $(mode).onclick = () => {
+    preferPlan = mode === "planar";
+    showMotion($("revised").getAttribute("aria-pressed") === "true");
+  };
 }
 $("original").onclick = () => showMotion(false);
 $("revised").onclick = () => showMotion(true);

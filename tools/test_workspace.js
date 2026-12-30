@@ -157,3 +157,29 @@ for (const item of [
   assert.ok(fs.statSync(path.join(__dirname, "../docs", item)).size > 0);
 }
 console.log("Workspace calculations, comparisons, briefs, draft validation and local assets passed.");
+
+const { parsePlayback, poseAt, projection } = require("../docs/motion");
+for (const [file, radius, gap] of [["before", 60, 0], ["after", 68, 3.469768]]) {
+  const source = fs.readFileSync(path.join(__dirname, "../docs/media/swing-" + file + ".html"), "utf8");
+  const { parts, motion } = parsePlayback(source);
+  assert.equal(parts.length, 3);
+  for (const part of parts) {
+    const { path: outline, area } = projection(part);
+    assert.ok(outline.length > 100 && !outline.includes("NaN"));
+    // The study uses constant-section extrusions. Compare the projected triangles with the solid.
+    const z = part.xyz.filter((_, i) => i % 3 === 2);
+    assert.ok(Math.abs(area * (Math.max(...z) - Math.min(...z)) / part.volume - 1) < 0.001);
+  }
+  const post = parts.find((part) => part.id === "Post");
+  const x = post.xyz.filter((_, i) => i % 3 === 0);
+  assert.ok(Math.abs((Math.min(...x) + Math.max(...x)) / 2 - radius / Math.sqrt(2)) < 0.01);
+  assert.equal(poseAt(motion, 0).angle, 0);
+  assert.ok(Math.abs(poseAt(motion, 1.5).angle - 45) < 1e-8);
+  assert.ok(Math.abs(poseAt(motion, 3).angle - 90) < 1e-8);
+  assert.equal(poseAt(motion, 1.5).segment.status, gap ? "CLEAR" : "VIOLATION");
+  assert.ok(Math.abs(motion.closest.sample_min_mm - gap) < 1e-6);
+  assert.ok(Math.abs(poseAt(motion, motion.closest.sample_time_s).angle - motion.closest.sample_time_s * 30) < 1e-9);
+  if (gap) assert.ok(motion.bound > motion.limit && motion.bound < gap);
+}
+assert.throws(() => parsePlayback("<script>throw Error()</script>"));
+console.log("Projected STEP areas, clearance results and motion controls passed.");

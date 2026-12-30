@@ -23,7 +23,13 @@ Entries live in page memory. Closing or reloading can discard them. The app has 
 - Replace every example value relevant to your problem. The unit beside a measurement specifies how the number is read. To preserve the same quantity when changing units, use **Convert units** first. A pound of mass and a pound-force measure different things.
 - For supported calculations, a chart varies one input while holding others fixed. Select a row to use that value. **Restore example** restores the starting numbers for the active tool.
 - Fit uses independent dimensional limits. Check both gap extremes. A positive gap alone cannot guarantee an acceptable fit. Static force, power, mass and cost estimates apply only under the stated assumptions. Values use floating-point arithmetic and display up to eight significant digits.
-- In the [interactive lab](https://kunalmalvi.github.io/mechanical-design-workbench/#lab), use the sliders to explore three fixed example models. Expand the assumptions to see the equation and original study input. These examples choose the first option meeting the modeled limits.
+- In the [interactive lab](https://kunalmalvi.github.io/mechanical-design-workbench/#lab), use the sliders to explore four example models. Expand the assumptions to see the equation and original study input. These examples choose the first option meeting the modeled limits.
+
+## Watch a moving assembly
+
+[Open the motion comparison](https://kunalmalvi.github.io/mechanical-design-workbench/#motion). Press **Play** and try **Closest sample** for each post position. The arm and post meet midway through the original move. Moving the post farther from the pivot keeps the parts apart in this rigid-body model. The interval display shows the smallest recorded sample in that interval. Use the conservative path bound for the clearance decision.
+
+The hosted site uses the same STEP tessellations, poses and interval evidence for both views. With WebGL 2, drag to rotate the 3D assembly or select **Top view** to see the tip trajectory. Browsers without WebGL 2 open the top view automatically. Red indicates a flagged interval. The closest sample jumps to the recorded time. These controls replay the [swing study](../assets/cases/design-swing.json). To evaluate another assembly, [run your own model](../references/mechanisms.md).
 
 ## Compare alternatives
 

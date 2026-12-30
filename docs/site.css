@@ -1496,3 +1496,69 @@ pre {
     padding: 7px 10px;
   }
 }
+
+#planMotion {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(290px, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.projection {
+  display: grid;
+  place-items: center;
+  background-color: #f1f6fb;
+  background-image: linear-gradient(#c4d4e440 1px, transparent 1px),
+    linear-gradient(90deg, #c4d4e440 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.projection svg {
+  display: block;
+  width: min(100%, 490px);
+}
+.motion-panel {
+  padding: clamp(18px, 3vw, 36px);
+  align-self: center;
+  font-size: .93rem;
+}
+.motion-panel label {
+  display: block;
+  margin-top: 20px;
+  font-weight: 700;
+}
+#cycleTime {
+  width: 100%;
+  margin: 12px 0 18px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+#cycleClock {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+#intervalStatus {
+  color: #116e66;
+  font-size: 1.5rem;
+  margin-top: 12px;
+  min-height: 2.5em;
+}
+#intervalStatus.contact {
+  color: #a4341f;
+}
+#cyclePlay {
+  color: white;
+  background: var(--blue);
+  min-width: 72px;
+}
+@media (max-width: 760px) {
+  #planMotion {
+    grid-template-columns: 1fr;
+  }
+  .projection svg {
+    width: min(100%, 340px);
+  }
+  #planMotion .pills button {
+    padding: 8px 10px;
+    font-size: .8rem;
+  }
+}
