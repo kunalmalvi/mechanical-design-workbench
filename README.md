@@ -123,6 +123,8 @@ The lightest part might bend too far. The cheapest assembly might leave no room 
 
 | Question | Where to look in a local study |
 | --- | --- |
+| Did we forget to check anything? | [Review coverage before solving](references/decision-checks.md#before-a-solve). Find unreferenced demands and see which checks lack an uncertainty allowance. |
+| What if the design passes by a tiny amount? | Compare the nominal reserve with a [documented uncertainty bound](references/decision-checks.md#capacity-and-uncertainty). See which options still qualify. |
 | What mattered most? | The report lists your objectives in priority order and shows the worst value across operating conditions. |
 | Why did we pass over an option? | See where each design failed, from the first load check to assembly fit and final validation. |
 | What if nothing works? | Keep the failed trials and their reasons. Use them to plan a new design without silently relaxing the limits. |
@@ -186,6 +188,7 @@ python3.12 -m venv .venv
 python -m pip install --require-hashes -r requirements.lock
 python -m pip check
 python scripts/machine.py doctor
+python scripts/machine.py preflight assets/cases/design-thermal.json
 python scripts/machine.py run assets/cases/design-thermal.json runs/heat-01 --details
 python scripts/machine.py verify assets/cases/design-thermal.json runs/heat-01 --details
 ```
@@ -198,7 +201,8 @@ Open **`runs/heat-01/report.html`** to see the comparison. The third option is t
 The third option, `D0003`, reaches **75.09 °C** against a **76 °C** limit in the hotter environment. The next smaller option reaches **84.35 °C**.
 
 - `candidates.csv` records each option, its rank after screening and any rejection stage and reason.
-- `requirements.csv` gives the values, limits and margins for each condition.
+- `solver-checks.csv` records executed solver decisions and capacity comparisons, including rejected trials.
+- `requirements.csv` gives measured values, limits, nominal margins and remaining margins after declared allowances.
 - `manifest.json` records file hashes, solver identity and runtime information.
 
 Use a fresh output directory for each calculation. The `--details` option returns JSON with the governing conditions, margins, rejection examples and file paths. The `verify` command reconstructs the choice from saved measurements and recalculates supported component, variation, production, drive and load-path results. It leaves CAD and full simulations to a fresh run. See [agent integration](docs/agents.md#integrate-with-an-automated-runner) for a working Python example and [operations](references/operations.md) for controlled reviews.
@@ -207,7 +211,7 @@ Use a fresh output directory for each calculation. The `--details` option return
 
 ## Example studies
 
-These eighteen exercises show how to ask different engineering questions. [Explore the methods](docs/index.md) or choose a case to reproduce. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
+These nineteen exercises show how to ask different engineering questions. [Explore the methods](docs/index.md) or choose a case to reproduce. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
 
 | Study | Engineering question | Profile |
 | --- | --- | --- |
@@ -219,6 +223,7 @@ These eighteen exercises show how to ask different engineering questions. [Explo
 | [Removable brace](assets/cases/design-brace.json) | What is the cost per good part after machining, joining, assembly and scrap? | Core |
 | [Drive and mounts](assets/cases/design-drive.json) | Which shafts, bearings, gear width and bolt group carry both operating loads? | Core |
 | [Service opening](assets/cases/design-access.json) | Can the tool get in and the part come out through a machinable opening? | Engineering |
+| [Force and pump capacity](assets/cases/design-force.json) | [Which option can move the load](docs/recipes.md#check-force-and-pump-capacity) and still meet the power and flow limits? | Core |
 | [Enclosure cooling](assets/cases/design-thermal.json) | Which conductance meets the temperature limit over a repeating duty cycle? | Core |
 | [Cooling passage](assets/cases/design-channel.json) | Does the flow solution converge toward the analytical result? | Core |
 | [Isolation mount](assets/cases/design-isolator.json) | Which stiffness works for both supported masses? | Core |

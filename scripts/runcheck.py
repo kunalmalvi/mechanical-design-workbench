@@ -61,9 +61,15 @@ def measurements(path, phase, case):
             and float(r["limit"]) == limit,
             "criterion differs from input",
         )
-        margin = margin_to_limit(Decimal(r["actual"]), limit, op)
+        uncertainty = ref.get("uncertainty", {}).get("bound", 0)
+        nominal = margin_to_limit(Decimal(r["actual"]), limit, op)
+        margin = margin_to_limit(Decimal(r["actual"]), limit, op, uncertainty)
         check(
-            r["passed"] == "True" and margin >= 0 and float(r["margin"]) == margin,
+            r["passed"] == "True"
+            and margin >= 0
+            and float(r["margin"]) == margin
+            and float(r["uncertainty"]) == uncertainty
+            and float(r["nominal_margin"]) == nominal,
             "inconsistent acceptance margin",
         )
         values[pair] = actual
@@ -82,6 +88,7 @@ def summarize(case, result, options, checks):
         manifest="manifest.json",
     )
     from design_report import search_summary
+    from acceptance import coverage
 
     rejected = [row for row in options if row["status"] == "REJECTED"]
     summary = dict(
@@ -91,6 +98,7 @@ def summarize(case, result, options, checks):
         },
         scope=result["scope"],
         search=search_summary(case, options),
+        coverage=coverage(case),
         loads=list(case["loads"]),
         rejected=len(rejected),
         screened_only=sum(row["status"] == "SCREENED" for row in options),
@@ -99,6 +107,8 @@ def summarize(case, result, options, checks):
         governing=[],
         evidence=files,
     )
+    if result["solver_check_count"]:
+        files["solver_checks"] = "solver-checks.csv"
     if "redesign" in case:
         files["adjustments"] = "redesign.csv"
         summary["redesign"] = dict(
@@ -142,6 +152,9 @@ def summarize(case, result, options, checks):
                 op=r["op"],
                 limit=float(r["limit"]),
                 margin=float(r["margin"]),
+                nominal_margin=float(r["nominal_margin"]),
+                uncertainty=float(r["uncertainty"]),
+                uncertainty_basis=r["uncertainty_basis"],
             )
         )
     if "assembly" in case:
@@ -251,6 +264,7 @@ class Replay:
     """Consume solver artifacts without importing or executing a native solver."""
 
     def __init__(self):
+        self.gates = []
         self.directories = {}
         self.interfaces = []
 
@@ -359,12 +373,13 @@ def replay_search(folder, case, result, source_dir):
     check(
         exact(result, expected), "search result differs from replayed ranking, counts or selection"
     )
-    page, tables = render(study, folder, expected, history, source_dir or folder)
+    page, tables = render(study, folder, expected, history, source_dir or folder, backend.gates)
     for filename in (
         "decision.csv",
         "sources.csv",
         "requirements.csv",
         "verification-plan.csv",
+        "solver-checks.csv",
         "redesign.csv",
     ):
         if filename in tables:

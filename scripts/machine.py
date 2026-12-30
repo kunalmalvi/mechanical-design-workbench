@@ -85,6 +85,9 @@ def arguments():
     d = sub.add_parser("doctor", help="check the runtime environment")
     d.add_argument("--profile", choices=sorted(INFO["profiles"]), default="core")
     sub.add_parser("examples", help="list design cases")
+    sub.add_parser(
+        "preflight", help="review decision coverage without running solvers"
+    ).add_argument("case", type=Path)
     lib = sub.add_parser("catalogue", help="search offline component records")
     lib.add_argument("--file", type=Path)
     lib.add_argument("--family")
@@ -134,6 +137,14 @@ def entry(args):
                 )
         return 0, dict(status="EXAMPLES", examples=examples)
     check(args.case.is_file(), "case file not found")
+    if args.action == "preflight":
+        import design, acceptance
+
+        c = load(args.case)
+        design.validate(
+            {k: v for k, v in c.items() if k not in ("basis_files", "evidence_identity")}
+        )
+        return 0, dict(status="PLAN_FOR_REVIEW", coverage=acceptance.coverage(c))
     expected = None
     if args.contract is not None:
         try:

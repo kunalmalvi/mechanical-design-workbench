@@ -1,0 +1,5 @@
+{
+  "checks": [
+    {"metric": "thrust", "method": "cylinder_reserve", "analysis": "actuator", "tolerance": 1e-8}
+  ]
+}

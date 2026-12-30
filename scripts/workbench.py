@@ -113,7 +113,7 @@ def seed(workspace, study, example):
 
 
 def plan(workspace, study):
-    import design
+    import design, acceptance
 
     src = child(workspace, "inputs", study)
     case, files = inputs(src)
@@ -141,6 +141,7 @@ def plan(workspace, study):
     return dict(
         study=study,
         status="PLAN_FOR_REVIEW",
+        coverage=acceptance.coverage(case),
         input_sha256=fingerprint(files),
         files=sorted(files),
         basis=case["basis"],

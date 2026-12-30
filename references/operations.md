@@ -34,6 +34,10 @@ machine.py runs design studies. Standalone solvers retain their individual comma
 
 Read checked, selected, candidates and manifest_sha256. Keep the digest in an independent controlled record and pass it to verify with --sha256. Retain a separately approved contract. Check contract_checked and receipt_checked to determine which comparisons took place. Matching checksums cannot authenticate an approver.
 
+## Coverage before optimization
+
+Use `python scripts/machine.py preflight CASE` to list direct metric references, rated capacities and open checks. `PLAN_FOR_REVIEW` means no calculation has been performed. The [decision guide](decision-checks.md) covers per-analysis capacities, uncertainty allowances, failure propagation and the audit of all 27 adapters. For a selected study inspect `details.coverage` and `details.governing` together. When analyses executed, `details.evidence.solver_checks` gives the relative path to the full ledger. Resolve the earliest failure before using any downstream result.
+
 ## Replay a decision
 
 Run `verify` with `--details` on the original case and the completed folder. Add `--sha256` with the receipt kept outside the study. The command reads the study without changing it.

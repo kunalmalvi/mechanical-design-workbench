@@ -2,6 +2,29 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Check force and pump capacity
+
+A linear fixture must advance against 5,000 N. Each stroke covers 100 mm in one second. The supply varies from 5 to 5.2 MPa. An additional 150 N covers the assumed range of resistance. Which bore meets the force, pump input and flow limits at both pressures?
+
+```bash
+python scripts/machine.py preflight assets/cases/design-force.json
+python scripts/machine.py run assets/cases/design-force.json runs/force --details
+python scripts/machine.py verify assets/cases/design-force.json runs/force --sha256 MANIFEST_SHA256 --details
+```
+
+Replace `MANIFEST_SHA256` with the independently retained digest. Inspect [the input](../assets/cases/design-force.json), `solver-checks.csv` for every executed phase and `requirements.csv` for the selected load cases. To run the independent SI cross-check, seed a workspace with the [force example](../references/workspace.md) and solve against its reviewed digest.
+
+| Bore | Advance reserve at 5 MPa | What decided the outcome |
+| --- | ---: | --- |
+| 32 mm | −978.76 N | Insufficient force. The built-in check rejects this even without a separate force requirement. |
+| 36 mm | +89.38 N | The 150 N allowance leaves −60.62 N. |
+| 40 mm | +1,283.19 N | The remaining reserve is +1,133.19 N and both pressure cases meet the capacity limits. |
+| 44 mm | +2,602.65 N | Peak input reaches 0.930 kW at 5.2 MPa, above the 0.85 kW pump rating. Flow also exceeds 8 L/min. |
+
+For a hand check of the 40 mm option, multiply pressure by the full piston area. At 5 N/mm² the extension force is 6,283.19 N. Subtract the required 5,000 N and then the additional 150 N. Check retraction separately on the annular area. High pressure governs pump input while low pressure governs force reserve.
+
+This exercise assumes zero back pressure and seal losses, a 12 mm rod, constant chamber pressure and 85% pump efficiency. Actual duty, rod buckling, pressure peaks, load support and physical acceptance remain open. The [adapter audit](../references/decision-checks.md#adapter-audit) explains the scope.
+
 ## Find the smallest allowed change
 
 [Play the original and revised assemblies](https://kunalmalvi.github.io/mechanical-design-workbench/#motion). Each view uses geometry and motion exported by the analysis. Select **Closest sample** and **Top** to see the relationship between the moving arm and the fixed post.

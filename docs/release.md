@@ -2,6 +2,14 @@
 
 Use this procedure to distribute a tested revision to a controlled engineering workspace. Assign separate responsibility for product acceptance, physical validation and manufacturing authorization.
 
+## Upgrading from 6.8
+
+Preserve previous releases and their locked environments with the original cases and receipts. Rebuild active decisions in fresh folders. Repeat both sides of any comparison with the same version. The solver inventory and decision rules have changed.
+
+Recheck studies with cylinders, rolling or drawing first. A force deficit, negative bite margin or draw stress above exit flow now rejects the trial even without a matching user-authored requirement. Review newly infeasible searches. Restore missing evidence or reassess the model before changing requirements.
+
+Old inputs remain usable. Capacity limits and uncertainty allowances are optional and require a documented basis. Read CSV columns by header name. `margin` now means reserve after any declared uncertainty. `nominal_margin` preserves the original comparison. Collect `solver-checks.csv` when analyses executed and include the additional files in any controlled archive. Check a migrated installation against the [four-bore regression](recipes.md#check-force-and-pump-capacity) and the [decision guide](../references/decision-checks.md).
+
 ## Upgrading from 6.7
 
 Keep the original software, environment and independent receipt with earlier runs. Regenerate active studies in new folders. Use the same revision for both sides of an audit. Existing case files remain readable. Review close decisions again because formulas now retain decimal precision through ranking and acceptance. Read `actual` as decimal text in `checks.csv` and `requirements.csv`. Review any process cycle that depended on a small stroke overshoot or an extra fraction of a drawing pass.
@@ -55,12 +63,12 @@ Open [GitHub Releases](https://github.com/kunalmalvi/mechanical-design-workbench
 
 | File | Use |
 | --- | --- |
-| `mechanical-design-workbench-skill-6.8.0.zip` | Extract the skill folder into an [agent's discovery directory](agents.md#add-the-skill-to-another-project). |
-| `mechanical-design-workbench-source-6.8.0.zip` | Set up a development environment or use the project installer. |
+| `mechanical-design-workbench-skill-6.9.0.zip` | Extract the skill folder into an [agent's discovery directory](agents.md#add-the-skill-to-another-project). |
+| `mechanical-design-workbench-source-6.9.0.zip` | Set up a development environment or use the project installer. |
 | `release.json` | Check the source tree, member hashes and runtime profiles. |
 | `SHA256SUMS` | Check both ZIPs and the inventory for changes. |
 
-Run `sha256sum -c SHA256SUMS` in that folder. Expect three `OK` results. Compare the hashes with a separately trusted record when authenticity matters. Match the `source_tree` field to `git rev-parse 'v6.8.0^{tree}'` in a verified checkout with tags. Use the matching version throughout.
+Run `sha256sum -c SHA256SUMS` in that folder. Expect three `OK` results. Compare the hashes with a separately trusted record when authenticity matters. Match the `source_tree` field to `git rev-parse 'v6.9.0^{tree}'` in a verified checkout with tags. Use the matching version throughout.
 
 ## Verify signed provenance
 
@@ -68,10 +76,10 @@ Starting with 6.2.0, the publication workflow uses GitHub artifact attestations 
 
 ```bash
 repo=kunalmalvi/mechanical-design-workbench
-for f in mechanical-design-workbench-{skill,source}-6.8.0.zip SHA256SUMS release.json; do
+for f in mechanical-design-workbench-{skill,source}-6.9.0.zip SHA256SUMS release.json; do
   gh attestation verify "$f" -R "$repo" || exit 1
 done
-gh attestation verify oci://ghcr.io/kunalmalvi/mechanical-design-workbench:6.8.0 -R "$repo"
+gh attestation verify oci://ghcr.io/kunalmalvi/mechanical-design-workbench:6.9.0 -R "$repo"
 ```
 
 For controlled installations substitute the digest from the release notes for the Docker tag. Review the [publication workflow](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/publish.yml), the linked verification run and the release tree. GitHub-generated source archives are outside this procedure. See the [verification reference](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).
@@ -83,7 +91,7 @@ The [GitHub Container Registry package](https://github.com/kunalmalvi/mechanical
 Run these commands in Bash on Linux from a writable directory. The bind mount keeps your report after the container exits.
 
 ```bash
-image=ghcr.io/kunalmalvi/mechanical-design-workbench:6.8.0
+image=ghcr.io/kunalmalvi/mechanical-design-workbench:6.9.0
 docker pull "$image"
 docker run --rm --network none "$image" doctor
 out=$(mktemp -d "$PWD/study.XXXXXXXX")

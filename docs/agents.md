@@ -58,7 +58,7 @@ Review paths before trusting the workspace. Settings contain machine-specific ab
 The setup output identifies the interpreter, skill directory and study workspace. In the target project, use the printed interpreter and skill paths for `PY` and `S`. With the default Codex layout in a POSIX shell, run the following commands.
 
 ```bash
-PY="$PWD/.workbench/python-core-6.8.0/bin/python"
+PY="$PWD/.workbench/python-core-6.9.0/bin/python"
 S="$PWD/.agents/skills/mechanical-design-workbench"
 cd .workbench/studies
 "$PY" "$S/scripts/workbench.py" seed cooling thermal
@@ -76,6 +76,8 @@ On Windows the virtual environment interpreter is `Scripts/python.exe`. Inspect 
 | `verify_record` | Integrity and model decision check against a supplied record digest |
 | `study_history` | Locally consistent runs and unverified entries |
 | `compare_records` | Input, parameter and matched metric differences for one study |
+
+Read [coverage](../references/decision-checks.md#before-a-solve) in the plan before asking for a solve. In the final review distinguish known failures from absent ratings. Cite the governing load and separate the nominal margin from the remaining allowance-adjusted margin. A matched digest establishes which inputs were used. It cannot establish that all design limits were supplied.
 
 The server accepts one solve at a time with a 600-second subprocess timeout. Use the direct CLI and host-level process controls for long analyses. The host must protect its own environment. The agent may read plans and history for any study in its workspace. Use one isolated workspace per project. See [workspace guidance](../references/workspace.md) for CLI commands and record semantics.
 

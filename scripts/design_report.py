@@ -123,6 +123,8 @@ def review_plan(c):
             unit=r["unit"],
             comparator=r["op"],
             limit=r["limit"],
+            uncertainty=r.get("uncertainty", {}).get("bound", 0),
+            uncertainty_basis=r.get("uncertainty", {}).get("basis", ""),
             status="UNREVIEWED",
         )
         for phase in ("screen", "validation")
@@ -195,7 +197,7 @@ def evidence_section(c, folder):
     return "".join(body)
 
 
-def render(c, out, result, history, base):
+def render(c, out, result, history, base, gates):
     """Build the report in memory for publication or a read-only comparison."""
     tables = {}
     a = result["selected"]
@@ -222,6 +224,46 @@ def render(c, out, result, history, base):
     <p>{fmt(c["basis"])}</p><p>{fmt(result["scope"])}</p></article>"""
     ]
     html.append(search_section(c, history))
+    from acceptance import coverage
+
+    review = coverage(c)
+    html.append(
+        "<h2>Decision coverage</h2><p>Remaining margin includes any declared one-sided uncertainty. A nominal check alone gives no uncertainty allowance.</p>"
+    )
+    if review["nominal_only"]:
+        html.append("<p>Nominal checks only · " + fmt(", ".join(review["nominal_only"])) + "</p>")
+    if review["analyses"]:
+        html.append("<p>" + fmt(review["scope"]) + "</p>")
+        html.append(
+            table(
+                [
+                    {k: ", ".join(v) if isinstance(v, list) else v for k, v in item.items()}
+                    for item in review["analyses"]
+                ]
+            )
+        )
+    if gates:
+        tables["solver-checks.csv"] = gates
+        html.append(
+            '<p><a href="solver-checks.csv">Solver decisions and rated capacities for every executed analysis</a></p>'
+        )
+        failed = [v for v in gates if not v["passed"] and not v["repeat"]]
+        if failed:
+            html.append(
+                "<h3>Failed solver checks</h3><p>First 20 entries. See the CSV for all loads and trials.</p>"
+            )
+            html.append(table(failed[:20]))
+        if result["selected"]:
+            applied = [
+                v
+                for v in gates
+                if v["candidate"] == result["selected"]["id"]
+                and not v["repeat"]
+                and v["metric"] != "solver"
+            ]
+            if applied:
+                html.append("<h3>Selected force, process and capacity checks</h3>")
+                html.append(table(applied[:50]))
     if "redesign" in c:
         from redesign import proposal
 
@@ -275,6 +317,8 @@ def render(c, out, result, history, base):
                         unit=r["unit"],
                         limit=r["limit"],
                         rule=r["op"],
+                        uncertainty=r.get("uncertainty", {}).get("bound", 0),
+                        uncertainty_basis=r.get("uncertainty", {}).get("basis", ""),
                     )
                     for phase in ("screen", "validation")
                     for r in c.get(phase, {}).get("requirements", [])
@@ -312,7 +356,11 @@ def render(c, out, result, history, base):
 
         tables["requirements.csv"] = [
             {
-                k: Decimal(v) if k == "actual" else json.loads(v) if k in ("limit", "margin") else v
+                k: Decimal(v)
+                if k == "actual"
+                else json.loads(v)
+                if k in ("limit", "margin", "nominal_margin", "uncertainty")
+                else v
                 for k, v in row.items()
             }
             for row in checks
@@ -399,8 +447,8 @@ def render(c, out, result, history, base):
     return "\n".join(html), tables
 
 
-def publish(c, out, result, history, base):
-    page, tables = render(c, out, result, history, base)
+def publish(c, out, result, history, base, gates):
+    page, tables = render(c, out, result, history, base, gates)
     for filename, rows in tables.items():
         output(out, filename, rows)
     (out / "report.html").write_text(page, encoding="utf-8")

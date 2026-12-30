@@ -34,6 +34,12 @@ flowchart TD
 | Revision and measurement | [design_audit.py](../scripts/design_audit.py) | Review changes or compare observations with predictions |
 | Handoff | [project.py](../scripts/project.py) | Sequential reviews, evidence history, stale decisions and the current ledger |
 
+## Decision contracts
+
+[Acceptance](../scripts/acceptance.py) checks the registry against every study adapter, validates required verdicts and evaluates optional absolute capacity limits. The same policy records screening, validation and repeat outcomes in both execution and replay. [Process balances](../scripts/process_checks.py) independently reconcile forces, volume, work, torque, speed and power where the model supplies the needed quantities. [Boundary tests](../tests/test_acceptance.py) cover missing results, conflicting flags, omitted criteria, exact margins, operating loads, upstream failures, rejected records and fallback selection.
+
+The [adapter audit](../references/decision-checks.md#adapter-audit) records the decision boundary of each method. A ledger entry describes one executed calculation. Missing capacity data remains a review question. A reference to an output in a formula alone cannot establish a complete requirements set.
+
 ## Verification without native solvers
 
 `design.explore` runs the same bounded search against two backends. `Generate` owns the filesystem writes and native calls. `Replay` reads resolved inputs, recorded responses and measurements, then checks every candidate row and the final report. Both use the same unit conversions and rejection rules. A missing analysis cannot silently convert a failed option into a screened one. The [independent tests](../tests/test_decisions.py) include incorrect histories with locally updated hashes.

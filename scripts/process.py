@@ -158,6 +158,8 @@ def compute(c, evidence):
     """Run one explicit machine sizing model. Physical units are encoded in field names."""
     models={k.__name__:k for k in [rolling,drawing,cylinder,screw,drive]}
     check(c["model"] in models,"choose "+", ".join(models))
-    return dict(model=c["model"],**models[c["model"]](c,evidence))
+    from process_checks import assess
+
+    return assess(c,dict(model=c["model"],**models[c["model"]](c,evidence)))
 
 if __name__=="__main__": run(solve)

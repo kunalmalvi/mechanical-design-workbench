@@ -1,5 +1,6 @@
 """Machine-independent design exploration with dimensioned formulas, load envelopes and CAD verification."""
 
+import acceptance
 import importlib
 import itertools
 import redesign
@@ -132,7 +133,7 @@ def read_metric(r, path):
 
 
 def analysis_inputs(a, env, geometry):
-    fields(a, "id solver case read")
+    fields(a, "id solver case read", "capacities")
     solver = a["solver"]
     check(solver in STUDY | GEOMETRY, "unregistered adapter")
     if solver == "convergence":
@@ -200,6 +201,7 @@ class Generate:
 
     def __init__(self, files):
         self.files = files
+        self.gates = []
 
     def directory(self, path):
         path.mkdir()
@@ -235,26 +237,18 @@ def analysis(a, env, folder, geometry, records, *, diagnostics=False):
     location = folder / name(a["id"])
     assembly = folder.parents[1] / "assembly" if geometry else None
     r = records.analysis(solver, params, location, assembly)
-    failed = (
-        r.get("verification_failures", 0) != 0
-        or r.get("issue_count", 0) != 0
-        or r.get("io_issue_count", 0) != 0
-        or r.get("inside_limits") is False
-        or r.get("linear_stable") is False
-        or r.get("status") in ("NOT_CHECKED", "REVIEW_REQUIRED")
+    reasons = acceptance.verdict(solver, params, r)
+    # Some rejected adapters have no downstream quantities (e.g. no die path).
+    ratings = [] if reasons else acceptance.capacities(a, env, r, read_metric)
+    reasons.extend(
+        f"{v['metric']} capacity margin {v['margin']:.8g} {v['unit']}"
+        for v in ratings
+        if not v["passed"]
     )
-    reason = None
-    if failed:
-        notes = [str(x) for x in r.get("issues", [])] + [
-            str(x) for x in r.get("failed", []) if isinstance(x, str)
-        ]
-        if solver == "plate":
-            notes.extend(v["feature"] + "." + v["rule"] for v in r["violations"])
-        if solver == "commission":
-            notes.extend(s["id"] for s in r["scenarios"] if not s["passed"])
-        reason = ", ".join(notes) or "solver check failed"
-        if not diagnostics:
-            return reason
+    acceptance.record(records.gates, location, a, r, reasons, ratings)
+    reason = ", ".join(reasons) if reasons else None
+    if reason and not diagnostics:
+        return reason
     for k, (path, u) in a["read"].items():
         inferred = unit_of(path, r)
         check(not inferred or unit(inferred) == unit(u), "source unit mismatch for " + path)
@@ -295,6 +289,7 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
             # an invalid candidate into a downstream solver.
             last = index == len(analyses) - 1
             diagnostics = last and a["solver"] in (
+                "process",
                 "transmission",
                 "loadpath",
                 "component",
@@ -310,7 +305,9 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
             for r in spec["requirements"]:
                 actual = score(r, env)
                 limit = scalar(r["limit"])
-                margin = margin_to_limit(actual, limit, r["op"])
+                uncertainty = r.get("uncertainty", {})
+                bound = uncertainty.get("bound", 0)
+                margin = margin_to_limit(actual, limit, r["op"], bound)
                 key = r["id"]
                 measures.setdefault(key, []).append(actual)
                 values.append(
@@ -322,12 +319,20 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
                         actual=actual,
                         op=r["op"],
                         limit=limit,
+                        nominal_margin=margin_to_limit(actual, limit, r["op"]),
+                        uncertainty=bound,
+                        uncertainty_basis=uncertainty.get("basis", ""),
                         margin=margin,
                         passed=margin >= 0,
                     )
                 )
                 if margin < 0:
-                    fails.append(load + "." + key)
+                    suffix = (
+                        " (uncertainty bound)"
+                        if bound and values[-1]["nominal_margin"] >= 0
+                        else ""
+                    )
+                    fails.append(load + "." + key + suffix)
             if not validation:
                 ranks.append([cost(o, env) for o in c["objectives"]])
     records.checks(folder, values)
@@ -346,6 +351,7 @@ def validate(c):
         IDENTITY + " basis parameters constants loads screen objectives",
         "definitions assembly validation resources catalog_file catalog_issue choices redesign",
     )
+    check(acceptance.ADAPTERS == STUDY | GEOMETRY, "incomplete adapter policies")
     for k in IDENTITY.split() + ["basis"]:
         txt(c[k])
     check(c["loads"] and isinstance(c["loads"], dict), "at least one load case")
@@ -363,14 +369,16 @@ def validate(c):
         spec = c[phase]
         fields(spec, "requirements", "analyses")
         for r in rows(spec["requirements"]):
-            fields(r, "id expr unit op limit")
+            fields(r, "id expr unit op limit", "uncertainty")
+            acceptance.validate_uncertainty(r)
             name(unique(r["id"], ids))
             check(r["op"] in ("<=", ">="), "use one-sided requirements")
             scalar(r["limit"])
             unit(r["unit"])
         seen = set()
         for a in spec.get("analyses", []):
-            fields(a, "id solver case read")
+            fields(a, "id solver case read", "capacities")
+            acceptance.validate_capacity(a)
             name(unique(a["id"], seen))
             check(a["solver"] in STUDY | GEOMETRY, "unregistered adapter")
             if a["solver"] in GEOMETRY or (
@@ -523,6 +531,7 @@ def explore(c, out, base, records):
         status="CHECKED_WITHIN_MODEL" if chosen else "NO_FEASIBLE_OPTION",
         selected=chosen,
         verification_failures=0 if chosen else 1,
+        solver_check_count=len(records.gates),
         candidate_count=len(history),
         screen_pass_count=len(admitted),
         baseline=history[0],
@@ -537,9 +546,10 @@ def solve(c, out, base):
     """Enumerate the approved discrete domain, rank by worst load, retry rejected geometry and verify."""
     from design_report import publish
 
-    result, history = explore(c, out, base, Generate(resources(c, base)))
+    backend = Generate(resources(c, base))
+    result, history = explore(c, out, base, backend)
     output(out, "candidates.csv", history)
-    publish(c, out, result, history, base)
+    publish(c, out, result, history, base, backend.gates)
     return result
 
 

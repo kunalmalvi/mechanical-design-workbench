@@ -87,11 +87,12 @@ def number(x, u):
     return report_number(converted(x, u).magnitude)
 
 
-def margin_to_limit(actual, limit, op):
+def margin_to_limit(actual, limit, op, uncertainty=0):
     check(op in (">=", "<="), "unknown comparison")
     with localcontext(FORMULA_CONTEXT):
         delta = Decimal(str(actual)) - Decimal(str(limit))
-        return report_number(delta if op == ">=" else -delta)
+        check(scalar(uncertainty) >= 0, "negative uncertainty")
+        return report_number((delta if op == ">=" else -delta) - Decimal(str(uncertainty)))
 
 
 def bind(env, k, v):

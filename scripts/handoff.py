@@ -69,6 +69,8 @@ def prepare(root, run):
         "Editable study": "inputs/case.json",
         "Solver manifest": "study/manifest.json",
     }
+    if (study / "solver-checks.csv").is_file():
+        links["Solver decisions and capacity checks"] = "study/solver-checks.csv"
     if not run["checked"]:
         holds.append("No feasible candidate in the declared search.")
     else:
@@ -173,7 +175,9 @@ def prepare(root, run):
         register = review.solve(doc, out, src)
         dump(out / "register.json", register)
         links["Failure modes and engineering review"] = "review/review.html"
-        result["open_risks"] = [row["id"] for row in register["risks"] if row["status"] != "verified"]
+        result["open_risks"] = [
+            row["id"] for row in register["risks"] if row["status"] != "verified"
+        ]
         if result["open_risks"]:
             holds.append("Open failure actions require review.")
         if register["safety_or_high_severity_ids"]:

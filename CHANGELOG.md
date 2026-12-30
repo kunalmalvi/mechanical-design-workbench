@@ -1,5 +1,12 @@
 # Change history
 
+## 6.9.0
+
+- Reject insufficient cylinder force, inadequate rolling grip and excessive draw stress even when a study omits the corresponding requirement. Preserve each limiting phase and its reserve.
+- Check process work, flow, motion, torque and power. Compare demand magnitudes against sourced ratings and apply optional one-sided uncertainty allowances before ranking.
+- Review coverage before running a study. Inspect built-in verdicts and capacity checks in `solver-checks.csv` and verify the ledger during replay.
+- Add 20 regression tests, an [audit of 27 adapters](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.9.0/references/decision-checks.md#adapter-audit) and a [worked fixture study](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.9.0/docs/recipes.md#check-force-and-pump-capacity) with an independent force calculation. See [migration guidance](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.9.0/docs/release.md#upgrading-from-68).
+
 ## 6.8.0
 
 - Preserve decimal precision through acceptance, governing loads, objective ranking and frontier selection. Report the smallest signed stack margin and enforce exact drawing-pass and cylinder travel boundaries.

@@ -22,18 +22,35 @@
     }}
   },
   "$defs":{
+    "uncertainty":{
+      "type":"object","additionalProperties":false,"required":["bound","basis"],
+      "properties":{"bound":{"type":"number","exclusiveMinimum":0},"basis":{"$ref":"#/$defs/text"}}
+    },
+    "capacity":{
+      "type":"object","additionalProperties":false,"required":["unit","basis","limit"],
+      "properties":{
+        "unit":{"$ref":"#/$defs/text"},"basis":{"$ref":"#/$defs/text"},
+        "uncertainty":{"$ref":"#/$defs/uncertainty"},
+        "limit":{"oneOf":[
+          {"type":"number","exclusiveMinimum":0},
+          {"type":"object","additionalProperties":false,"required":["calc","unit"],
+            "properties":{"calc":{"$ref":"#/$defs/text"},"unit":{"$ref":"#/$defs/text"}}}
+        ]}
+      }
+    },
     "text":{"type":"string","pattern":"\\S"},
     "quantities":{"type":"object","additionalProperties":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[{"type":"number"},{"$ref":"#/$defs/text"}]}},
     "phase":{"type":"object","additionalProperties":false,"required":["requirements"],"properties":{
       "requirements":{"type":"array","minItems":1,"items":{
         "type":"object","additionalProperties":false,"required":["id","expr","unit","op","limit"],
-        "properties":{"id":{"$ref":"#/$defs/text"},"expr":{"$ref":"#/$defs/text"},"unit":{"$ref":"#/$defs/text"},"op":{"enum":["<=",">="]},"limit":{"type":"number"}}
+        "properties":{"id":{"$ref":"#/$defs/text"},"expr":{"$ref":"#/$defs/text"},"unit":{"$ref":"#/$defs/text"},"op":{"enum":["<=",">="]},"limit":{"type":"number"},"uncertainty":{"$ref":"#/$defs/uncertainty"}}
       }},
       "analyses":{"type":"array","items":{
         "type":"object","additionalProperties":false,"required":["id","solver","case","read"],
         "properties":{
           "id":{"$ref":"#/$defs/text"},"case":{"type":"object"},
           "solver":{"enum":["process","stack","dynamics","thermal","servo","flow","joint","wireline","commission","cam","plc","twin","robot","stepped_beam","convergence","modal","solid","sweep","transmission","loadpath","plate","service","variation","component","route","kinematics","articulation"]},
+          "capacities":{"type":"object","additionalProperties":{"$ref":"#/$defs/capacity"}},
           "read":{"type":"object","additionalProperties":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/text"}}}
         }
       }}

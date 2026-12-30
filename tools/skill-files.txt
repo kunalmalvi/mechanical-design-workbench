@@ -28,6 +28,7 @@ assets/cases/design-cam.json
 assets/cases/design-channel.json
 assets/cases/design-drive.json
 assets/cases/design-fit.json
+assets/cases/design-force.json
 assets/cases/design-guide.json
 assets/cases/design-isolator.json
 assets/cases/design-link.json
@@ -75,6 +76,7 @@ assets/handoffs/bearing.json
 assets/handoffs/brace.json
 assets/handoffs/drive.json
 assets/handoffs/fit.json
+assets/handoffs/force.json
 assets/handoffs/guide.json
 assets/handoffs/link.json
 assets/handoffs/linkage.json
@@ -91,6 +93,7 @@ assets/schemas/design.schema.json
 engineering.lock
 references/analysis.md
 references/cad.md
+references/decision-checks.md
 references/design.md
 references/dfx-tools.md
 references/dfx.md
@@ -111,6 +114,7 @@ references/toolchain.md
 references/verification.md
 references/workspace.md
 requirements.lock
+scripts/acceptance.py
 scripts/agent_server.py
 scripts/align.py
 scripts/articulation.py
@@ -175,6 +179,7 @@ scripts/plc_sequence.py
 scripts/plc_trace.py
 scripts/plc_xml.py
 scripts/process.py
+scripts/process_checks.py
 scripts/production.py
 scripts/project.py
 scripts/quality.py

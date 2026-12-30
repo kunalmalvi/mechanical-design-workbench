@@ -1,0 +1,50 @@
+{
+  "machine": "Linear fixture",
+  "component": "LiftAxis",
+  "revision": "01",
+  "component_revision": "A",
+  "configuration": "Pressure range",
+  "basis": "Numerical exercise with illustrative force, ratings and uncertainty. No equipment approval.",
+  "parameters": {"bore": ["mm", 32, 36, 40, 44]},
+  "constants": {"pumpRating": [850, "W"]},
+  "loads": {"low": {"supply": [5, "MPa"]}, "high": {"supply": [5.2, "MPa"]}},
+  "screen": {
+    "analyses": [{
+      "id": "actuator",
+      "solver": "process",
+      "case": {
+        "model": "cylinder",
+        "bore_mm": {"calc": "bore", "unit": "mm"},
+        "rod_mm": 12,
+        "stroke_mm": 100,
+        "pump_efficiency": 0.85,
+        "phases": [
+          {
+            "name": "advance", "direction": "extend", "travel_mm": 100, "duration_s": 1,
+            "supply_MPa": {"calc": "supply", "unit": "MPa"}, "return_MPa": 0,
+            "seal_N": 0, "required_N": 5000
+          },
+          {
+            "name": "withdraw", "direction": "retract", "travel_mm": 100, "duration_s": 1,
+            "supply_MPa": {"calc": "supply", "unit": "MPa"}, "return_MPa": 0,
+            "seal_N": 0, "required_N": 1000
+          }
+        ]
+      },
+      "read": {"reserve": ["minimum_force_margin_N", "N"]},
+      "capacities": {
+        "peak_pump_kW": {
+          "limit": {"calc": "pumpRating", "unit": "kW"},
+          "unit": "kW", "basis": "Assumed pump input rating for the exercise"
+        },
+        "peak_inlet_L_min": {"limit": 8, "unit": "L_min", "basis": "Assumed inlet rating"},
+        "peak_return_L_min": {"limit": 8, "unit": "L_min", "basis": "Assumed return rating"}
+      }
+    }],
+    "requirements": [{
+      "id": "thrust", "expr": "reserve", "op": ">=", "unit": "N", "limit": 0,
+      "uncertainty": {"bound": 150, "basis": "Illustrative upper bound on additional resistance"}
+    }]
+  },
+  "objectives": [{"id": "compact", "expr": "bore", "unit": "mm", "sense": "min"}]
+}

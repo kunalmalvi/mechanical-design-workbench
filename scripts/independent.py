@@ -63,15 +63,43 @@ def audit(case, folder, run, specs):
             load = r["load"]
 
             def value(k, u):
-                values = [
-                    d[k] for d in (case["constants"], case["loads"][load]) if k in d
-                ]
+                values = [d[k] for d in (case["constants"], case["loads"][load]) if k in d]
                 if k in params:
                     values.append([params[k]["value"], params[k]["unit"]])
                 check(len(values) == 1 and values[0][1] == u, "need " + k + " in " + u)
                 return scalar(values[0][0])
 
-            if method == "periodic_peak":
+            if method == "cylinder_reserve":
+                check(
+                    any(
+                        a["id"] == spec["analysis"]
+                        and a["solver"] == "process"
+                        and a["case"]["model"] == "cylinder"
+                        for a in case[r["phase"]].get("analyses", [])
+                    ),
+                    "unknown cylinder analysis",
+                )
+                from caseio import load as read
+
+                model = read(
+                    folder
+                    / run["details"]["evidence"]["trial"]
+                    / r["phase"]
+                    / load
+                    / spec["analysis"]
+                    / "input.json"
+                )
+                bore = model["bore_mm"] * 0.001
+                rod = model["rod_mm"] * 0.001
+                margins = []
+                # SI pressure differences on the full piston, with the rod correction.
+                for p in model["phases"]:
+                    ps, pr = p["supply_MPa"] * 1e6, p["return_MPa"] * 1e6
+                    correction = pr if p["direction"] == "extend" else -ps
+                    thrust = math.pi / 4 * ((ps - pr) * bore**2 + correction * rod**2)
+                    margins.append(thrust - p["seal_N"] - p["required_N"])
+                expected, unit = min(margins), "N"
+            elif method == "periodic_peak":
                 check(
                     any(
                         a["id"] == spec["analysis"] and a["solver"] == "thermal"
@@ -91,9 +119,7 @@ def audit(case, folder, run, specs):
 
                 expected, unit = peak(read(model)), "degC"
             elif method in ("axial_stress", "axial_extension"):
-                stress = value("force", "N") / (
-                    value("width", "mm") * value("depth", "mm")
-                )
+                stress = value("force", "N") / (value("width", "mm") * value("depth", "mm"))
                 expected, unit = (
                     (stress, "MPa")
                     if method == "axial_stress"
