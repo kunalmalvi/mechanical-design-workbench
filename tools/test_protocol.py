@@ -21,10 +21,20 @@ async def exercise(project):
     import workbench as wb
 
     digest = wb.seed(workspace, "cooling", "thermal")["input_sha256"]
+    wb.seed(workspace, "held", "thermal")
+    source = workspace / "inputs/held/case.json"
+    case = json.loads(source.read_text())
+    case["screen"]["requirements"][0]["op"] = ">="
+    source.write_text(json.dumps(case))
+    held = wb.plan(workspace, "held")["input_sha256"]
     for harness in ["codex", "claude", "cursor", "copilot"]:
         skill = Path(install(project, harness)["path"])
         config_text = config(
-            harness, sys.executable, skill, workspace, ["cooling=" + digest]
+            harness,
+            sys.executable,
+            skill,
+            workspace,
+            ["cooling=" + digest, "held=" + held],
         )
         if harness == "codex":
             data = tomllib.loads(config_text)["mcp_servers"]
@@ -63,12 +73,21 @@ async def exercise(project):
                 assert not res.isError, str(res.content)[:500]
                 return res.structuredContent
 
-            assert (await call("capabilities"))["authorized"] == ["cooling"]
+            assert (await call("capabilities"))["authorized"] == ["cooling", "held"]
             assert (
                 await call("analyze_brief", text="Limit temperature to at most 76 °C")
             )["approved"] is False
             plan = await call("plan_study", study="cooling")
             assert plan["input_sha256"] == digest and plan["authorized"]
+            held_plan = await call("plan_study", study="held")
+            assert held_plan["status"] == "REVIEW_REQUIRED" and held_plan["authorized"]
+            assert held_plan["coverage"]["holds"][0]["code"] == "REVERSED_DEMAND"
+            if harness == "codex":
+                rejected = await call("run_study", study="held", input_sha256=held)
+                assert (
+                    rejected["status"] == "REVIEW_REQUIRED" and not rejected["checked"]
+                )
+                assert not (workspace / "runs/held").exists()
             bad = await client.call_tool(
                 "run_study", dict(study="cooling", input_sha256="f" * 64)
             )

@@ -1,6 +1,6 @@
 """Design admission policy, shared by live calculations and read-only replay."""
 
-import ast
+import requirement_review
 import re
 
 from caseio import check, count, fields, scalar
@@ -76,49 +76,33 @@ def validate_uncertainty(r):
         txt(u["basis"])
 
 
+def targets(a):
+    kind, case = a["solver"], a["case"]
+    targets = ()
+    if kind == "process":
+        targets = PROCESS_RATINGS.get(case.get("model"), ())
+    elif kind == "thermal":
+        targets = [f"peak_upper_bound_C.{i}" for i in range(len(case.get("nodes", [])))]
+    elif kind == "dynamics":
+        targets = [f"max_abs_x_m.{i}" for i in range(len(case.get("x0_m", [])))]
+    elif kind == "solid":
+        targets = ["peak_gauss_vm_MPa", "max_displacement_mm"]
+    elif kind == "servo":
+        targets = ["peak_force_N", "final_error_m"]
+    return targets
+
+
 def coverage(c):
-    """Syntactic review prompts only. A referenced variable need not constrain a design."""
-    items = []
-    nominal = []
-    for phase in ("screen", "validation"):
-        spec = c.get(phase, {})
-        refs = set()
-        for r in spec.get("requirements", []):
-            if "uncertainty" not in r:
-                nominal.append(r["id"])
-            refs.update(node.id for node in ast.walk(tree(r["expr"])) if isinstance(node, ast.Name))
-        for a in spec.get("analyses", []):
-            kind = a["solver"]
-            case = a["case"]
-            used = sorted({v[0] for key, v in a["read"].items() if key in refs})
-            caps = sorted(a.get("capacities", {}))
-            targets = ()
-            if kind == "process":
-                targets = PROCESS_RATINGS.get(case.get("model"), ())
-            elif kind == "thermal":
-                targets = [f"peak_upper_bound_C.{i}" for i in range(len(case.get("nodes", [])))]
-            elif kind == "dynamics":
-                targets = [f"max_abs_x_m.{i}" for i in range(len(case.get("x0_m", [])))]
-            elif kind == "solid":
-                targets = ["peak_gauss_vm_MPa", "max_displacement_mm"]
-            elif kind == "servo":
-                targets = ["peak_force_N", "final_error_m"]
-            items.append(
-                dict(
-                    phase=phase,
-                    id=a["id"],
-                    solver=kind,
-                    capacity_checks=caps,
-                    requirement_metrics=used,
-                    open_metrics=sorted(set(targets) - set(used) - set(caps)),
-                    no_direct_check=not (used or caps),
-                )
-            )
-    return dict(
-        analyses=items,
-        nominal_only=nominal,
-        scope="Review direct metric references and missing ratings. Indirect checks, expression meaning and physical completeness require review.",
-    )
+    return requirement_review.Review(c).analyze(targets)
+
+
+def require_clear(c):
+    issues = coverage(c)["holds"]
+    if issues:
+        raise ValueError(
+            "REVIEW_REQUIRED "
+            + " | ".join(h["code"] + " " + h["id"] + " " + h["message"] for h in issues)
+        )
 
 
 def verdict(kind, c, r):

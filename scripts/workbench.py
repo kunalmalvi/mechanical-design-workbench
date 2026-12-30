@@ -138,10 +138,11 @@ def plan(workspace, study):
         0 < quantity * len(case["loads"]) <= 5000,
         "use 1–5000 candidate/load combinations",
     )
+    coverage = acceptance.coverage(case)
     return dict(
         study=study,
-        status="PLAN_FOR_REVIEW",
-        coverage=acceptance.coverage(case),
+        status="REVIEW_REQUIRED" if coverage["holds"] else "PLAN_FOR_REVIEW",
+        coverage=coverage,
         input_sha256=fingerprint(files),
         files=sorted(files),
         basis=case["basis"],
@@ -175,6 +176,10 @@ def solve(workspace, study, pin):
     src = child(workspace, "inputs", study)
     selected = plan(workspace, study)
     check(pin == selected["input_sha256"], "review inputs again, digest changed")
+    if selected["coverage"]["holds"]:
+        from requirement_review import held
+
+        return dict(study=study, input_sha256=pin, **held(selected["coverage"]))
     rid = "r" + uuid4().hex
     dest = child(workspace, "runs", study, rid)
     dest.mkdir(parents=True, exist_ok=False)
@@ -241,6 +246,10 @@ def inspect(workspace, study, run_id, pin=None):
     check(
         all(verified[k] == record[k] for k in ("status", "selected")),
         "decision mismatch",
+    )
+    check(
+        record["review"]["requirement_probes"] == verified["requirement_probes"],
+        "formula response summary mismatch",
     )
     return dict(
         record,
@@ -373,6 +382,8 @@ def main():
                 args["pin"] = args.pop("record_sha256")
             data = func(work, **args)
         print(json.dumps(data, allow_nan=False))
+        if data.get("status") == "REVIEW_REQUIRED":
+            return 6
         return 3 if data.get("status") == "NO_FEASIBLE_OPTION" else 0
     except Exception as exc:
         print(json.dumps(dict(status="ERROR", reason=str(exc), kind=type(exc).__name__)))

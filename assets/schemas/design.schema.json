@@ -22,6 +22,10 @@
     }}
   },
   "$defs":{
+    "intent":{
+      "type":"object","additionalProperties":false,"required":["input","direction","basis"],
+      "properties":{"input":{"$ref":"#/$defs/text"},"direction":{"enum":["minimum","maximum"]},"basis":{"$ref":"#/$defs/text"}}
+    },
     "uncertainty":{
       "type":"object","additionalProperties":false,"required":["bound","basis"],
       "properties":{"bound":{"type":"number","exclusiveMinimum":0},"basis":{"$ref":"#/$defs/text"}}
@@ -43,7 +47,7 @@
     "phase":{"type":"object","additionalProperties":false,"required":["requirements"],"properties":{
       "requirements":{"type":"array","minItems":1,"items":{
         "type":"object","additionalProperties":false,"required":["id","expr","unit","op","limit"],
-        "properties":{"id":{"$ref":"#/$defs/text"},"expr":{"$ref":"#/$defs/text"},"unit":{"$ref":"#/$defs/text"},"op":{"enum":["<=",">="]},"limit":{"type":"number"},"uncertainty":{"$ref":"#/$defs/uncertainty"}}
+        "properties":{"id":{"$ref":"#/$defs/text"},"expr":{"$ref":"#/$defs/text"},"unit":{"$ref":"#/$defs/text"},"op":{"enum":["<=",">="]},"limit":{"type":"number"},"intent":{"$ref":"#/$defs/intent"},"uncertainty":{"$ref":"#/$defs/uncertainty"}}
       }},
       "analyses":{"type":"array","items":{
         "type":"object","additionalProperties":false,"required":["id","solver","case","read"],

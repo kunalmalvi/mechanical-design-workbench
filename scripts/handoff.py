@@ -69,6 +69,10 @@ def prepare(root, run):
         "Editable study": "inputs/case.json",
         "Solver manifest": "study/manifest.json",
     }
+    links["Requirement sources and direction"] = "study/requirement-trace.csv"
+    if run["requirement_probes"]["count"]:
+        links["Local formula response"] = "study/requirement-probes.csv"
+    result["requirement_probes"] = run["requirement_probes"]
     if (study / "solver-checks.csv").is_file():
         links["Solver decisions and capacity checks"] = "study/solver-checks.csv"
     if not run["checked"]:
@@ -208,6 +212,9 @@ def prepare(root, run):
     )
     page += "<b>" + escape(result["state"]) + "</b><p>" + escape(case["basis"]) + "</p>"
     page += "".join("<p>" + escape(item) + "</p>" for item in holds)
+    attention = run["requirement_probes"]["attention"]
+    if attention:
+        page += f"<p>{attention} local formula responses need review. Inspect slopes, domains and saturation in the response table.</p>"
     search = run["details"]["search"]
     page += "<h2>Choice of design</h2><p>" + escape(search["explanation"]) + "</p>"
     if run["checked"]:
@@ -232,4 +239,9 @@ def prepare(root, run):
         page += '<li><a href="' + quote(file) + '">' + escape(label) + "</a></li>"
     page += "</ul><p>Model predictions only. Confirm assumptions, interfaces, safety, manufacturing and measured performance before release.</p></html>"
     (root / "index.html").write_text(page, encoding="utf-8")
-    return dict(state=result["state"], holds=holds, artifacts=links)
+    return dict(
+        state=result["state"],
+        holds=holds,
+        artifacts=links,
+        requirement_probes=run["requirement_probes"],
+    )

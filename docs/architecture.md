@@ -7,8 +7,10 @@ flowchart TD
     A["Define function, interfaces and load cases"] --> B["Specify variables, limits and objectives"]
     B --> C["Freeze a contract for controlled work"]
     B --> D["Run an exploratory study"]
-    C --> E["Screen candidates across loads"]
-    D --> E
+    C --> L{"Requirement review clear?"}
+    D --> L
+    L -->|Hold| M["Resolve requirement IDs and replan"]
+    L -->|Yes| E["Screen candidates across loads"]
     E --> F{"Feasible candidate?"}
     F -->|No| G["Retain rejected trials and reasons"]
     F -->|Yes| H["Check the highest ranked remaining option"]
@@ -25,6 +27,7 @@ flowchart TD
 | --- | --- | --- |
 | Automation | [machine.py](../scripts/machine.py) | One design case, a fresh destination, optional independent contract and machine-readable outcome |
 | File handling | [caseio.py](../scripts/caseio.py) | Strict JSON, dependencies, script hashes and a completion manifest |
+| Requirement review | [requirement_review.py](../scripts/requirement_review.py) and [acceptance.py](../scripts/acceptance.py) | Trace sources, identify provable direction and interval problems, stop held studies and reconstruct local formula responses on replay |
 | Exploration | [design.py](../scripts/design.py) and [engineering_math.py](../scripts/engineering_math.py) | Dimensioned expressions, discrete alternatives, load cases, registered adapters and ordered objectives |
 | Joint motion | [kinematics.py](../scripts/kinematics.py) and [articulation.py](../scripts/articulation.py) | Scaled constraint solve, virtual work, STEP distance bounds and replay |
 | Revision impact | [impact.py](../scripts/impact.py) | Compares the selected design inputs and records by domain and stable ID |

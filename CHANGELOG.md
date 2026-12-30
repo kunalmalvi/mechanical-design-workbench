@@ -1,5 +1,12 @@
 # Change history
 
+## 6.10.0
+
+- Trace requirements through measurements, earlier analyses, definitions and load inputs. Distinguish direct limits, unresolved directions, indirect uses and missing ratings.
+- Stop before solving when a known demand has an unexplained floor, a formula cancels its input, sources form a cycle or comparable limits conflict after allowances. CLI and MCP report affected IDs and reasons.
+- Inspect local formula responses for each evaluated load. Reconstruct the trace, response tables and summary counts during verification.
+- Add 16 regression tests and a negative control through the installed MCP server. Read the [upgrade guide](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.10.0/docs/release.md#upgrading-from-69) and [requirement guide](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.10.0/references/decision-checks.md#read-a-requirement).
+
 ## 6.9.0
 
 - Reject insufficient cylinder force, inadequate rolling grip and excessive draw stress even when a study omits the corresponding requirement. Preserve each limiting phase and its reserve.

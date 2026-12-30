@@ -182,9 +182,16 @@ class Decisions(Records):
             self.assertEqual(set(design.nondominated(sorted(points))), expected)
         self.assertEqual(len(list(design.nondominated([([i, -i], i) for i in range(5000)]))), 5000)
 
-    def test_infeasible_coverage(self):
+    def test_contradictory_phases_stop_before_search(self):
         c = offset()
         c["validation"]["requirements"][0]["limit"] = 10
+        with self.assertRaisesRegex(ValueError, "CONFLICTING_LIMITS"):
+            self.start(c)
+        self.assertFalse((self.out / "search").exists())
+
+    def test_infeasible_coverage(self):
+        c = offset()
+        c["validation"]["requirements"][0]["limit"] = 1.4  # Compatible interval, no feasible option across both loads.
         v = self.start(c)
         self.assertFalse(v["checked"])
         s = v["details"]["search"]

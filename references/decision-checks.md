@@ -12,10 +12,60 @@ python scripts/machine.py preflight assets/cases/design-force.json
 
 `preflight` checks study structure and lists review questions without running the models. The workspace `plan` command provides the same `coverage` object. Neither command validates a full solver deck or confirms a physical design. Keep the plan with the input revision.
 
-- `open_metrics` lists common demands with no direct reference in a requirement or capacity. The built-in prompts cover process ratings, upper temperatures, displacement peaks, solid stress and displacement, and servo force and final error.
-- `no_direct_check` means the analysis has no directly referenced measurement or capacity. It may still supply a later analysis or enforce an internal limit. Trace that path. A metric used only to rank candidates is not a limit.
+- `open_metrics` lists common demands without a recognized direct limit or capacity. The built-in prompts cover process ratings, upper temperatures, displacement peaks, solid stress and displacement, and servo force and final error.
+- `no_direct_check` means the analysis has no recognized direct check or capacity. It may still supply a later analysis or enforce an internal limit. Trace that path. A metric used only to rank candidates is not a limit.
 - `nominal_only` lists requirements without an explicit uncertainty allowance. An expression may already contain a worst-case bound. Check the basis before applying another allowance.
 - A referenced metric can appear in an irrelevant expression, with the wrong sign or against the wrong value. A blank list cannot prove completeness. Resolve applicable ratings from the approved duty, supplier data or test specification. Leave missing information open and identify its effect on the recommendation.
+
+## Read a requirement
+
+Start with the requirement ID and ask which physical change should cause rejection. A larger clearance can be desirable, while a larger demand can exceed a rating. The workbench never guesses intent from variable names.
+
+| Plan field | Interpretation |
+| --- | --- |
+| `coverage.holds` | Resolve each code, phase, ID and reason before solving. An empty list allows evaluation within the stated model. |
+| `coverage.requirements` | Follow each expression to its sources. `directions` gives the implied minimum or maximum on each direct input while the other inputs stay fixed. `unresolved` requires interpretation. |
+| `coverage.dependencies` | Direct edges from a named result to possible inputs. Expand them to trace definitions, catalogue fields, loads, assembly and earlier solver reads. Solver-level edges include every declared calculation in its case. |
+| `referenced_metrics` and `requirement_metrics` | The first records direct mentions. The second lists paths with a recognized direction appropriate to the check. A formula can contain a metric without limiting it. |
+| `minimum_metrics` and `indirect_metrics` | Floors and inputs to downstream analyses. Check the upper rating separately. |
+
+A requirement on peak power illustrates the direction rule. With `power` in kW and `rating` in W, `power - rating <= 0` and `rating - power >= 0` both limit demand. A lone `power >= 0.7` sets a floor. It triggers `REVERSED_DEMAND` for a known upper demand unless there is a separate upper check or capacity. Signed servo final error has no assumed direction. For an actual signed limit, check whether both sides are required.
+
+For a genuine minimum backed by a test instruction, include its intent on that requirement. This illustrative floor leaves the upper rating open.
+
+```json
+{
+  "id": "minimumDraw",
+  "expr": "power",
+  "unit": "kW",
+  "op": ">=",
+  "limit": 0.7,
+  "intent": {
+    "input": "power",
+    "direction": "minimum",
+    "basis": "Exercise only. The load test requires at least 700 W during the test interval."
+  }
+}
+```
+
+The named input must occur directly in the formula. A `minimum` or `maximum` declaration requires a specific basis and a provable matching direction. `INTENT_MISMATCH` cannot be dismissed by a comment. Do not infer an approved requirement from this example.
+
+| Finding | What to investigate |
+| --- | --- |
+| `CANCELLED_INPUT` or `NO_INPUT` | Check for identical channels, a quantity compared with itself, zero scale or a constant expression. Restore the independent comparison. |
+| `UNBOUND_INPUT`, `DUPLICATE_INPUT` or `FORWARD_REFERENCE` | Check spelling and evaluation order. Global definitions run before the loads. Each phase starts fresh. Only earlier analyses can feed later ones. |
+| `CIRCULAR_REFERENCE` | Remove the loop. A rating cannot be read from its own analysis. Supply independent evidence. |
+| `CONFLICTING_LIMITS` | Compare effective upper and lower limits after unit conversion and one-sided allowances. Touching bounds are inclusive. Preserve both originals while resolving a conflict. |
+
+The checks recognize identical expressions, simple aliases, literal scales, selected offsets and signs of fixed multipliers. Fixed magnitude capacities supply upper and lower bounds. Variable ratings are checked at runtime. Complex nonlinear relationships, catalogue field validity and physical equivalence across different solver runs need further checking. A named input can have an unrelated source or an inappropriate value. Check its provenance and meaning before relying on a result.
+
+## Inspect a local response
+
+Read `requirement-trace.csv` for formulas and sources. The response table `requirement-probes.csv` varies one direct formula input by ±0.1% of its magnitude, or ±0.000001 in its input unit at zero. Copies of a single measurement move together. Other variables, defined quantities and solver results stay fixed. This tests formula wiring only. For a physical sensitivity study change an independent input in a copy, recompute every affected model and compare the results.
+
+A selected study uses its repeated screen and final validation. With no selection the table uses the first available screen and latest available validation per load. Read the candidate column. A load with no evaluated requirements has no rows. If no load reaches its requirements there is no probe file.
+
+Check `requirement_probes.attention`. `FLAT_LOCAL` may indicate a saturated branch. `NON_MONOTONE_OR_BOUNDARY` includes a turning point or a one-sided plateau. `UNRESOLVED` indicates an unavailable perturbed value, for example a square root outside its domain. Missing sides remain blank. These diagnostic rows do not change candidate ranking. Inspect any unexpected `INCREASING` or `DECREASING` response too. Replay reconstructs both tables and the response counts from the recorded decision path.
 
 ## Decision order
 
@@ -25,7 +75,7 @@ python scripts/machine.py preflight assets/cases/design-force.json
 4. Try the assembly and validation stages in rank order. After a rejection continue to the next eligible candidate. Repeat the selected screen. Preserve all rejections and report `NO_FEASIBLE_OPTION` when nothing qualifies.
 5. On [replay](operations.md#replay-a-decision), compare the saved checks with the regenerated decision path and an independently retained manifest digest. Review native results according to the evidence available for each method.
 
-`solver-checks.csv` records one overall verdict per executed adapter and additional process and capacity rows. Filter by candidate, phase, load and analysis. The `repeat` column separates the final screening rerun. Formula-only studies without executed adapters omit this table. Inspect `search/ID/PHASE/LOAD/ANALYSIS/input.json` and `output.json` for the underlying evidence. A review hold and an infeasible design have different meanings.
+`solver-checks.csv` records one overall verdict per executed adapter and additional process and capacity rows. Filter by candidate, phase, load and analysis. The `repeat` column separates the final screening rerun. Formula-only studies without executed adapters omit this table. Inspect `search/ID/PHASE/LOAD/ANALYSIS/input.json` and `output.json` for the underlying evidence. Find the actual requirement evaluations in `search/ID/PHASE/checks.csv` when available. The selected screen is repeated in `search/ID/repeat/screen/checks.csv`. A review hold and an infeasible design have different meanings.
 
 ## Capacity and uncertainty
 

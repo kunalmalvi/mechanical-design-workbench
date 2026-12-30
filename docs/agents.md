@@ -58,7 +58,7 @@ Review paths before trusting the workspace. Settings contain machine-specific ab
 The setup output identifies the interpreter, skill directory and study workspace. In the target project, use the printed interpreter and skill paths for `PY` and `S`. With the default Codex layout in a POSIX shell, run the following commands.
 
 ```bash
-PY="$PWD/.workbench/python-core-6.9.0/bin/python"
+PY="$PWD/.workbench/python-core-6.10.0/bin/python"
 S="$PWD/.agents/skills/mechanical-design-workbench"
 cd .workbench/studies
 "$PY" "$S/scripts/workbench.py" seed cooling thermal
@@ -77,7 +77,7 @@ On Windows the virtual environment interpreter is `Scripts/python.exe`. Inspect 
 | `study_history` | Locally consistent runs and unverified entries |
 | `compare_records` | Input, parameter and matched metric differences for one study |
 
-Read [coverage](../references/decision-checks.md#before-a-solve) in the plan before asking for a solve. In the final review distinguish known failures from absent ratings. Cite the governing load and separate the nominal margin from the remaining allowance-adjusted margin. A matched digest establishes which inputs were used. It cannot establish that all design limits were supplied.
+Read [coverage](../references/decision-checks.md#before-a-solve) in the plan before asking for a solve. A top-level `REVIEW_REQUIRED` stops even an authorized solve. Report the IDs and messages in `coverage.holds`. Replan after correction and obtain a new host authorization for any new digest. A held request has no run ID or receipt. On a completed run check `details.requirement_probes.attention` and follow the [response guide](../references/decision-checks.md#inspect-a-local-response). In the final review distinguish known failures from absent ratings. Cite the governing load and separate the nominal margin from the remaining allowance-adjusted margin. A matched digest establishes which inputs were used. It cannot establish that all design limits were supplied.
 
 The server accepts one solve at a time with a 600-second subprocess timeout. Use the direct CLI and host-level process controls for long analyses. The host must protect its own environment. The agent may read plans and history for any study in its workspace. Use one isolated workspace per project. See [workspace guidance](../references/workspace.md) for CLI commands and record semantics.
 
@@ -134,6 +134,8 @@ def invoke(action, *extra):
         [sys.executable, str(cli), action, str(case), str(run_folder), "--details", *extra],
         capture_output=True, text=True, timeout=180,
     )
+    if process.returncode == 6:
+        raise SystemExit(json.loads(process.stdout)["coverage"]["holds"])
     if process.returncode not in (0, 3):
         raise RuntimeError(process.stdout or process.stderr)
     return json.loads(process.stdout)

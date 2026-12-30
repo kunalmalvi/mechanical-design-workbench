@@ -31,12 +31,13 @@ machine.py runs design studies. Standalone solvers retain their individual comma
 | 3 | Completed calculation without a feasible option | Review rejected trials and authorized variables. |
 | 4 | Missing requirements, runtime error or invalid solver input | Inspect diagnostics and FAILED.json when present. |
 | 5 | Contract, run contents or verification failed | Suspend the decision and locate trusted originals. |
+| 6 | `REVIEW_REQUIRED` during preflight or run. No solve took place. | Inspect `coverage.holds`, resolve the requirement with its owner and replan. |
 
 Read checked, selected, candidates and manifest_sha256. Keep the digest in an independent controlled record and pass it to verify with --sha256. Retain a separately approved contract. Check contract_checked and receipt_checked to determine which comparisons took place. Matching checksums cannot authenticate an approver.
 
 ## Coverage before optimization
 
-Use `python scripts/machine.py preflight CASE` to list direct metric references, rated capacities and open checks. `PLAN_FOR_REVIEW` means no calculation has been performed. The [decision guide](decision-checks.md) covers per-analysis capacities, uncertainty allowances, failure propagation and the audit of all 27 adapters. For a selected study inspect `details.coverage` and `details.governing` together. When analyses executed, `details.evidence.solver_checks` gives the relative path to the full ledger. Resolve the earliest failure before using any downstream result.
+Use `python scripts/machine.py preflight CASE` to list direct metric references, rated capacities and open checks. `PLAN_FOR_REVIEW` means no calculation has been performed. The [decision guide](decision-checks.md) covers per-analysis capacities, uncertainty allowances, failure propagation and the audit of all 27 adapters. Read [requirement directions and local responses](decision-checks.md#read-a-requirement). For a selected study inspect `details.coverage` and `details.governing` together. When analyses executed, `details.evidence.solver_checks` gives the relative path to the full ledger. Resolve the earliest failure before using any downstream result.
 
 ## Replay a decision
 

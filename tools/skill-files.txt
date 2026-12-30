@@ -186,6 +186,7 @@ scripts/quality.py
 scripts/reconcile.py
 scripts/redesign.py
 scripts/reliability.py
+scripts/requirement_review.py
 scripts/review.py
 scripts/robot.py
 scripts/route.py

@@ -2,6 +2,12 @@
 
 Use this procedure to distribute a tested revision to a controlled engineering workspace. Assign separate responsibility for product acceptance, physical validation and manufacturing authorization.
 
+## Upgrading from 6.9
+
+Keep previous installations with their original studies and independently saved receipts. Regenerate active cases in fresh folders. The implementation digest, report and replay tables have changed. Review both sides of any comparison with one version.
+
+Handle exit 6 before looking for a run folder, manifest or selected candidate. Reconcile the [reported requirement IDs](../references/decision-checks.md#read-a-requirement) with approved intent. A study with contradictory bounds may previously have reported an infeasible search. A documented floor alone leaves the demand ceiling open. Replan revised inputs, renew affected approvals and retain the original evidence. Archive `requirement-trace.csv` and `requirement-probes.csv` when present. Use the [deliberate failure exercise](recipes.md#challenge-a-requirement) to check an upgraded runner.
+
 ## Upgrading from 6.8
 
 Preserve previous releases and their locked environments with the original cases and receipts. Rebuild active decisions in fresh folders. Repeat both sides of any comparison with the same version. The solver inventory and decision rules have changed.
@@ -63,12 +69,12 @@ Open [GitHub Releases](https://github.com/kunalmalvi/mechanical-design-workbench
 
 | File | Use |
 | --- | --- |
-| `mechanical-design-workbench-skill-6.9.0.zip` | Extract the skill folder into an [agent's discovery directory](agents.md#add-the-skill-to-another-project). |
-| `mechanical-design-workbench-source-6.9.0.zip` | Set up a development environment or use the project installer. |
+| `mechanical-design-workbench-skill-6.10.0.zip` | Extract the skill folder into an [agent's discovery directory](agents.md#add-the-skill-to-another-project). |
+| `mechanical-design-workbench-source-6.10.0.zip` | Set up a development environment or use the project installer. |
 | `release.json` | Check the source tree, member hashes and runtime profiles. |
 | `SHA256SUMS` | Check both ZIPs and the inventory for changes. |
 
-Run `sha256sum -c SHA256SUMS` in that folder. Expect three `OK` results. Compare the hashes with a separately trusted record when authenticity matters. Match the `source_tree` field to `git rev-parse 'v6.9.0^{tree}'` in a verified checkout with tags. Use the matching version throughout.
+Run `sha256sum -c SHA256SUMS` in that folder. Expect three `OK` results. Compare the hashes with a separately trusted record when authenticity matters. Match the `source_tree` field to `git rev-parse 'v6.10.0^{tree}'` in a verified checkout with tags. Use the matching version throughout.
 
 ## Verify signed provenance
 
@@ -76,10 +82,10 @@ Starting with 6.2.0, the publication workflow uses GitHub artifact attestations 
 
 ```bash
 repo=kunalmalvi/mechanical-design-workbench
-for f in mechanical-design-workbench-{skill,source}-6.9.0.zip SHA256SUMS release.json; do
+for f in mechanical-design-workbench-{skill,source}-6.10.0.zip SHA256SUMS release.json; do
   gh attestation verify "$f" -R "$repo" || exit 1
 done
-gh attestation verify oci://ghcr.io/kunalmalvi/mechanical-design-workbench:6.9.0 -R "$repo"
+gh attestation verify oci://ghcr.io/kunalmalvi/mechanical-design-workbench:6.10.0 -R "$repo"
 ```
 
 For controlled installations substitute the digest from the release notes for the Docker tag. Review the [publication workflow](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/publish.yml), the linked verification run and the release tree. GitHub-generated source archives are outside this procedure. See the [verification reference](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).
@@ -91,7 +97,7 @@ The [GitHub Container Registry package](https://github.com/kunalmalvi/mechanical
 Run these commands in Bash on Linux from a writable directory. The bind mount keeps your report after the container exits.
 
 ```bash
-image=ghcr.io/kunalmalvi/mechanical-design-workbench:6.9.0
+image=ghcr.io/kunalmalvi/mechanical-design-workbench:6.10.0
 docker pull "$image"
 docker run --rm --network none "$image" doctor
 out=$(mktemp -d "$PWD/study.XXXXXXXX")

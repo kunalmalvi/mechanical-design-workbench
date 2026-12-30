@@ -107,6 +107,10 @@ def summarize(case, result, options, checks):
         governing=[],
         evidence=files,
     )
+    files["requirement_trace"] = "requirement-trace.csv"
+    summary["requirement_probes"] = result["requirement_probes"]
+    if result["requirement_probes"]["count"]:
+        files["requirement_probes"] = "requirement-probes.csv"
     if result["solver_check_count"]:
         files["solver_checks"] = "solver-checks.csv"
     if "redesign" in case:
@@ -265,6 +269,7 @@ class Replay:
 
     def __init__(self):
         self.gates = []
+        self.samples = {}
         self.directories = {}
         self.interfaces = []
 
@@ -373,13 +378,17 @@ def replay_search(folder, case, result, source_dir):
     check(
         exact(result, expected), "search result differs from replayed ranking, counts or selection"
     )
-    page, tables = render(study, folder, expected, history, source_dir or folder, backend.gates)
+    page, tables = render(
+        study, folder, expected, history, source_dir or folder, backend.gates, backend.probes
+    )
     for filename in (
         "decision.csv",
         "sources.csv",
         "requirements.csv",
         "verification-plan.csv",
         "solver-checks.csv",
+        "requirement-trace.csv",
+        "requirement-probes.csv",
         "redesign.csv",
     ):
         if filename in tables:
@@ -521,6 +530,7 @@ def verify(source, folder, expected=None, pin=None, *, details=False):
         checked=ok,
         selected=result["selected"]["id"] if ok else None,
         candidates=result["candidate_count"],
+        requirement_probes=result["requirement_probes"],
         manifest_sha256=digest,
         contract_checked=expected is not None,
         receipt_checked=pin is not None,

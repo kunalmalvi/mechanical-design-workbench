@@ -1,6 +1,7 @@
 """Machine-independent design exploration with dimensioned formulas, load envelopes and CAD verification."""
 
 import acceptance
+import requirement_review
 import importlib
 import itertools
 import redesign
@@ -202,6 +203,7 @@ class Generate:
     def __init__(self, files):
         self.files = files
         self.gates = []
+        self.samples = {}
 
     def directory(self, path):
         path.mkdir()
@@ -302,6 +304,14 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
                 if not diagnostics:
                     break
         else:
+            key = (phase, load)
+            if key not in records.samples or validation or folder.parent.name == "repeat":
+                candidate = (
+                    folder.parent.parent.name
+                    if folder.parent.name == "repeat"
+                    else folder.parent.name
+                )
+                records.samples[key] = (candidate, env)
             for r in spec["requirements"]:
                 actual = score(r, env)
                 limit = scalar(r["limit"])
@@ -369,7 +379,8 @@ def validate(c):
         spec = c[phase]
         fields(spec, "requirements", "analyses")
         for r in rows(spec["requirements"]):
-            fields(r, "id expr unit op limit", "uncertainty")
+            fields(r, "id expr unit op limit", "uncertainty intent")
+            requirement_review.validate_intent(r)
             acceptance.validate_uncertainty(r)
             name(unique(r["id"], ids))
             check(r["op"] in ("<=", ">="), "use one-sided requirements")
@@ -428,6 +439,7 @@ def nondominated(ranked):
 def explore(c, out, base, records):
     """Apply the same search policy to live calculations and recorded measurements."""
     validate(c)
+    acceptance.require_clear(c)
     search = out / "search"
     records.directory(search)
     history = []
@@ -527,7 +539,14 @@ def explore(c, out, base, records):
         if phase in c
         for r in c[phase]["requirements"]
     }
+    records.probes = list(requirement_review.diagnose(c, records.samples))
     result = dict(
+        requirement_probes=dict(
+            count=len(records.probes),
+            attention=sum(
+                v["response"] not in ("INCREASING", "DECREASING") for v in records.probes
+            ),
+        ),
         status="CHECKED_WITHIN_MODEL" if chosen else "NO_FEASIBLE_OPTION",
         selected=chosen,
         verification_failures=0 if chosen else 1,
@@ -549,7 +568,7 @@ def solve(c, out, base):
     backend = Generate(resources(c, base))
     result, history = explore(c, out, base, backend)
     output(out, "candidates.csv", history)
-    publish(c, out, result, history, base, backend.gates)
+    publish(c, out, result, history, base, backend.gates, backend.probes)
     return result
 
 

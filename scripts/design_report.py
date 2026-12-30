@@ -197,7 +197,7 @@ def evidence_section(c, folder):
     return "".join(body)
 
 
-def render(c, out, result, history, base, gates):
+def render(c, out, result, history, base, gates, probes):
     """Build the report in memory for publication or a read-only comparison."""
     tables = {}
     a = result["selected"]
@@ -242,6 +242,25 @@ def render(c, out, result, history, base, gates):
                 ]
             )
         )
+    from requirement_review import trace_rows
+
+    tables["requirement-trace.csv"] = list(trace_rows(review))
+    html.append(
+        '<p><a href="requirement-trace.csv">Trace each limit to its formula and inputs</a></p>'
+    )
+    if probes:
+        tables["requirement-probes.csv"] = probes
+        html.append(
+            '<h3>Local formula response</h3><p><a href="requirement-probes.csv">Inspect each input perturbation</a>. One direct input changes by ±0.1% of its magnitude (±0.000001 in its input unit at zero). Other results stay fixed. These checks do not rerun physical models.</p>'
+        )
+        attention = [p for p in probes if p["response"] not in ("INCREASING", "DECREASING")]
+        if attention:
+            html.append(
+                "<p>Check flat responses, domain limits and changes of direction. The first 20 of "
+                + str(len(attention))
+                + " are shown.</p>"
+                + table(attention[:20])
+            )
     if gates:
         tables["solver-checks.csv"] = gates
         html.append(
@@ -447,8 +466,8 @@ def render(c, out, result, history, base, gates):
     return "\n".join(html), tables
 
 
-def publish(c, out, result, history, base, gates):
-    page, tables = render(c, out, result, history, base, gates)
+def publish(c, out, result, history, base, gates, probes):
+    page, tables = render(c, out, result, history, base, gates, probes)
     for filename, rows in tables.items():
         output(out, filename, rows)
     (out / "report.html").write_text(page, encoding="utf-8")

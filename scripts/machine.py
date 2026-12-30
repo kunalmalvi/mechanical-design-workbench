@@ -137,14 +137,26 @@ def entry(args):
                 )
         return 0, dict(status="EXAMPLES", examples=examples)
     check(args.case.is_file(), "case file not found")
-    if args.action == "preflight":
+
+    def review():
         import design, acceptance
 
         c = load(args.case)
         design.validate(
             {k: v for k, v in c.items() if k not in ("basis_files", "evidence_identity")}
         )
-        return 0, dict(status="PLAN_FOR_REVIEW", coverage=acceptance.coverage(c))
+        return acceptance.coverage(c)
+
+    from requirement_review import held
+
+    if args.action == "preflight":
+        try:
+            results = review()
+        except Exception as exc:
+            return 2, dict(status="INVALID_REQUEST", reason=str(exc))
+        if results["holds"]:
+            return 6, held(results)
+        return 0, dict(status="PLAN_FOR_REVIEW", coverage=results)
     expected = None
     if args.contract is not None:
         try:
@@ -159,6 +171,12 @@ def entry(args):
         check(
             not args.folder.exists() and not args.folder.is_symlink(), "use a new output directory"
         )
+        try:
+            results = review()
+        except Exception as exc:
+            return 4, dict(status="EXECUTION_FAILED", reason=str(exc))
+        if results["holds"]:
+            return 6, held(results)
         proc = subprocess.run(
             [
                 sys.executable,

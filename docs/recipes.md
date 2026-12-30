@@ -25,6 +25,34 @@ For a hand check of the 40 mm option, multiply pressure by the full piston area.
 
 This exercise assumes zero back pressure and seal losses, a 12 mm rod, constant chamber pressure and 85% pump efficiency. Actual duty, rod buckling, pressure peaks, load support and physical acceptance remain open. The [adapter audit](../references/decision-checks.md#adapter-audit) explains the scope.
 
+## Challenge a requirement
+
+Run a negative control in a temporary directory. This exercise deliberately reverses a temperature ceiling. It checks the plan without running the thermal solver or changing the original study.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import json
+import subprocess
+import sys
+
+case = json.loads(Path("assets/cases/design-thermal.json").read_text(encoding="utf-8"))
+with TemporaryDirectory() as work:
+    source = Path(work) / "reversed.json"
+    case["screen"]["requirements"][0]["op"] = ">="
+    source.write_text(json.dumps(case), encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, "scripts/machine.py", "preflight", source],
+        text=True, capture_output=True,
+    )
+    review = json.loads(result.stdout)
+    assert result.returncode == 6 and review["status"] == "REVIEW_REQUIRED"
+    assert review["coverage"]["holds"][0]["code"] == "REVERSED_DEMAND"
+    print(review["coverage"]["holds"])
+```
+
+Next run the unmodified [thermal example](../README.md#quick-start). Inspect the `hotspot` rows in `requirement-probes.csv`. Raising `peak` should raise the reported temperature. To test the actual heat model, change the ambient temperature in a separate copy, rerun in a new folder and compare the same candidate under the same load. Keep the approved ceiling fixed. In this example, raising the hot ambient from 42 to 43 °C takes the 2 W/K option from 75.09 to 76.09 °C. The 76 °C ceiling rules it out and the study selects 3 W/K. Check `search/D0003/screen/checks.csv` in both runs to see why.
+
 ## Find the smallest allowed change
 
 [Play the original and revised assemblies](https://kunalmalvi.github.io/mechanical-design-workbench/#motion). Each view uses geometry and motion exported by the analysis. Select **Closest sample** and **Top** to see the relationship between the moving arm and the fixed post.
