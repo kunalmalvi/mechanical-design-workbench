@@ -56,6 +56,11 @@ def deck(c, n, force):
 
 def parse(data, n, mode):
     lines = [s.split() for s in data.splitlines() if s.strip()]
+    # Some releases prefix a single-step analysis with STEP 1 and mark
+    # each static increment. Check the numbering before unpacking the records.
+    has_step = bool(lines and lines[0] == ["S", "T", "E", "P", "1"])
+    if has_step:
+        lines = lines[1:]
     if mode == "eigen":
         check(
             len(lines) == 5
@@ -63,10 +68,21 @@ def parse(data, n, mode):
             and lines[1] == ["MODE", "NO", "BUCKLING"]
             and lines[2] == ["FACTOR"]
             and all(len(row) == 2 and row[0] == str(i) for i, row in enumerate(lines[3:], 1)),
-            "incomplete or unordered CalculiX buckling record",
+            f"incomplete or unordered CalculiX buckling record {str(lines[:7])[:350]}",
         )
         return min(scalar(float(row[1]), 0) for row in lines[3:])
-    check(lines and len(lines) % 2 == 0, "incomplete CalculiX displacement output")
+    if lines and lines[0][:1] == ["INCREMENT"]:
+        check(
+            has_step
+            and len(lines) % 3 == 0
+            and all(row == ["INCREMENT", str(i)] for i, row in enumerate(lines[::3], 1)),
+            "missing or unordered CalculiX increments",
+        )
+        lines = [v for i, v in enumerate(lines) if i % 3]
+    check(
+        len(lines) >= 4 and len(lines) % 2 == 0,
+        f"incomplete CalculiX displacement output {str(lines[:6])[:350]}",
+    )
     previous = 0
     for head, values in zip(lines[::2], lines[1::2], strict=True):
         check(

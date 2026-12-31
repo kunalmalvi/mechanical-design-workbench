@@ -297,6 +297,28 @@ class MemberTests(unittest.TestCase):
         ):
             member.solve(self.case(fea=spec), Path(tmp), None)
 
+    def test_step_and_increment_formats(self):
+        prefix = "   S T E P       1\n\n"
+        eigen = "B U C K L I N G   F A C T O R   O U T P U T\n MODE NO BUCKLING\n FACTOR\n 1 12.3\n 2 31.2"
+        head = "displacements (vx,vy,vz) for set TIP and time "
+        a = head + "0.5\n25 0.0 0.1 0.2\n"
+        b = head + "1.0\n25 -0.1 0.2 0.4\n"
+        numbered = prefix + "INCREMENT 1\n" + a + "INCREMENT 2\n" + b
+        for data in (eigen, prefix + eigen):
+            self.assertEqual(member_fea.parse(data, 12, "eigen"), 12.3)
+        for data in (a + b, numbered):
+            self.assertEqual(member_fea.parse(data, 12, "tip"), [-0.1, 0.2, 0.4])
+        for data in (
+            prefix + b,
+            numbered.replace("INCREMENT 2", "INCREMENT 3"),
+            numbered.replace("INCREMENT 1", "INCREMENT 2"),
+            numbered.replace("S T E P       1", "S T E P 2"),
+            numbered.replace("INCREMENT 2", ""),
+            prefix + prefix + a + b,
+        ):
+            with self.assertRaises(ValueError):
+                member_fea.parse(data, 12, "tip")
+
     def test_reject_partial_or_ambiguous_solver_data(self):
         head = "displacements (vx,vy,vz) for set TIP and time "
         for text in (
