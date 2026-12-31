@@ -174,6 +174,14 @@ def resolve(obj, env, target=""):
                 ]
                 for row in obj
             ]
+        if target == "curve_MPa_cycles":
+            return [
+                [
+                    resolve(value, env, "amplitude_MPa" if i == 0 else "life_ratio")
+                    for i, value in enumerate(row)
+                ]
+                for row in obj
+            ]
         if target == "forces_s_N":
             return [
                 [

@@ -37,6 +37,7 @@ assets/cases/design-guide.json
 assets/cases/design-isolator.json
 assets/cases/design-link.json
 assets/cases/design-linkage.json
+assets/cases/design-member.json
 assets/cases/design-mount.json
 assets/cases/design-panel.json
 assets/cases/design-pattern.json
@@ -117,6 +118,7 @@ references/inspection.md
 references/machine-studies.md
 references/manufacturing.md
 references/mechanisms.md
+references/member.md
 references/model-integrity.md
 references/operations.md
 references/plc.md
@@ -183,6 +185,8 @@ scripts/lattice.py
 scripts/lifecycle.py
 scripts/loadpath.py
 scripts/machine.py
+scripts/member.py
+scripts/member_fea.py
 scripts/mesh.py
 scripts/mill.py
 scripts/modal.py

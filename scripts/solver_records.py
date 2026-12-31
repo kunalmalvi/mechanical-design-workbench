@@ -11,6 +11,13 @@ TABLES = {
     "dynamics": ["response.csv", "integration.csv", "peaks.csv", "frequency.csv"],
     "servo": ["frequency.csv", "response.csv"],
     "stepped_beam": ["refinement.csv"],
+    "member": [
+        "member_checks.csv",
+        "member_states.csv",
+        "corner_damage.csv",
+        "member_cycles.csv",
+        "member_fea.csv",
+    ],
     "stack": [],
     "process": ["cycle.csv", "passes.csv", "segments.csv"],
     "wireline": ["transitions.csv", "schedule.csv"],
@@ -83,5 +90,15 @@ def verify(solver, params, result, folder):
         expected = module.compute(params, evidence)
     expected = json.loads(json.dumps(expected, allow_nan=False, default=lambda v: v.tolist()))
     check(exact(expected, result), solver + " replay mismatch before checks.csv")
+    if solver == "member":
+        from member_fea import files
+
+        required = files(params["fea"]["elements"]) if "member_fea.csv" in evidence.seen else []
+        native = {
+            p.name
+            for p in folder.iterdir()
+            if p.name.startswith(("member_solver.", "tip_", "eigen_"))
+        }
+        check(native == set(required), "unexpected or missing member solver records")
     for extra in set(TABLES[solver]) - evidence.seen:
         check(not (folder / extra).exists(), f"unexpected solver evidence {extra}")

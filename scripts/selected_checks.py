@@ -34,7 +34,12 @@ def artifacts(case, trial):
             if spec["solver"] not in METHODS:
                 continue
             for load_id in case["loads"]:
-                for leaf in ["output.json", *METHODS[spec["solver"]]]:
+                extra = []
+                if spec["solver"] == "member" and "fea" in spec["case"]:
+                    from member_fea import files as native_files
+
+                    extra = native_files(spec["case"]["fea"]["elements"])
+                for leaf in ["output.json", *METHODS[spec["solver"]], *extra]:
                     path = trial / phase / load_id / spec["id"] / leaf
                     if path.is_file():
                         key = " / ".join((phase, load_id, spec["id"], leaf))

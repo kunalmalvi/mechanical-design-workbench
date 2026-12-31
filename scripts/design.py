@@ -50,6 +50,7 @@ STUDY = {
     "twin",
     "robot",
     "stepped_beam",
+    "member",
     "convergence",
 }
 GEOMETRY = {"articulation", "modal", "solid", "sweep", "service", "plate"}
@@ -197,6 +198,13 @@ def analysis_inputs(a, env, geometry):
                     expected = a["case"]["currency"] + ("/h" if key == "rate_per_h" else "")
                     check(unit(item[key]["unit"]) == unit(expected), "wrong route cost unit")
     params = resolve(a["case"], env)
+    if solver == "member":
+        from member import bind as bind_member, metrics
+
+        for path in [v[0] for v in a["read"].values()] + list(a.get("capacities", {})):
+            check(path in metrics(params), "use a top-level member decision metric")
+        if "occurrence" in params:
+            return bind_member(params, geometry)
     if solver == "loadpath":
         from mounts import bind as bind_mounts
 
@@ -533,8 +541,10 @@ def validate(c):
             acceptance.validate_capacity(a)
             name(unique(a["id"], seen))
             check(a["solver"] in STUDY | GEOMETRY, "unregistered adapter")
-            if a["solver"] in GEOMETRY or (
-                a["solver"] == "convergence" and a["case"]["solver"] == "solid"
+            if (
+                a["solver"] in GEOMETRY
+                or (a["solver"] == "member" and "occurrence" in a["case"])
+                or (a["solver"] == "convergence" and a["case"]["solver"] == "solid")
             ):
                 check(
                     phase == "validation" and "assembly" in c,

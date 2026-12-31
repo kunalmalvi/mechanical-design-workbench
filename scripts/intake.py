@@ -39,8 +39,8 @@ ROUTES = [
     ),
     (
         "structure",
-        r"stress|strain|deflect\w*|force|load|strength|bending|beam|fea|stiffness|buckl\w*",
-        ["stepped_beam", "solid"],
+        r"stress|strain|deflect\w*|force|load|strength|bending|beam|fea|stiffness|rainflow|fatigue|buckl\w*",
+        ["stepped_beam", "member", "solid"],
         "Load path, constraints, section, material and load envelope",
     ),
     (

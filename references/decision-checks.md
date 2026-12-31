@@ -134,6 +134,7 @@ The [admission policy](../scripts/acceptance.py) covers every study adapter. Nat
 | `wireline` | Feasible die schedule and failure count | Material history and interstand tension |
 | `cam` | Issues, pressure angle, undercut, contact and requested export flag | Profile interpolation, wear and compliance |
 | `joint` | Preload limits or contact reference and balance errors | Prying, fatigue and contact assumptions |
+| [`member`](member.md) | Factored stability, elastic domain, combined stress, requested fatigue and mesh comparisons | Clamp model, load sequence, notch data, shear fatigue and imperfections |
 | `stepped_beam` | Mode change between the two resolutions | Shear, overhang and support compliance |
 | `solid` | Force, moment, free residual and positive element volume | Stress limits, boundary choice and convergence |
 | `modal` | Positive first mode, eigen residual and orthogonality | Excitation bands and damping |

@@ -14,6 +14,7 @@ COUNTED = {
     "kinematics": "SOLVED_AT_STATIONS",
     "variation": "BOUNDED",
     "component": "CHECKED",
+    "member": "CHECKED",
     "route": "CHECKED",
     "transmission": None,
     "loadpath": None,
@@ -182,6 +183,7 @@ def verdict(kind, c, r):
         if kind in {
             "process",
             "component",
+            "member",
             "loadpath",
             "transmission",
             "route",
@@ -203,6 +205,10 @@ def verdict(kind, c, r):
                 reasons.extend(s["id"] for s in r["scenarios"] if not s["passed"])
             if not reasons:
                 reasons.append("solver check failed")
+    if kind == "member":
+        from member import validate_checks
+
+        validate_checks(c, r)
     if kind == "process":
         check(
             r.get("model") == c["model"] and isinstance(r.get("checks"), list),

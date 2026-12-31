@@ -166,6 +166,7 @@ def plan(workspace, study):
         or set(methods) & {"plc", "commission", "twin", "robot"}
         or any(
             (a["solver"] == "cam" and a["case"].get("export_step", True))
+            or (a["solver"] == "member" and "fea" in a["case"])
             or (a["solver"] == "joint" and a["case"].get("model") == "contact")
             for phase in ("screen", "validation")
             for a in case.get(phase, {}).get("analyses", [])

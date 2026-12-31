@@ -2,6 +2,32 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Check a member through its full duty
+
+A part can survive a single push and still wear out under repeated changes of direction. Which of five stock sections meets both requirements? The [study](../assets/cases/design-member.json) holds span and width fixed and minimizes volume. Its 50,000 repeats represent a finite, illustrative sequence. Read the [model and assumptions](../references/member.md) and use the engineering profile with CalculiX.
+
+```bash
+python scripts/machine.py preflight assets/cases/design-member.json
+python scripts/machine.py run assets/cases/design-member.json runs/member --details
+python scripts/machine.py verify assets/cases/design-member.json runs/member --sha256 DIGEST --details
+```
+
+Replace `DIGEST` with the saved manifest SHA-256 from the run. Open `report.html` in the output directory. Follow `candidates.csv` to the analysis under `search/ID/validation/duty/dutyCheck/`.
+
+| Depth | Peak calculated damage | What decided the outcome |
+| --- | ---: | --- |
+| 9 mm | Blocked | Factored buckling, rotation, elastic stress and yield checks failed. |
+| 10 mm | 2.753 | Yield margin and fatigue both failed. |
+| 11 mm | 0.939 | Fatigue exceeded the specified 0.32 limit. |
+| 12 mm | 0.409 | Static checks passed. Damage still exceeded the limit. |
+| 13 mm | 0.183 | First passing section on this grid, `D0005`. |
+
+Trace `YmZp` in `corner_damage.csv` and `member_cycles.csv`. Its nominal stress ranges from −66.98 to +58.43 MPa. Two other corners each have one residual half cycle below the first curve point. The example charges those cycles at 5 MPa. A project needs evidence for that assumption.
+
+At the selected depth the analytical model predicts 4.389 mm of lateral travel and 4,517 N of elastic buckling load. The 24-element CalculiX results differed by about 0.66% in the signed displacement vector and 0.37% in buckling load. The changes from 12 to 24 elements were 0.78% and 0.49%, respectively. Read both rows in `member_fea.csv`. Agreement there does not verify fatigue life or a local notch stress.
+
+**Try a stricter comparison.** In a separate exercise copy set `fea.max_change_ratio` to 0.001 and run in a new directory. Inspect `model-checks.csv` for unresolved comparisons. Investigate restraint, element type and further refinement before using that result. Keep the original comparison for reference.
+
 ## Choose a fastener for a reversing load
 
 Four kits fit the hole pattern. Will any keep the plates clamped through a repeated 1,500 N pull and a 1,000 N push? Use the engineering profile with the [study](../assets/cases/design-fastener.json) and [synthetic catalogue](../assets/cases/fastener-kits.json). Review the plan and keep the manifest digest from the run.

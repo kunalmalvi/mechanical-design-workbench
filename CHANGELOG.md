@@ -1,5 +1,12 @@
 # Change history
 
+## 6.18.0
+
+- Check axial force, bending about both axes, elastic buckling, slope and stress concentrations together for a rectangular cantilever. Use explicit dimensions or measure a generated STEP occurrence.
+- Follow each root corner through a finite load history. Record rainflow cycles, mean-stress corrections, low-amplitude assumptions and cumulative damage.
+- Compare signed tip motion and critical load with separate CalculiX solutions on successive meshes. Hold unresolved comparisons for review. Replay the saved inputs, outputs and tables without launching the solver.
+- Add 21 regression tests and a [five-section study](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.18.0/docs/recipes.md#check-a-member-through-its-full-duty). See the [model limits](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.18.0/references/member.md) and [migration guide](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.18.0/docs/release.md#upgrading-from-617).
+
 ## 6.17.0
 
 - Match each STEP-linked bolt across two absolute load states. Check guaranteed full thread engagement, runout, installation scatter, preload loss and the complete installed range.

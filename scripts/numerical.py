@@ -72,11 +72,17 @@ class Guard:
             self.record(key, "UNPROPAGATED_SOLVER_INPUT")
         if a["solver"] in ("dynamics", "convergence") and r["verification_failures"]:
             self.record(key, "NUMERICALLY_UNRESOLVED", detail=", ".join(r["failed"]))
+        if a["solver"] == "member" and r.get("fea_status") == "UNRESOLVED":
+            self.record(key, "NUMERICALLY_UNRESOLVED", detail=", ".join(r["failed"]))
         if a["solver"] == "variation":
             for response in r["responses"].values():
                 if response.get("classification") == "UNRESOLVED":
                     self.record(key + "." + response["id"], "UNRESOLVED_RANGE")
         errors = r.get("numerical_allowances", {})
+        if a["solver"] == "member" and "buckling_ratio" in errors:
+            self.compare(
+                key + ".buckling_ratio", 1 - r["buckling_ratio"], errors["buckling_ratio"], "1"
+            )
         for rating in ratings:
             path = rating["metric"]
             self.compare(key + "." + path, rating["margin"], errors.get(path), rating["unit"])

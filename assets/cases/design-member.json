@@ -1,0 +1,47 @@
+{
+  "machine":"Reversing cantilever study","revision":"01","component":"Arm","component_revision":"A",
+  "configuration":"Fixed root at minimum X, tip forces in global axes",
+  "basis":"Synthetic constant-section stock and load history for numerical regression. Concentration factors and fatigue data are illustrative. No hardware qualification.",
+  "parameters":{"depth":["mm",9,10,11,12,13]},
+  "constants":{"span":[600,"mm"],"width":[18,"mm"]},
+  "loads":{"duty":{"thrust":[1000,"N"],"side":[20,"N"],"vertical":[30,"N"]}},
+  "screen":{"requirements":[{"id":"stock","expr":"depth","op":"<=","limit":13,"unit":"mm"}]},
+  "objectives":[{"id":"volume","expr":"span*width*depth","unit":"mm3","sense":"min"}],
+  "assembly":{
+    "definitions":[{"id":"Bar","material":"Exercise steel","density_kg_m3":7850,"revision":"A","features":[
+      {"shape":"box","size_mm":[{"calc":"span","unit":"mm"},{"calc":"width","unit":"mm"},{"calc":"depth","unit":"mm"}]}
+    ]}],
+    "occurrences":[{"id":"Member","part":"Bar","color":"#497997"}],"mates":[]
+  },
+  "validation":{
+    "analyses":[{
+      "id":"dutyCheck","solver":"member",
+      "case":{
+        "occurrence":"Member",
+        "basis":"Fixed-free, slender, elastic. Concentrations at the root corners. Quasi-static global tip forces with axial compression.",
+        "E_MPa":200000,"proportional_MPa":210,"yield_MPa":270,"factor":1.5,
+        "Kt":1.4,"Kts":1.2,"max_slope_rad":0.06,
+        "history_N":[
+          [{"calc":"-thrust","unit":"N"},0,0],
+          [{"calc":"-thrust","unit":"N"},{"calc":"side","unit":"N"},{"calc":"-vertical","unit":"N"}],
+          [{"calc":"-thrust","unit":"N"},{"calc":"-side","unit":"N"},{"calc":"vertical","unit":"N"}],
+          [{"calc":"-thrust","unit":"N"},{"calc":"0.55*side","unit":"N"},{"calc":"-0.55*vertical","unit":"N"}],
+          [{"calc":"-thrust","unit":"N"},{"calc":"-0.3*side","unit":"N"},{"calc":"0.3*vertical","unit":"N"}],
+          [{"calc":"-thrust","unit":"N"},0,0]
+        ],
+        "fatigue":{
+          "basis":"Exercise fully reversed amplitudes, corrected smooth specimen curve before Kf. Finite recorded sequence. Assume life below 5 MPa is at least life at 5 MPa.",
+          "Kf":1.25,"ultimate_MPa":480,"repeats":50000,"damage_limit":0.32,"below_curve":"bound",
+          "curve_MPa_cycles":[[5,1000000000],[50,2000000],[100,100000],[200,10000],[400,500]]
+        },
+        "fea":{"elements":[12,24],"nu":0.3,"max_error_ratio":0.025,"max_change_ratio":0.02}
+      },
+      "read":{"travel":["max_lateral_mm","mm"],"damage":["max_damage","1"],"stability":["buckling_ratio","1"]}
+    }],
+    "requirements":[
+      {"id":"travelLimit","expr":"travel","op":"<=","limit":15,"unit":"mm"},
+      {"id":"damageLimit","expr":"damage","op":"<=","limit":0.32,"unit":"1"},
+      {"id":"elasticStability","expr":"stability","op":"<=","limit":1,"unit":"1"}
+    ]
+  }
+}

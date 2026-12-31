@@ -1,5 +1,7 @@
 # Analysis and verification
 
+For combined tip loads on a straight rectangular cantilever, see [Changing forces, fatigue and buckling](member.md). Check the support and load model before adapting the example.
+
 ## Plan the case
 
 Identify the engineering decision and output quantities first. Record geometry and material revision, units, boundary conditions, load paths, applicable regimes, governing equations, simplifications and acceptance criteria. Inspect mesh and boundary assignments visually. Verify a simple limiting case, then compare three mesh or time resolutions where feasible. Record degrees of freedom, quantity of interest, relative change against the finest result and cost. Treat convergence as quantity-specific. Residual convergence alone does not measure discretization error. Compare with independent evidence, repeat with important input bounds and show uncertainty.

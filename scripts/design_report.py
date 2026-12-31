@@ -150,6 +150,7 @@ def evidence_section(c, folder):
                 "kinematics",
                 "articulation",
                 "loadpath",
+                "member",
             ):
                 continue
             for key in c["loads"]:
@@ -183,6 +184,19 @@ def evidence_section(c, folder):
                         )
                         if r["exclusions"]:
                             body.append("<p>Excluded interfaces</p>" + table(r["exclusions"]))
+                if method == "member":
+                    root = f"search/{folder.name}/{phase}/{key}/{a['id']}"
+                    body.append(f"<p>{fmt(r['scope'])}</p>" + table(r["checks"]))
+                    body.append(f'<p><a href="{root}/member_states.csv">Signed load states</a></p>')
+                    if "corners" in r:
+                        body.append("<h4>Fatigue damage by root corner</h4>" + table(r["corners"]))
+                        body.append(
+                            f'<p><a href="{root}/member_cycles.csv">Rainflow cycles</a></p>'
+                        )
+                    if "fea_levels" in r:
+                        body.append(
+                            "<h4>CalculiX tip and buckling comparison</h4>" + table(r["fea_levels"])
+                        )
                 if method == "loadpath":
                     body.append(table(r["interfaces"]))
                     if r["sites"]:

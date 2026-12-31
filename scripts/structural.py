@@ -5,6 +5,22 @@ from caseio import run, fields, check, count, scalar, sha
 from dfx_common import output, txt, rows
 
 
+def stress_curve(data):
+    curve = [(scalar(x, 0), scalar(y, 0)) for x, y in rows(data)]
+    check(
+        len(curve) > 1 and all(x < b and y > d for (x, y), (b, d) in zip(curve, curve[1:])),
+        "sort by increasing amplitude, decreasing cycles",
+    )
+    return curve
+
+
+def stress_life(curve, a):
+    for (x, y), (u, v) in zip(curve, curve[1:]):
+        if x <= a <= u:
+            return y * (v / y) ** (math.log(a / x) / math.log(u / x))
+    raise ValueError(f"amplitude {a} MPa outside S-N evidence")
+
+
 def solve(c, out, base):
     """Select column, coupon, fatigue or field. Each model has a separate evidence boundary."""
     mode = c["model"]
@@ -52,18 +68,7 @@ def solve(c, out, base):
             max(s) < limit and (rep == 1 or s[0] == s[-1]),
             "check tensile limit and repeated block closure",
         )
-        curve = [(scalar(x, 0), scalar(y, 0)) for x, y in rows(c["curve_MPa_cycles"])]
-        check(
-            len(curve) > 1 and all(x < b and y > d for (x, y), (b, d) in zip(curve, curve[1:])),
-            "sort by increasing amplitude, decreasing cycles",
-        )
-
-        def life(a):
-            for (x, y), (u, v) in zip(curve, curve[1:]):
-                if x <= a <= u:
-                    return y * (v / y) ** (math.log(a / x) / math.log(u / x))
-            raise ValueError(f"amplitude {a} MPa outside S-N evidence")
-
+        curve = stress_curve(c["curve_MPa_cycles"])
         check(
             (len(s) - 1) * rep <= 2000000,
             "split long histories using a validated cycle carryover scheme",
@@ -74,7 +79,7 @@ def solve(c, out, base):
             if width == 0:
                 continue
             amplitude = width / 2 / (1 - max(mean, 0) / limit)
-            N = life(amplitude)
+            N = stress_life(curve, amplitude)
             cycles.append(
                 dict(
                     start=i,

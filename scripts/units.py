@@ -133,6 +133,8 @@ def unit_of(metric, result):
         "predicted_survival",
         "factor",
         "Kt",
+        "max_damage",
+        "damage_limit",
         "Kts",
         "Kf",
         "coefficient",
