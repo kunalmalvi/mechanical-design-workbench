@@ -14,6 +14,7 @@ from uuid import uuid4
 
 from caseio import atomic_publish, check, execute, load, sha
 from intake import brief
+import brief_map
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = ROOT / "assets/cases"
@@ -91,7 +92,7 @@ def inputs(folder):
             "input dependencies must be files inside the study folder",
         )
     check(
-        set(files) <= set(refs) | {"case.json", "handoff.json", "brief.txt"},
+        set(files) <= set(refs) | {"case.json", "handoff.json", "brief.txt", "brief-map.json"},
         "remove unreferenced input files before archiving",
     )
     return c, files
@@ -109,6 +110,12 @@ def seed(workspace, study, example):
     if cat:
         check(Path(cat).name == cat, "unsupported sample catalogue")
         shutil.copyfile(CASES / cat, folder / cat)
+    for suffix in ("txt", "json"):
+        example_path = ROOT / "assets/briefs" / (example + "." + suffix)
+        if example_path.is_file():
+            shutil.copyfile(
+                example_path, folder / ("brief.txt" if suffix == "txt" else "brief-map.json")
+            )
     return plan(workspace, study)
 
 
@@ -139,6 +146,10 @@ def plan(workspace, study):
         "use 1–5000 candidate/load combinations",
     )
     coverage = acceptance.coverage(case)
+    parsed, source_review = brief_map.review(case, src)
+    if source_review:
+        coverage["holds"].extend(source_review["holds"])
+    check(fingerprint(inventory(src)) == fingerprint(files), "inputs changed while planning")
     return dict(
         study=study,
         status="REVIEW_REQUIRED" if coverage["holds"] else "PLAN_FOR_REVIEW",
@@ -164,9 +175,22 @@ def plan(workspace, study):
             r for p in ("screen", "validation") for r in case.get(p, {}).get("requirements", [])
         ],
         objectives=case["objectives"],
-        brief=brief((src / "brief.txt").read_text(encoding="utf8"))
-        if "brief.txt" in files
-        else None,
+        brief=parsed,
+        source_review=source_review,
+    )
+
+
+def draft(workspace, study):
+    p = plan(workspace, study)
+    src = child(workspace, "inputs", study)
+    candidate = brief_map.proposal(load(src / "case.json"), p["source_review"])
+    check(fingerprint(inventory(src)) == p["input_sha256"], "inputs changed while drafting")
+    return dict(
+        status="DRAFT_FOR_REVIEW",
+        approved=False,
+        input_sha256=p["input_sha256"],
+        case=candidate,
+        source_review=p["source_review"],
     )
 
 
@@ -191,7 +215,7 @@ def solve(workspace, study, pin):
         source = snap / "case.json"
         execute(design.solve, source, dest / "study")
         receipt = runcheck.verify(source, dest / "study", details=True)
-        report = handoff.prepare(dest, receipt)
+        report = handoff.prepare(dest, receipt, source_review=selected["source_review"])
         check(
             fingerprint(inputs(src)[1]) == pin == fingerprint(inputs(snap)[1]),
             "inputs changed during study",
@@ -235,7 +259,22 @@ def inspect(workspace, study, run_id, pin=None):
         record["study"] == study and record["run_id"] == run_id,
         "record identity mismatch",
     )
-    _, files = inputs(root / "inputs")
+    case, files = inputs(root / "inputs")
+    _, review = brief_map.review(case, root / "inputs")
+    check(
+        bool(review) == (root / "review/source-review.json").is_file()
+        and bool(review) == ("source_status" in record["review"]),
+        "source review missing or unexpected",
+    )
+    if review:
+        from runcheck import exact
+
+        check(
+            not review["holds"]
+            and exact(load(root / "review/source-review.json"), review)
+            and record["review"].get("source_status") == review["status"],
+            "source review mismatch",
+        )
     check(record["input_sha256"] == fingerprint(files), "snapshot changed")
     verified = runcheck.verify(
         root / "inputs/case.json",
@@ -353,6 +392,7 @@ def main():
     for name, args in dict(
         seed=["example"],
         plan=[],
+        draft=[],
         solve=["input_sha256"],
         verify=["run_id", "record_sha256"],
         history=[],
@@ -374,6 +414,7 @@ def main():
             func = dict(
                 seed=seed,
                 plan=plan,
+                draft=draft,
                 solve=solve,
                 verify=inspect,
                 history=history,

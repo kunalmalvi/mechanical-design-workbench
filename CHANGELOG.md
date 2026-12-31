@@ -1,5 +1,12 @@
 # Change history
 
+## 6.15.0
+
+- Extract compound units, shared values, ranges, chart counts and operating conditions with exact source offsets. Flag unparsed numbers and uncertain wording.
+- Match a pinned brief to actual study fields. Stop mapped solves on stale sources, changed limits, incompatible units, incomplete axes and inconsistent values. Preview converted inputs in a read-only draft.
+- Rebuild source comparisons during workspace verification and show the evidence in the handoff. Unlinked briefs now trigger a handoff hold.
+- Add 26 regression tests and a [worked input comparison](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.15.0/docs/recipes.md#catch-a-transcription-error). See [migration guidance](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.15.0/docs/release.md#upgrading-from-614).
+
 ## 6.14.0
 
 - Locate transient extrema between samples, refine time integration and cross-check undamped free motion. Add linear harmonic response with modal refinement and singularity checks.

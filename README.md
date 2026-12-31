@@ -123,6 +123,7 @@ The lightest part might bend too far. The cheapest assembly might leave no room 
 
 | Question | Where to look in a local study |
 | --- | --- |
+| Did we simulate what was requested? | [Trace the original words to the solver inputs](docs/recipes.md#catch-a-transcription-error). Catch a missing option, a changed limit or a unit conversion error before a mapped study runs. |
 | What could the chart be hiding? | [Find peaks between recorded points](docs/recipes.md#catch-a-hidden-peak), investigate narrow resonances and see whether numerical error could change the choice. |
 | Can a whole range pass? | [Subdivide uncertain ranges](references/robust-design.md#refine-a-continuous-range). See whether every value fits, find an input that fails or identify where more work is needed. |
 | What if two small changes happen together? | [Test combinations](docs/recipes.md#when-two-small-changes-coincide). Find a limit that fails only when conditions coincide, then trace the decision to the inputs, geometry and measurements. |
@@ -227,6 +228,7 @@ These twenty exercises show how to ask different engineering questions. [Explore
 
 | Study | Engineering question | Profile |
 | --- | --- | --- |
+| [From brief to simulation](assets/briefs/sled.txt) | Do the [study inputs](assets/cases/design-sled.json) match the source after unit conversion? | Core |
 | [Peak detection](assets/cases/design-peak.json) | Does the full motion stay inside the limit between chart points? | Core |
 | [Combined operating conditions](assets/cases/design-robust.json) | Does the same option still qualify when independent changes happen together? | Core |
 | [Hydraulic cooling](assets/cases/design-cooling.json) | Does the heat entering the cooler match the hydraulic losses, and will a hotter room break the limit? | Core |

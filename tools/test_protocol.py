@@ -41,6 +41,12 @@ async def exercise(project):
     )
     path.write_text(json.dumps(study))
     uncertain = wb.plan(workspace, "uncertain")["input_sha256"]
+    wb.seed(workspace, "sled", "sled")
+    sled_file = workspace / "inputs/sled/case.json"
+    sled_case = json.loads(sled_file.read_text(encoding="utf-8"))
+    sled_case["screen"]["analyses"][0]["case"]["samples"] = 31
+    sled_file.write_text(json.dumps(sled_case), encoding="utf-8")
+    sled_pin = wb.plan(workspace, "sled")["input_sha256"]
     robust = wb.seed(workspace, "robust", "robust")["input_sha256"]
     for harness in ["codex", "claude", "cursor", "copilot"]:
         skill = Path(install(project, harness)["path"])
@@ -55,23 +61,18 @@ async def exercise(project):
                 "fault=" + fault,
                 "uncertain=" + uncertain,
                 "robust=" + robust,
+                "sled=" + sled_pin,
             ],
         )
         if harness == "codex":
             data = tomllib.loads(config_text)["mcp_servers"]
         else:
-            data = json.loads(config_text)[
-                "servers" if harness == "copilot" else "mcpServers"
-            ]
+            data = json.loads(config_text)["servers" if harness == "copilot" else "mcpServers"]
         detail = data["mechanical-design-workbench"]
-        server = StdioServerParameters(
-            command=detail["command"], args=detail["args"], cwd=project
-        )
+        server = StdioServerParameters(command=detail["command"], args=detail["args"], cwd=project)
         async with (
             stdio_client(server) as streams,
-            ClientSession(
-                *streams, read_timeout_seconds=timedelta(seconds=120)
-            ) as client,
+            ClientSession(*streams, read_timeout_seconds=timedelta(seconds=120)) as client,
         ):
             await client.initialize()
             tools = (await client.list_tools()).tools
@@ -84,9 +85,7 @@ async def exercise(project):
                 "study_history",
                 "compare_records",
             }
-            assert all(
-                t.inputSchema.get("type") == "object" and t.outputSchema for t in tools
-            )
+            assert all(t.inputSchema.get("type") == "object" and t.outputSchema for t in tools)
 
             async def call(tool, **values):
                 print(harness, tool, flush=True)
@@ -99,11 +98,22 @@ async def exercise(project):
                 "fault",
                 "held",
                 "robust",
+                "sled",
                 "uncertain",
             ]
-            assert (
-                await call("analyze_brief", text="Limit temperature to at most 76 °C")
-            )["approved"] is False
+            assert (await call("analyze_brief", text="Limit temperature to at most 76 °C"))[
+                "approved"
+            ] is False
+            text = "Compare 18 and 32 N/mm over 0.4 seconds."
+            extracted = await call("analyze_brief", text=text)
+            assert [v["canonical_unit"] for v in extracted["quantities"]] == ["N/mm", "N/mm", "s"]
+            assert extracted["quantities"][-1]["role"] == "duration"
+            linked = await call("plan_study", study="sled")
+            assert linked["authorized"] and linked["status"] == "REVIEW_REQUIRED"
+            assert linked["source_review"]["holds"][0]["code"] == "BRIEF_VALUE_MISMATCH"
+            if harness == "codex":
+                stopped = await call("run_study", study="sled", input_sha256=sled_pin)
+                assert not stopped["checked"] and not (workspace / "runs/sled").exists()
             plan = await call("plan_study", study="cooling")
             assert plan["input_sha256"] == digest and plan["authorized"]
             held_plan = await call("plan_study", study="held")
@@ -111,14 +121,11 @@ async def exercise(project):
             assert held_plan["coverage"]["holds"][0]["code"] == "REVERSED_DEMAND"
             if harness == "codex":
                 rejected = await call("run_study", study="held", input_sha256=held)
-                assert (
-                    rejected["status"] == "REVIEW_REQUIRED" and not rejected["checked"]
-                )
+                assert rejected["status"] == "REVIEW_REQUIRED" and not rejected["checked"]
                 assert not (workspace / "runs/held").exists()
                 disputed = await call("run_study", study="fault", input_sha256=fault)
                 assert (
-                    disputed["status"] == "MODEL_REVIEW_REQUIRED"
-                    and disputed["selected"] is None
+                    disputed["status"] == "MODEL_REVIEW_REQUIRED" and disputed["selected"] is None
                 )
                 evidence = await call(
                     "verify_record",
@@ -128,13 +135,8 @@ async def exercise(project):
                 )
                 assert evidence["review"]["integrity"]["failed"] == ["hotRoom"]
                 assert evidence["review"]["integrity"]["balances"] == 10
-                dispute = await call(
-                    "run_study", study="uncertain", input_sha256=uncertain
-                )
-                assert (
-                    dispute["status"] == "MODEL_REVIEW_REQUIRED"
-                    and dispute["selected"] is None
-                )
+                dispute = await call("run_study", study="uncertain", input_sha256=uncertain)
+                assert dispute["status"] == "MODEL_REVIEW_REQUIRED" and dispute["selected"] is None
                 verified = await call(
                     "verify_record",
                     study="uncertain",
@@ -142,9 +144,7 @@ async def exercise(project):
                     record_sha256=dispute["record_sha256"],
                 )
                 assert verified["review"]["integrity"]["ranking"]["rivals"] == ["D0004"]
-                assert verified["review"]["integrity"]["failed"] == [
-                    "AMBIGUOUS_RANKING"
-                ]
+                assert verified["review"]["integrity"]["failed"] == ["AMBIGUOUS_RANKING"]
                 grid = await call("plan_study", study="robust")
                 assert grid["coverage"]["robustness"]["candidate_loads"] == 40
                 chosen = await call("run_study", study="robust", input_sha256=robust)
@@ -161,9 +161,7 @@ async def exercise(project):
                     and stats["combined_failures"] == 1
                     and stats["screened"] == 40
                 )
-            bad = await client.call_tool(
-                "run_study", dict(study="cooling", input_sha256="f" * 64)
-            )
+            bad = await client.call_tool("run_study", dict(study="cooling", input_sha256="f" * 64))
             assert bad.isError
             if harness == "codex":
                 runs = []
@@ -181,16 +179,11 @@ async def exercise(project):
                         and receipt["selected"] == "D0003"
                         and not receipt["review"]["holds"]
                     )
-                assert (
-                    len((await call("study_history", study="cooling"))["records"]) == 2
-                )
+                assert len((await call("study_history", study="cooling"))["records"]) == 2
                 diff = await call(
                     "compare_records", study="cooling", prior=runs[0], current=runs[1]
                 )
-                assert (
-                    diff["case_changes"] == []
-                    and diff["metrics"][0]["delta_actual"] == 0
-                )
+                assert diff["case_changes"] == [] and diff["metrics"][0]["delta_actual"] == 0
             print(harness, "stdio passed", flush=True)
 
 

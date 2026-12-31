@@ -52,7 +52,7 @@ def quote_bom(bom, prices, out):
     )
 
 
-def prepare(root, run):
+def prepare(root, run, *, source_review=None):
     src = root / "inputs"
     case = load(src / "case.json")
     spec = load(src / "handoff.json") if (src / "handoff.json").is_file() else {}
@@ -69,6 +69,15 @@ def prepare(root, run):
         "Editable study": "inputs/case.json",
         "Solver manifest": "study/manifest.json",
     }
+    if source_review:
+        dump(out / "source-review.json", source_review)
+        links["Brief and input comparison"] = "review/source-review.json"
+        links["Original brief"] = "inputs/brief.txt"
+        result["source_status"] = source_review["status"]
+        if source_review["status"] == "UNLINKED":
+            holds.append("The brief has no field comparison. Check every input against its source.")
+        else:
+            links["Source map"] = "inputs/brief-map.json"
     links["Requirement sources and direction"] = "study/requirement-trace.csv"
     if run["requirement_probes"]["count"]:
         links["Local formula response"] = "study/requirement-probes.csv"
@@ -238,6 +247,34 @@ def prepare(root, run):
     )
     page += "<b>" + escape(result["state"]) + "</b><p>" + escape(case["basis"]) + "</p>"
     page += "".join("<p>" + escape(item) + "</p>" for item in holds)
+    if source_review:
+        page += (
+            "<h2>Source review</h2><p>"
+            + escape(source_review["status"])
+            + " · Unlinked numeric targets "
+            + str(len(source_review["unlinked_targets"]))
+            + ". Check omissions and remaining model assumptions separately.</p>"
+        )
+        page += table(
+            "Values from the brief",
+            [
+                {
+                    k: row.get(k, "")
+                    for k in (
+                        "id",
+                        "source",
+                        "unit",
+                        "target",
+                        "expected",
+                        "actual",
+                        "native_unit",
+                        "state",
+                        "reason",
+                    )
+                }
+                for row in source_review["rows"]
+            ],
+        )
     attention = run["requirement_probes"]["attention"]
     if attention:
         page += f"<p>{attention} local formula responses need review. Inspect slopes, domains and saturation in the response table.</p>"
@@ -292,6 +329,7 @@ def prepare(root, run):
     (root / "index.html").write_text(page, encoding="utf-8")
     return dict(
         state=result["state"],
+        **({"source_status": source_review["status"]} if source_review else {}),
         holds=holds,
         artifacts=links,
         requirement_probes=run["requirement_probes"],

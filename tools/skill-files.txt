@@ -1,6 +1,8 @@
 LICENSE
 SKILL.md
 agents/openai.yaml
+assets/briefs/sled.json
+assets/briefs/sled.txt
 assets/cases/align.json
 assets/cases/bar.json
 assets/cases/beam.json
@@ -38,6 +40,7 @@ assets/cases/design-panel.json
 assets/cases/design-pattern.json
 assets/cases/design-peak.json
 assets/cases/design-robust.json
+assets/cases/design-sled.json
 assets/cases/design-sources.json
 assets/cases/design-spring.json
 assets/cases/design-stand.json
@@ -86,6 +89,7 @@ assets/handoffs/linkage.json
 assets/handoffs/panel.json
 assets/handoffs/pattern.json
 assets/handoffs/robust.json
+assets/handoffs/sled.json
 assets/handoffs/spring.json
 assets/handoffs/swing.json
 assets/handoffs/thermal.json
@@ -128,6 +132,7 @@ scripts/assembly_records.py
 scripts/batch.py
 scripts/bending.py
 scripts/boundaries.py
+scripts/brief_map.py
 scripts/cad.py
 scripts/cam.py
 scripts/capability.py

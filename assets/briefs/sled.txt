@@ -1,0 +1,1 @@
+Compare the softest suitable spring for a 2 kg instrument sled. Start at x = 0 mm and v = 450 mm/s, with no damping or applied force. Compare rates 18 and 32 N/mm over 0.4 seconds. Keep absolute motion at most 4.4 mm. Record 11 chart samples.

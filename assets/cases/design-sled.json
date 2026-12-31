@@ -1,0 +1,106 @@
+{
+  "machine": "Instrument sled spring selection",
+  "revision": "01",
+  "component": "VB02",
+  "component_revision": "A",
+  "configuration": "comparison",
+  "basis": "Input mapping exercise. Linear free motion, negligible damping modeled as zero, no forcing. The integration residual threshold is a separate numerical check.",
+  "parameters": {
+    "stiffness": [
+      "N/m",
+      18000,
+      32000
+    ]
+  },
+  "constants": {},
+  "loads": {
+    "release": {
+      "mass": [
+        2,
+        "kg"
+      ]
+    }
+  },
+  "screen": {
+    "analyses": [
+      {
+        "id": "transient",
+        "solver": "dynamics",
+        "case": {
+          "M_kg": [
+            [
+              {
+                "calc": "mass",
+                "unit": "kg"
+              }
+            ]
+          ],
+          "K_N_m": [
+            [
+              {
+                "calc": "stiffness",
+                "unit": "N/m"
+              }
+            ]
+          ],
+          "C_Ns_m": [
+            [
+              0
+            ]
+          ],
+          "x0_m": [
+            0
+          ],
+          "v0_m_s": [
+            0.45
+          ],
+          "forces_s_N": [
+            [
+              0,
+              0
+            ],
+            [
+              0.4,
+              0
+            ]
+          ],
+          "samples": 11
+        },
+        "read": {
+          "motion": [
+            "max_abs_x_m.0",
+            "m"
+          ],
+          "error": [
+            "max_abs_energy_balance_J",
+            "J"
+          ]
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "travel",
+        "expr": "motion",
+        "unit": "mm",
+        "op": "<=",
+        "limit": 4.4
+      },
+      {
+        "id": "residual",
+        "expr": "error",
+        "unit": "J",
+        "op": "<=",
+        "limit": 1e-05
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "softest",
+      "expr": "stiffness",
+      "unit": "N/m",
+      "sense": "min"
+    }
+  ]
+}

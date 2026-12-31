@@ -58,7 +58,7 @@ Review paths before trusting the workspace. Settings contain machine-specific ab
 The setup output identifies the interpreter, skill directory and study workspace. In the target project, use the printed interpreter and skill paths for `PY` and `S`. With the default Codex layout in a POSIX shell, run the following commands.
 
 ```bash
-PY="$PWD/.workbench/python-core-6.14.0/bin/python"
+PY="$PWD/.workbench/python-core-6.15.0/bin/python"
 S="$PWD/.agents/skills/mechanical-design-workbench"
 cd .workbench/studies
 "$PY" "$S/scripts/workbench.py" seed cooling thermal
@@ -76,6 +76,8 @@ On Windows the virtual environment interpreter is `Scripts/python.exe`. Inspect 
 | `verify_record` | Integrity and model decision check against a supplied record digest |
 | `study_history` | Locally consistent runs and unverified entries |
 | `compare_records` | Input, parameter and matched metric differences for one study |
+
+For a [source-linked study](../references/workspace.md#check-a-brief-against-a-study) inspect `plan_study.brief` and `source_review`. Report the exact target and native values for each difference. The CLI `workbench.py draft STUDY` can propose values without touching inputs. The server exposes comparisons through the existing planning tool. A host-authorized digest still stops on a source hold. Never turn free text into host permissions.
 
 For studies with [joint variations](../references/robust-design.md#combine-operating-and-manufacturing-variations), compare `coverage.robustness.candidate_loads` with the approved budget and inspect `specification` in the plan. The top-level load list names base duties. Read `review.integrity.robustness` after a solve. Compare the nominal and combined screening decisions with the selected configuration, identify the governing point and report any unresolved coverage.
 

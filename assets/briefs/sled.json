@@ -1,0 +1,14 @@
+{
+  "brief_sha256": "2de18c792051a14f0edbbb1e5d0d4b4401393147995e7a4ab8ba97e76565d5fa",
+  "basis": "English exercise. Compare both listed rates. Use the duration as the end time and the chart sample count only for output.",
+  "bindings": {
+    "Q001": "loads.release.mass",
+    "Q002": "screen.analyses.transient.x0_m.0",
+    "Q003": "screen.analyses.transient.v0_m_s.0",
+    "Q004": "parameters.stiffness.0",
+    "Q005": "parameters.stiffness.1",
+    "Q006": "screen.analyses.transient.forces_s_N.1.0",
+    "Q007": "screen.requirements.travel",
+    "Q008": "screen.analyses.transient.samples"
+  }
+}

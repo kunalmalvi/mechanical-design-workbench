@@ -2,6 +2,21 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Catch a transcription error
+
+The [brief](../assets/briefs/sled.txt) specifies two spring rates in N/mm and release speed in mm/s. The solver works in N/m and m/s. Can a reviewer see exactly which numbers reached the calculation?
+
+```bash
+python scripts/workbench.py --workspace PROJECT seed sled sled
+python scripts/workbench.py --workspace PROJECT plan sled
+python scripts/workbench.py --workspace PROJECT solve sled INPUT_SHA256
+python scripts/workbench.py --workspace PROJECT verify sled RUN_ID RECORD_SHA256
+```
+
+Use an existing external directory for `PROJECT`. Substitute the reviewed digest and the two identifiers from the solve. Open the resulting review record. Eight mapped numbers include both spring rates, the duration and the requested chart resolution. The 18 N/mm option reaches 4.743416 mm, above the 4.4 mm limit. The 32 N/mm option reaches 3.557562 mm. Conservation of energy provides the independent check for the selected spring.
+
+Try changing `samples` in the working case from 11 to 31 and run `plan sled` again. Expect `BRIEF_VALUE_MISMATCH`. Run `python scripts/workbench.py --workspace PROJECT draft sled` and inspect the proposed `case`. The working file still says 31. Review and reconcile the discrepancy, then replan. The archived run remains verifiable. See [mapping instructions](../references/workspace.md#check-a-brief-against-a-study) for additional fields and limitations.
+
 ## Catch a hidden peak
 
 A chart can put every displayed point inside a limit while the mechanism exceeds it. Run the [free vibration exercise](../assets/cases/design-peak.json) with the core interpreter.
