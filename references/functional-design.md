@@ -7,6 +7,7 @@ Start with the decision. The examples in this guide use different models. Treat 
 | Where do the forces and moments go? | `loadpath` | Core | [Three connected interfaces](../assets/cases/loadpath.json) |
 | Which combination carries every declared load? | `transmission` | Core | [Drive study](../assets/cases/design-drive.json) and [catalogue](../assets/cases/stage-catalog.json) |
 | Can the actual mounting pattern carry load and admit tools? | `assembly.mounts` and `loadpath` | Engineering | [Through bolts](../assets/cases/design-mount.json) and [exercise kits](../assets/cases/mount-kits.json) |
+| Which shaft size meets fatigue, key transfer, bearing life and speed limits? | [Rotating shaft](rotor.md) | Core with dimensions, engineering with CAD | [Keyed drive](../assets/cases/design-rotor.json) |
 | Can a cantilever carry changing forces without excessive damage or loss of stability? | [Member checks](member.md) | Core for direct dimensions, engineering for STEP or CalculiX | [Five stock sections](../assets/cases/design-member.json) |
 | Can a joint stay closed and resist slip when the load reverses? | [Paired joint checks](preloaded-joints.md) | Engineering | [Fastener selection](../assets/cases/design-fastener.json) and [kits](../assets/cases/fastener-kits.json) |
 | Does the exported part meet the process rules? | `plate` | Engineering | [Service study](../assets/cases/design-access.json), validation step `process` |

@@ -186,6 +186,9 @@ def verify_interfaces(folder, model, cad, *, allow_rejected=False):
 
     model, plans = mounts.expand(model)
     check(exact(plans, cad.get("mounts", {})), "mount specification mismatch")
+    from rotor_profile import records as rotor_records
+
+    check(exact(rotor_records(model, cad), cad.get("rotors", {})), "rotor profile mismatch")
     expected = model["mates"]
     check(isinstance(expected, list), "missing mate list")
     ids = set()
@@ -525,6 +528,17 @@ def decision(folder, case, result, details=None, *, source_dir=None):
         details.update(summarize(case, result, options, combined))
         if proof:
             details["analyses"] = proof
+            for phase in ("screen", "validation"):
+                for spec in case.get(phase, {}).get("analyses", []):
+                    if spec["solver"] != "rotor":
+                        continue
+                    for label in labels:
+                        data = load(trial / phase / label / spec["id"] / "output.json")
+                        from rotor import summary
+
+                        details.setdefault("rotors", []).append(
+                            dict(phase=phase, analysis=spec["id"], load=label, **summary(data))
+                        )
             for label in labels:
                 for spec in case.get("validation", {}).get("analyses", []):
                     if spec["solver"] == "loadpath" and "return_loads" in spec["case"]:

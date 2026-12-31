@@ -33,6 +33,10 @@ def primitive(f, files):
     op = f["shape"]
     from features import SPEC, solid
 
+    if op == "rotor":
+        from rotor_profile import solid as rotor_solid
+
+        return rotor_solid(f)
     if op in SPEC:
         s = solid(f)
         check(s.isValid() and s.Volume() > 0 and len(s.Solids()) == 1, "invalid feature geometry")
@@ -319,6 +323,11 @@ def generate(c, out, files):
             for k, v in materials.items()
         },
     )
+    from rotor_profile import records as rotor_records
+
+    rotors = rotor_records(c, cad)
+    if rotors:
+        cad["rotors"] = rotors
     reopened = verified["assembly"]
     check(isinstance(c["mates"], list), "mates must be a list")
     measurements = {"assembly": [], "parts": []}

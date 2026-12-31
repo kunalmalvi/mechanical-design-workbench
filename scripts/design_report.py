@@ -151,6 +151,7 @@ def evidence_section(c, folder):
                 "articulation",
                 "loadpath",
                 "member",
+                "rotor",
             ):
                 continue
             for key in c["loads"]:
@@ -184,6 +185,29 @@ def evidence_section(c, folder):
                         )
                         if r["exclusions"]:
                             body.append("<p>Excluded interfaces</p>" + table(r["exclusions"]))
+                if method == "rotor":
+                    from rotor import LIMITS
+
+                    root = f"search/{folder.name}/{phase}/{key}/{a['id']}"
+                    body.append(f"<p>{fmt(r['scope'])}</p>")
+                    body.append(table([{"check": k, "ratio": r[k]} for k in LIMITS]))
+                    body.append(
+                        "<h4>Governing shaft sections</h4>"
+                        + table(
+                            [
+                                {"limit": label, **r[label + "_site"]}
+                                for label in ("fatigue", "yield")
+                            ]
+                        )
+                    )
+                    body.append("<h4>Bearing reactions and basic life</h4>" + table(r["bearings"]))
+                    if r["keys"]:
+                        body.append("<h4>Key transfer</h4>" + table(r["keys"]))
+                    body.append("<h4>First bending critical speed</h4>" + table(r["refinement"]))
+                    body.append(
+                        f'<p><a href="{root}/rotor_sections.csv">All section checks</a> · '
+                        f'<a href="{root}/rotor_spans.csv">Moments and twist</a></p>'
+                    )
                 if method == "member":
                     root = f"search/{folder.name}/{phase}/{key}/{a['id']}"
                     body.append(f"<p>{fmt(r['scope'])}</p>" + table(r["checks"]))

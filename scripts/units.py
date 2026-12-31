@@ -132,6 +132,8 @@ def unit_of(metric, result):
         "constraint_rank",
         "predicted_survival",
         "factor",
+        "min_static_factor",
+        "critical_factor",
         "Kt",
         "max_damage",
         "damage_limit",

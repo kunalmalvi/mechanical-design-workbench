@@ -27,8 +27,8 @@ ROUTES = [
     ),
     (
         "supports",
-        r"shaft\w*|bearing\w*|load path\w*|mount\w*|reactions?|supports?|brackets?|free (?:couple|torque)|bolt group\w*|through[- ]bolts?|bolt patterns?|bolted plates?",
-        ["transmission", "loadpath"],
+        r"keyways?|keyseats?|rotors?|critical speeds?|shaft\w*|bearing\w*|load path\w*|mount\w*|reactions?|supports?|brackets?|free (?:couple|torque)|bolt group\w*|through[- ]bolts?|bolt patterns?|bolted plates?",
+        ["transmission", "rotor", "loadpath"],
         "Force and torque directions, bearing stations, load splits, ratings and mounting coordinates",
     ),
     (

@@ -43,6 +43,7 @@ assets/cases/design-panel.json
 assets/cases/design-pattern.json
 assets/cases/design-peak.json
 assets/cases/design-robust.json
+assets/cases/design-rotor.json
 assets/cases/design-sled.json
 assets/cases/design-sources.json
 assets/cases/design-spring.json
@@ -125,6 +126,7 @@ references/plc.md
 references/preloaded-joints.md
 references/project.md
 references/robust-design.md
+references/rotor.md
 references/systems.md
 references/toolchain.md
 references/verification.md
@@ -215,6 +217,9 @@ scripts/requirement_review.py
 scripts/review.py
 scripts/robot.py
 scripts/robustness.py
+scripts/rotor.py
+scripts/rotor_beam.py
+scripts/rotor_profile.py
 scripts/route.py
 scripts/runcheck.py
 scripts/selected_checks.py

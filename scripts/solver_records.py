@@ -11,6 +11,13 @@ TABLES = {
     "dynamics": ["response.csv", "integration.csv", "peaks.csv", "frequency.csv"],
     "servo": ["frequency.csv", "response.csv"],
     "stepped_beam": ["refinement.csv"],
+    "rotor": [
+        "rotor_spans.csv",
+        "rotor_sections.csv",
+        "rotor_keys.csv",
+        "rotor_bearings.csv",
+        "rotor_speed.csv",
+    ],
     "member": [
         "member_checks.csv",
         "member_states.csv",

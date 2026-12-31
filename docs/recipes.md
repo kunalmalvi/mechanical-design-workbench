@@ -2,6 +2,36 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Size a keyed shaft
+
+How much does a small load change matter when a shaft already passes its static strength check? This [study](../assets/cases/design-rotor.json) compares five body diameters on the same 20 mm bearing seats. It minimizes circular stock area. See the [shaft model](../references/rotor.md) for assumptions, equations and input fields.
+
+![Shaft profile and the change in keyway fatigue utilization under an increased side force](media/shaft-duty.svg)
+
+Use the engineering profile. Replace `DIGEST` with the manifest SHA-256 from the run.
+
+```bash
+python scripts/machine.py preflight assets/cases/design-rotor.json
+python scripts/machine.py run assets/cases/design-rotor.json runs/shaft --details
+python scripts/machine.py verify assets/cases/design-rotor.json runs/shaft --sha256 DIGEST --details
+```
+
+The input transmits 45 N·m at 6,000 rpm. The keyed hub carries 1,200 N in X and −450 N in Y. A further −320 N in Y acts beyond the right bearing. Keep these loads simultaneous. The required first bending speed is 7,800 rpm. Maximum radial travel is 0.26 mm.
+
+| Body | Fatigue utilization | Peak travel | First bending speed | Result |
+| --- | ---: | ---: | ---: | --- |
+| 24 mm | 155.66% | 0.498 mm | 7,144 rpm | Fails fatigue, travel and speed separation |
+| 26 mm | 122.43% | 0.341 mm | 8,539 rpm | Fails fatigue and travel |
+| 28 mm | 98.02% | 0.242 mm | 10,010 rpm | First passing section, `D0003` |
+
+The 30 and 32 mm alternatives passed the stock screen. The nominal search stops at the first passing section, so neither larger shaft was validated in this run.
+
+Follow `details.rotors` to the governing section. At Z = 200 mm, the left side of the hub transfer carries 45,000 N·mm of torque. The right side carries zero. Both see the same bending moment of about 104,243 N·mm. The left side sets the fatigue limit. For an independent check, the reaction components at the right bearing are −600 N and +572.15 N. Their resultant of 829.07 N gives about 6,488 h of basic rating life under the example assumptions.
+
+Open `runs/shaft/report.html` and `search/D0003/assembly/viewer.html` inside the run. Compare `rotor_sections.csv` and `rotor_spans.csv` under `search/D0003/validation/running/rotation/`. Confirm which width and depth the slot actually removes in `assembly/parts/Shaft.step`.
+
+**Try a second duty.** Copy the case and change only `loads.running.side` to `[1260,"N"]`. Use a new output directory and receipt. The 28 mm option still meets travel at 0.253 mm but reaches 101.95% fatigue utilization. The first passing body is then 30 mm, at 82.89%. Use project-specific material, bearing and notch data before relying on a sizing decision.
+
 ## Check a member through its full duty
 
 A part can survive a single push and still wear out under repeated changes of direction. Which of five stock sections meets both requirements? The [study](../assets/cases/design-member.json) holds span and width fixed and minimizes volume. Its 50,000 repeats represent a finite, illustrative sequence. Read the [model and assumptions](../references/member.md) and use the engineering profile with CalculiX.

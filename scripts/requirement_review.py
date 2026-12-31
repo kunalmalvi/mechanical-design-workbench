@@ -387,7 +387,7 @@ class Review:
                 and (
                     a["solver"] in {"solid", "modal", "sweep", "service", "articulation", "plate"}
                     or (a["solver"] == "convergence" and a["case"].get("solver") == "solid")
-                    or (a["solver"] == "member" and "occurrence" in a["case"])
+                    or (a["solver"] in ("member", "rotor") and "occurrence" in a["case"])
                     or (a["solver"] == "loadpath" and "mounts" in self.c["assembly"])
                 )
             ):

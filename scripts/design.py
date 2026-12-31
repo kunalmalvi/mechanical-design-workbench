@@ -51,6 +51,7 @@ STUDY = {
     "robot",
     "stepped_beam",
     "member",
+    "rotor",
     "convergence",
 }
 GEOMETRY = {"articulation", "modal", "solid", "sweep", "service", "plate"}
@@ -198,6 +199,14 @@ def analysis_inputs(a, env, geometry):
                     expected = a["case"]["currency"] + ("/h" if key == "rate_per_h" else "")
                     check(unit(item[key]["unit"]) == unit(expected), "wrong route cost unit")
     params = resolve(a["case"], env)
+    if solver == "rotor":
+        from rotor import METRICS
+        from rotor_profile import bind as bind_rotor
+
+        for path in [v[0] for v in a["read"].values()] + list(a.get("capacities", {})):
+            check(path in METRICS, "use a top-level rotor decision metric")
+        if "occurrence" in params:
+            return bind_rotor(params, geometry)
     if solver == "member":
         from member import bind as bind_member, metrics
 
@@ -543,7 +552,7 @@ def validate(c):
             check(a["solver"] in STUDY | GEOMETRY, "unregistered adapter")
             if (
                 a["solver"] in GEOMETRY
-                or (a["solver"] == "member" and "occurrence" in a["case"])
+                or (a["solver"] in ("member", "rotor") and "occurrence" in a["case"])
                 or (a["solver"] == "convergence" and a["case"]["solver"] == "solid")
             ):
                 check(

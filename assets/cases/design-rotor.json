@@ -1,0 +1,58 @@
+{
+  "machine":"Keyed drive shaft","revision":"01","component":"Rotor","component_revision":"A",
+  "configuration":"Two radial bearings, two stationary force planes, steady transmitted torque",
+  "basis":"Synthetic regression study. Illustrative stock, bearing ratings and stress factors. All imposed radial forces are total point loads. No qualification of a real shaft.",
+  "parameters":{"body":["mm",24,26,28,30,32]},
+  "constants":{"seat":[20,"mm"]},
+  "loads":{"running":{"drive":[45,"Nm"],"side":[1200,"N"],"pull":[450,"N"],"speed":[6000,"rpm"]}},
+  "screen":{"requirements":[{"id":"stock","expr":"body","op":"<=","limit":32,"unit":"mm"}]},
+  "objectives":[{"id":"stockArea","expr":"body*body*pi/4","unit":"mm2","sense":"min"}],
+  "assembly":{
+    "definitions":[{"id":"Turned","material":"Example steel","density_kg_m3":7850,"revision":"A","features":[
+      {"shape":"rotor",
+       "sections":[
+         {"id":"Drive","length_mm":70,"diameter_mm":{"calc":"seat","unit":"mm"}},
+         {"id":"Middle","length_mm":260,"diameter_mm":{"calc":"body","unit":"mm"}},
+         {"id":"Tail","length_mm":70,"diameter_mm":{"calc":"seat","unit":"mm"}}
+       ],
+       "fillets":[{"id":"StepA","radius_mm":1.25},{"id":"StepB","radius_mm":1.25}],
+       "keyways":[{"id":"Hub","start_mm":178,"length_mm":44,"width_mm":8,"depth_mm":3}]
+      }
+    ]}],
+    "occurrences":[{"id":"Shaft","part":"Turned","color":"#527C9A"}],"mates":[]
+  },
+  "validation":{
+    "analyses":[{
+      "id":"rotation","solver":"rotor",
+      "case":{
+        "occurrence":"Shaft",
+        "basis":"Constant speed. Simultaneous loads at the hub and right overhang. Disk is inertial only. Ideal supports. Corrected endurance before notches.",
+        "E_MPa":205000,"G_MPa":79000,"endurance_MPa":165,"yield_MPa":360,"ultimate_MPa":540,"factor":1.6,
+        "min_life_h":5000,"min_static_factor":2,"critical_factor":1.3,"max_change_ratio":0.001,
+        "max_deflection_mm":0.26,"max_twist_rad":0.01,"rpm":{"calc":"speed","unit":"rpm"},
+        "bearings":[
+          {"id":"Left","basis":"Illustrative radial rating A","z_mm":35,"width_mm":14,"bore_mm":{"calc":"seat","unit":"mm"},"kind":"ball","dynamic_N":11000,"static_N":5400,"limiting_rpm":12500},
+          {"id":"Right","basis":"Illustrative radial rating B","z_mm":365,"width_mm":14,"bore_mm":{"calc":"seat","unit":"mm"},"kind":"ball","dynamic_N":11000,"static_N":5400,"limiting_rpm":12500}
+        ],
+        "loads":[
+          {"id":"Input","z_mm":0,"fx_N":0,"fy_N":0,"torque_Nm":{"calc":"drive","unit":"Nm"}},
+          {"id":"Mesh","z_mm":200,"fx_N":{"calc":"side","unit":"N"},"fy_N":{"calc":"-pull","unit":"N"},"torque_Nm":{"calc":"-drive","unit":"Nm"},"keyway":"Hub"},
+          {"id":"Overhang","z_mm":393,"fx_N":0,"fy_N":-320,"torque_Nm":0}
+        ],
+        "notches":{
+          "StepA":{"basis":"Exercise envelope over all steps","Kt":1.8,"Kf":1.55,"Kts":1.5},
+          "StepB":{"basis":"Exercise envelope over all steps","Kt":1.8,"Kf":1.55,"Kts":1.5},
+          "Hub":{"basis":"Illustrative gross section notch factors and flank capacities","Kt":2.15,"Kf":1.85,"Kts":2.1,"shear_limit_MPa":80,"contact_limit_MPa":180,"hub_contact_mm":2.8}
+        },
+        "disks":[{"id":"Gear","z_mm":200,"mass_kg":4}]
+      },
+      "read":{"life":["min_life_h","h"],"whirl":["first_critical_rpm","rpm"],"travel":["max_deflection_mm","mm"],"fatigue":["fatigue_ratio","1"]}
+    }],
+    "requirements":[
+      {"id":"bearingLife","expr":"life","op":">=","limit":5000,"unit":"h"},
+      {"id":"separation","expr":"whirl/speed","op":">=","limit":1.3,"unit":"1"},
+      {"id":"travelLimit","expr":"travel","op":"<=","limit":0.26,"unit":"mm"},
+      {"id":"shaftFatigue","expr":"fatigue","op":"<=","limit":1,"unit":"1"}
+    ]
+  }
+}

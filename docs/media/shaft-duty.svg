@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 376" width="1000" height="376" role="img" aria-labelledby="title desc">
+  <title id="title">How a small change in load alters the shaft selection</title>
+  <desc id="desc">The first passing shaft at 1,200 N has a 28 mm body and 20 mm ends. Supports at 35 and 365 mm span 330 mm. The hub at 200 mm governs fatigue. At 1,260 N this body exceeds its fatigue limit.</desc>
+  <defs>
+    <linearGradient id="metal" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#748eaa"/><stop offset=".3" stop-color="#f1f8ff"/><stop offset=".6" stop-color="#c5d4e2"/><stop offset="1" stop-color="#637c9b"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#294458" stroke-width=".6"/></pattern>
+  </defs>
+  <rect width="1000" height="376" rx="16" fill="#0b2233"/>
+  <rect width="1000" height="250" rx="16" fill="url(#grid)"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#f0f8ff" font-size="16">
+    <text x="36" y="38" fill="#70d7cc" font-weight="bold" letter-spacing="2" font-size="14">SHAFT STUDY   /   D0003</text>
+    <text x="964" y="38" text-anchor="end">6,000 rpm   ·   45 N·m   ·   400 mm overall</text>
+    <g text-anchor="middle">
+      <text x="137" y="87">Ø20 mm seat</text>
+      <text x="500" y="87" fill="#ffcd76" font-weight="bold">Hub keyway   ·   44 × 8 mm</text>
+      <text x="760" y="87">Ø28 mm body</text>
+      <path d="M137 99V137 M500 99V147 M760 99V130" stroke="#adc1d5" stroke-width="1.6"/>
+      <path d="M60 138H211.25 Q214 138 214 135.25V129.2H786V135.25 Q786 138 788.75 138H940V182H788.75 Q786 182 786 184.75V190.8H214V184.75 Q214 182 211.25 182H60Z" fill="url(#metal)" stroke="#ecf5fc"/>
+      <rect x="451.6" y="151.2" width="96.8" height="17.6" rx="8.8" fill="#102535" stroke="#ffcc76" stroke-width="3"/>
+      <path d="M42 160H958" stroke="#39576c" stroke-dasharray="18 6 3 6"/>
+      <path d="M137 183l-14 20h28Z M863 183l-14 20h28Z" fill="#70d7cc"/>
+      <path d="M137 210V237M137 223H414 M586 223H863M863 210V237" stroke="#70d7cc" stroke-width="1.6"/>
+      <text x="500" y="229" fill="#70d7cc">330 mm span</text>
+    </g>
+    <path d="M36 258H964" stroke="#416079"/>
+    <text x="36" y="292" fill="#b8cbdc">Fatigue utilization at the keyway</text>
+    <g font-size="19" font-weight="bold">
+      <text x="36" y="340">1,200 N</text><text x="147" y="340" fill="#70d7cc">98.02%</text>
+      <text x="340" y="340">1,260 N</text><text x="451" y="340" fill="#ffcd76">101.95%</text>
+    </g>
+    <text x="964" y="292" text-anchor="end" fill="#b8cbdc">At the higher side load</text>
+    <text x="964" y="340" text-anchor="end" font-size="19" font-weight="bold">30 mm is the first passing size</text>
+  </g>
+</svg>

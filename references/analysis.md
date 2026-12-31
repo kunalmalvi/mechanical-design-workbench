@@ -1,6 +1,6 @@
 # Analysis and verification
 
-For combined tip loads on a straight rectangular cantilever, see [Changing forces, fatigue and buckling](member.md). Check the support and load model before adapting the example.
+Use [rotating shafts](rotor.md) for stepped geometry, fixed-direction radial forces, steady torsion and first bending speed on two bearings. For combined tip loads on a straight rectangular cantilever, see [Changing forces, fatigue and buckling](member.md). Check the support and load model before adapting the example.
 
 ## Plan the case
 

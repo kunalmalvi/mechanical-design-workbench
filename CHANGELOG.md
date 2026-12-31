@@ -1,5 +1,12 @@
 # Change history
 
+## 6.19.0
+
+- Size stepped shafts on two radial bearings with overhangs, simultaneous forces and balanced steady torques. Generate shoulder fillets and closed keyways on the same profile used for analysis.
+- Check modified Goodman fatigue, elastic yield, key shear and contact, basic bearing life, peak lateral displacement and twist. Compare the first bending speed at three inertia resolutions.
+- Include both sides of each load and section change in the records. Surface the governing site, limiting bearing and speed allowance in the report and agent output.
+- Add 26 tests and a [worked sizing study](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.19.0/docs/recipes.md#size-a-keyed-shaft). Review the [model limits](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.19.0/references/rotor.md) and [migration steps](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.19.0/docs/release.md#upgrading-from-618).
+
 ## 6.18.0
 
 - Check axial force, bending about both axes, elastic buckling, slope and stress concentrations together for a rectangular cantilever. Use explicit dimensions or measure a generated STEP occurrence.
