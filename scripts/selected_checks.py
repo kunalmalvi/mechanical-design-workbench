@@ -14,7 +14,14 @@ METHODS = {
     "component": ["capacity.csv"],
     "convergence": ["refinement.csv", "trends.csv", "boundary_drift.csv"],
     "transmission": ["shafts.csv", "bearings.csv", "interfaces.csv", "bolt_sites.csv"],
-    "loadpath": ["interfaces.csv", "bolt_sites.csv"],
+    "loadpath": [
+        "interfaces.csv",
+        "bolt_sites.csv",
+        "return_interfaces.csv",
+        "return_bolt_sites.csv",
+        "joint_checks.csv",
+        "preload_windows.csv",
+    ],
     "plate": ["detail.pdf", "holes.csv", "rules.csv", "profile.dxf"],
     "service": ["sequence.csv", "segments.csv", "distances.csv"],
 }
@@ -236,6 +243,15 @@ def numerical(solver, params, r, folder):
     )
     check(same(expected, r), "load calculation replay mismatch")
     path = r
+    if solver == "loadpath":
+        import fasteners
+
+        for key in fasteners.TABLES:
+            file = folder / (key + ".csv")
+            if key in expected:
+                table(file, r[key])
+            else:
+                check(not file.exists(), "unexpected joint evidence")
     if solver == "transmission":
         table(
             folder / "shafts.csv",

@@ -7,6 +7,7 @@ Start with the decision. The examples in this guide use different models. Treat 
 | Where do the forces and moments go? | `loadpath` | Core | [Three connected interfaces](../assets/cases/loadpath.json) |
 | Which combination carries every declared load? | `transmission` | Core | [Drive study](../assets/cases/design-drive.json) and [catalogue](../assets/cases/stage-catalog.json) |
 | Can the actual mounting pattern carry load and admit tools? | `assembly.mounts` and `loadpath` | Engineering | [Through bolts](../assets/cases/design-mount.json) and [exercise kits](../assets/cases/mount-kits.json) |
+| Can a joint stay closed and resist slip when the load reverses? | [Paired joint checks](preloaded-joints.md) | Engineering | [Fastener selection](../assets/cases/design-fastener.json) and [kits](../assets/cases/fastener-kits.json) |
 | Does the exported part meet the process rules? | `plate` | Engineering | [Service study](../assets/cases/design-access.json), validation step `process` |
 | Can an operator withdraw a part or insert a tool along a specified route? | `service` | Engineering | [Service study](../assets/cases/design-access.json), validation step `withdraw` |
 
@@ -38,6 +39,8 @@ The plate is rigid and all sites have equal stiffness. Transfer the resultant to
 ## Generate a through-bolted interface
 
 Start with the [study](../assets/cases/design-mount.json) and [catalogue](../assets/cases/mount-kits.json) together. From an existing project directory, use `python "$S/scripts/workbench.py" --workspace . seed joint mount` to copy both. Replace the exercise data with reviewed dimensions, limits and sources. Retain surrounding parts even if they carry no load. Their position may determine whether the hardware can be installed.
+
+For each connection that must retain preload through reversal, add [paired force states and a joint specification](preloaded-joints.md). A mount without `joint` retains its original support checks.
 
 ### One pattern, three uses
 

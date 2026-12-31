@@ -257,7 +257,7 @@ def verify_interfaces(folder, model, cad, *, allow_rejected=False):
         check(not (folder / "tooling.csv").exists(), "unexpected cutter records")
     if plans:
         for facts in records.values():
-            mounts.check_positions(plans,facts)
+            mounts.check_positions(plans, facts)
         checks, access = mounts.assess(plans, cad["parts"], cad["mount_measurements"])
         for key, data in (("mount_checks", checks), ("access", access)):
             check(exact(cad[key], data), "mount evidence mismatch")
@@ -525,6 +525,14 @@ def decision(folder, case, result, details=None, *, source_dir=None):
         details.update(summarize(case, result, options, combined))
         if proof:
             details["analyses"] = proof
+            for label in labels:
+                for spec in case.get("validation", {}).get("analyses", []):
+                    if spec["solver"] == "loadpath" and "return_loads" in spec["case"]:
+                        data = load(trial / "validation" / label / spec["id"] / "output.json")
+                        details.setdefault("preload_windows", []).extend(
+                            dict(load=label, analysis=spec["id"], **w)
+                            for w in data["preload_windows"]
+                        )
         if "assembly" in case:
             details["assembly"]["interfaces"] = interfaces
             if "mounts" in case["assembly"]:

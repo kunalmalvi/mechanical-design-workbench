@@ -2,6 +2,29 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Choose a fastener for a reversing load
+
+Four kits fit the hole pattern. Will any keep the plates clamped through a repeated 1,500 N pull and a 1,000 N push? Use the engineering profile with the [study](../assets/cases/design-fastener.json) and [synthetic catalogue](../assets/cases/fastener-kits.json). Review the plan and keep the manifest digest from the run.
+
+```bash
+python scripts/machine.py preflight assets/cases/design-fastener.json
+python scripts/machine.py run assets/cases/design-fastener.json runs/fastener --details
+python scripts/machine.py verify assets/cases/design-fastener.json runs/fastener --sha256 DIGEST --details
+```
+
+Read `runs/fastener/report.html` and `candidates.csv`. The cheapest option is checked first.
+
+| Kit | Decision | What to inspect |
+| --- | --- | --- |
+| LateThread | Rejected before force analysis | The start of full threads is 1.5 mm beyond the worst-case seat. |
+| LowClamp | Rejected on slip | The pull requires 375 N of shear at each site. Two sites have only 326 N of friction capacity. Their fatigue results are blocked. |
+| LowEndurance | Rejected on fatigue | The 2,345 N lower bound exceeds the 985 N upper bound. Adjusting the preload alone cannot close that gap. |
+| Wide | Selected within the model | The 3,000–4,200 N installed band lies strictly inside 2,345–7,410 N. The nearest limit is 655 N away. |
+
+Check the selected bolt independently. The 24 mm offset gives a 36,000 N·mm moment on pull. With two bolts on each side separated by 50 mm, the site normal magnitude is 360 N. On return the same bolt sees 240 N in the opposite direction. At the opening side, 200 N loss and a load fraction of 0.25 leave `3000 − 200 − 0.75 × 360 = 2530 N` of clamp. Friction at 0.20 supplies 506 N against 375 N of shear. The maximum axial increment is 90 N. Five usable millimetres of thread at the illustrative 1,500 N/mm limit give `7500 − 90 = 7410 N`.
+
+Try changing `friction_min` to 0.14 in a new copy with the catalogue alongside it. Replan in a fresh directory. Check why even the fourth kit fails now. Review the [method and limits](../references/preloaded-joints.md) before adapting the inputs. These values do not specify a real fastener or tightening process.
+
 ## Fit the tool and carry the load
 
 Can you tighten all the bolts after installing the surrounding hardware? The [mounting study](../assets/cases/design-mount.json) compares two spacings and two [illustrative kits](../assets/cases/mount-kits.json). Use the engineering profile. Inspect the plan before running and retain the returned manifest digest for verification.

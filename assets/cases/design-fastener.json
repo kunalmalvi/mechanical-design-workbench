@@ -1,0 +1,75 @@
+{
+  "machine":"Reversing load joint study","revision":"01","component":"Clamp","component_revision":"A",
+  "configuration":"One slip-resistant interface under a repeated two-state load",
+  "basis":"Illustrative geometry and exercise limits only. Compare four kits at common loads. No commercial hardware or installation recommendation.",
+  "parameters":{},"constants":{"halfPitch":[25,"mm"]},
+  "catalog_file":"fastener-kits.json","catalog_issue":"cycle-A",
+  "choices":[{"id":"kit","allow":["LateThread","LowClamp","LowEndurance","Wide"],"basis":["exercise"]}],
+  "loads":{"workingCycle":{"pull":[1500,"N"],"push":[-1000,"N"]}},
+  "screen":{"requirements":[{"id":"width","expr":"2*halfPitch","unit":"mm","op":"<=","limit":55}]},
+  "objectives":[{"id":"kitCost","expr":"4*kit_price","unit":"USD","sense":"min"}],
+  "assembly":{
+    "definitions":[
+      {"id":"Upper","revision":"A","material":"Steel exercise","density_kg_m3":7850,"features":[{"shape":"box","size_mm":[90,64,6]}]},
+      {"id":"Lower","revision":"A","material":"Steel exercise","density_kg_m3":7850,"features":[{"shape":"box","size_mm":[100,70,10],"at_mm":[-50,-35,-10]}]},
+      {"id":"Crossbar","revision":"B","material":"Fixed obstacle","features":[{"shape":"box","size_mm":[12,80,10]}]}
+    ],
+    "occurrences":[
+      {"id":"Cap","part":"Upper","at_mm":[-45,-32,0],"color":"#4095B0","explode_mm":[0,0,15]},
+      {"id":"Base","part":"Lower","color":"#335274"},
+      {"id":"Stop","part":"Crossbar","at_mm":[-6,-40,22],"color":"#8E9EAC","explode_mm":[0,0,42]}
+    ],
+    "mates":[],
+    "mounts":[{
+      "id":"Clamp","upper":"Cap","lower":"Base",
+      "xy_mm":[
+        [{"calc":"-halfPitch","unit":"mm"},-15],[{"calc":"halfPitch","unit":"mm"},-15],
+        [{"calc":"-halfPitch","unit":"mm"},15],[{"calc":"halfPitch","unit":"mm"},15]
+      ],
+      "hardware":{
+        "source":"fastener-kits cycle-A, see selected source record","material":"Steel envelope","revision":"A",
+        "shaft_mm":{"calc":"kit_shaft","unit":"mm"},"bore_mm":{"calc":"kit_hole","unit":"mm"},
+        "head_af_mm":{"calc":"kit_flats","unit":"mm"},"nut_af_mm":{"calc":"kit_flats","unit":"mm"},
+        "head_height_mm":{"calc":"kit_head","unit":"mm"},"nut_height_mm":{"calc":"kit_nut","unit":"mm"},
+        "length_mm":{"calc":"kit_length","unit":"mm"}
+      },
+      "ratings":{
+        "basis":"Synthetic per-site combined limits for the backing structure",
+        "shear_limit_N":800,"tension_limit_N":1800,"compression_limit_N":1800
+      },
+      "joint":{
+        "basis":"Synthetic installed band, settled loss, single dry interface and corrected fatigue limits. No prying.",
+        "preload_range_N":[{"calc":"kit_lo","unit":"N"},{"calc":"kit_hi","unit":"N"}],
+        "loss_N":200,"bolt_stiffness_N_mm":100000,"member_stiffness_N_mm":300000,
+        "tensile_area_mm2":{"calc":"kit_area","unit":"mm2"},"proof_MPa":380,"ultimate_MPa":600,
+        "endurance_MPa":{"calc":"kit_endurance","unit":"MPa"},"fatigue_factor":1.2,"friction_min":0.2,
+        "thread":{
+          "basis":"Matched exercise pairs. Allowable stripping loads per effective mm include derating.",
+          "pitch_mm":{"calc":"kit_pitch","unit":"mm"},"start_mm":{"calc":"kit_start","unit":"mm"},
+          "tip_loss_mm":1,"entry_mm":0.5,"exit_mm":0.5,"min_turns":3,
+          "bolt_strip_N_mm":1500,"nut_strip_N_mm":1600
+        }
+      },
+      "limits":{
+        "shaft_pm_mm":0.04,"bore_pm_mm":0.05,"radial_shift_mm":0.10,"min_radial_gap_mm":0.10,"max_diametral_mm":1,
+        "min_edge_mm":6,"min_web_mm":8,"min_seat_mm":1,
+        "stack_pm_mm":0.5,"min_projection_mm":2,"max_projection_mm":5,
+        "drill_depth_mm":12,"head_tool_mm":20,"nut_tool_mm":20,"tool_allowance_mm":0.5
+      }
+    }]
+  },
+  "validation":{
+    "analyses":[{
+      "id":"support","solver":"loadpath","case":{
+        "nodes":[{"id":"Foundation","parent":null,"mount":"Clamp"}],
+        "loads":[{"id":"Pull","node":"Foundation","at_mm":[0,0,24],"force_N":[{"calc":"pull","unit":"N"},0,0],"couple_Nmm":[0,0,0]}],
+        "return_loads":[{"id":"Push","node":"Foundation","at_mm":[0,0,24],"force_N":[{"calc":"push","unit":"N"},0,0],"couple_Nmm":[0,0,0]}]
+      },
+      "read":{"peak":["peak_bolt_ratio","1"],"reserve":["minimum_preload_reserve_N","N"]}
+    }],
+    "requirements":[
+      {"id":"supportDemand","expr":"peak","unit":"1","op":"<=","limit":1},
+      {"id":"preloadReserve","expr":"reserve","unit":"N","op":">=","limit":50}
+    ]
+  }
+}

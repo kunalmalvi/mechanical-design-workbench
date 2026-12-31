@@ -87,9 +87,9 @@ ROUTES = [
     ),
     (
         "joints",
-        r"bolt\w*|preload|fastener\w*|joint\w*(?!\s+(?:yield|probability|distribution))",
+        r"bolt\w*|preload|fastener\w*|thread (?:engagement|stripping)|clamp (?:force|loss)|joint\w*(?!\s+(?:yield|probability|distribution))",
         ["joint", "loadpath"],
-        "Interface geometry, preload range, friction and external loads",
+        "Interface geometry, full thread lengths, installed preload, loss, friction, paired loads and fatigue basis",
     ),
     (
         "forming",

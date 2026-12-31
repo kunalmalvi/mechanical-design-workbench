@@ -23,6 +23,13 @@ def validate_bindings(case):
     expected = (
         {name(unique(x["id"], ids)) for x in rows(model["mounts"])} if "mounts" in model else set()
     )
+    paired = any("joint" in m for m in model.get("mounts", []))
+    if paired:
+        from fasteners import structure
+
+        for m in model["mounts"]:
+            if "joint" in m:
+                structure(m["joint"])
     paths = 0
     for phase in ("screen", "validation"):
         for a in case.get(phase, {}).get("analyses", []):
@@ -32,9 +39,13 @@ def validate_bindings(case):
             nodes = rows(path["nodes"])
             for node in nodes:
                 check(
-                    "occurrences" not in node.get("bolts", {}),
+                    not {"occurrences", "connection"}.intersection(node.get("bolts", {})),
                     "occurrences are assigned by mount binding",
                 )
+            check(
+                ("return_loads" in path) == (paired and phase == "validation"),
+                "joint checks require return_loads in validation only",
+            )
             bound = [x for x in nodes if "mount" in x]
             if phase == "screen" or not expected:
                 check(not bound, "mount needs the generated assembly in validation")
@@ -48,14 +59,18 @@ def validate_bindings(case):
                 "bind each assembly mount exactly once per validation loadpath",
             )
             parents = {x["id"]: x["parent"] for x in nodes}
-            reached = set()
-            for load in rows(path["loads"]):
-                key = load["node"]
-                while key is not None and key not in reached:
-                    reached.add(key)
-                    check(key in parents, "unknown loadpath node")
-                    key = parents[key]
-            check(all(x["id"] in reached for x in bound), "mount receives no applied load path")
+            for endpoint in ("loads", "return_loads") if paired else ("loads",):
+                reached = set()
+                for load in rows(path[endpoint]):
+                    key = load["node"]
+                    while key is not None and key not in reached:
+                        reached.add(key)
+                        check(key in parents, "unknown loadpath node")
+                        key = parents[key]
+                check(
+                    all(x["id"] in reached for x in bound),
+                    endpoint + " leaves a mount without an applied load path",
+                )
     check(not expected or paths, "mounts require validation loadpath")
 
 
@@ -73,6 +88,8 @@ def bind(params, geometry):
                 xy_mm=[s["xy_mm"] for s in sites],
                 occurrences=[s["bolt"] for s in sites],
             )
+            if "connection" in joint:
+                node["bolts"]["connection"] = joint["connection"]
     return params
 
 
@@ -164,7 +181,7 @@ def expand(model):
     seen = set()
     used = set()
     for m in mounts:
-        fields(m, "id upper lower xy_mm hardware ratings limits")
+        fields(m, "id upper lower xy_mm hardware ratings limits", "joint")
         key = name(unique(m["id"], seen))
         h, v, r = m["hardware"], m["limits"], m["ratings"]
         fields(r, "basis " + RATINGS)
@@ -252,6 +269,12 @@ def expand(model):
         plans[key] = dict(
             upper=upper, lower=lower, plane_mm=plane, hardware=h, ratings=r, limits=v, sites=sites
         )
+        if "joint" in m:
+            from fasteners import connection, validate
+
+            data = connection(plans[key], m["joint"])
+            validate(data)
+            plans[key]["connection"] = data
     return model, plans
 
 
@@ -291,6 +314,12 @@ def assess(plans, ids, observed):
         hole = (h["bore_mm"] + v["bore_pm_mm"]) / 2
         grip = j["upper"]["depth"] + j["lower"]["depth"]
         tip = h["length_mm"] - grip - h["nut_height_mm"]
+        thread = {}
+        thread_margins = {}
+        if "connection" in j:
+            from fasteners import engagement
+
+            thread, thread_margins = engagement(j["connection"])
         for s in j["sites"]:
             edge = s["edge_mm"] - shift
             margins = dict(
@@ -305,7 +334,9 @@ def assess(plans, ids, observed):
                 margins["web"] = s["pitch_mm"] - 2 * (hole + shift) - v["min_web_mm"]
             for side in ("head", "nut"):
                 margins[side + "_socket"] = v[side + "_tool_mm"] / 2 - h[side + "_af_mm"] / sqrt(3)
+            margins.update(thread_margins)
             record = dict(
+                **thread,
                 mount=key,
                 bolt=s["bolt"],
                 nut=s["nut"],
@@ -315,7 +346,13 @@ def assess(plans, ids, observed):
                 projection_mm=tip,
                 **{k + "_margin_mm": val for k, val in margins.items()},
             )
-            checks.append(limits(record, margins))
+            limits(record, margins)
+            # Fractional turns cannot be rounded up by dimensional matching tolerance.
+            for k, margin in thread_margins.items():
+                if margin < 0 and k not in record["failed"].split():
+                    record["passed"] = False
+                    record["failed"] = (record["failed"] + " " + k).strip()
+            checks.append(record)
     access = []
     fields(observed, "assembly parts")
     for source in ("assembly", "parts"):

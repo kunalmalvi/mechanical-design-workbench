@@ -210,6 +210,8 @@ def resolve(obj, env, target=""):
                 "nu": "1",
                 "relaxation": "1",
                 "lever_fraction": "1",
+                "friction_min": "1",
+                "fatigue_factor": "1",
                 "pressure_factor": "1",
                 "bite_mu": "1",
             }.get(target) or unit_of(target, {})

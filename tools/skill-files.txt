@@ -30,6 +30,7 @@ assets/cases/design-cam.json
 assets/cases/design-channel.json
 assets/cases/design-cooling.json
 assets/cases/design-drive.json
+assets/cases/design-fastener.json
 assets/cases/design-fit.json
 assets/cases/design-force.json
 assets/cases/design-guide.json
@@ -47,6 +48,7 @@ assets/cases/design-spring.json
 assets/cases/design-stand.json
 assets/cases/design-swing.json
 assets/cases/design-thermal.json
+assets/cases/fastener-kits.json
 assets/cases/fatigue.json
 assets/cases/fault.json
 assets/cases/field.json
@@ -118,6 +120,7 @@ references/mechanisms.md
 references/model-integrity.md
 references/operations.md
 references/plc.md
+references/preloaded-joints.md
 references/project.md
 references/robust-design.md
 references/systems.md
@@ -158,6 +161,7 @@ scripts/ecad.py
 scripts/engineering_math.py
 scripts/evidence.py
 scripts/external.py
+scripts/fasteners.py
 scripts/fault.py
 scripts/features.py
 scripts/firmware.py

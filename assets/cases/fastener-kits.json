@@ -1,0 +1,25 @@
+{
+  "issue":"cycle-A",
+  "items":[
+    {
+      "id":"LateThread","family":"ClampSet","manufacturer":"Exercise","mpn":"A1","basis":"exercise",
+      "source":"Synthetic kit A1. Full threads start beyond the seat.",
+      "data":{"price":[1,"USD"],"shaft":[6,"mm"],"hole":[6.6,"mm"],"flats":[10,"mm"],"head":[4,"mm"],"nut":[5,"mm"],"length":[24,"mm"],"start":[17,"mm"],"pitch":[1,"mm"],"area":[20,"mm2"],"lo":[2600,"N"],"hi":[3400,"N"],"endurance":[9,"MPa"]}
+    },
+    {
+      "id":"LowClamp","family":"ClampSet","manufacturer":"Exercise","mpn":"A2","basis":"exercise",
+      "source":"Synthetic kit A2. Low installation band.",
+      "data":{"price":[2,"USD"],"shaft":[6,"mm"],"hole":[6.6,"mm"],"flats":[10,"mm"],"head":[4,"mm"],"nut":[5,"mm"],"length":[24,"mm"],"start":[12,"mm"],"pitch":[1,"mm"],"area":[20,"mm2"],"lo":[2100,"N"],"hi":[3000,"N"],"endurance":[9,"MPa"]}
+    },
+    {
+      "id":"LowEndurance","family":"ClampSet","manufacturer":"Exercise","mpn":"A3","basis":"exercise",
+      "source":"Synthetic kit A3. Reduced corrected endurance.",
+      "data":{"price":[3,"USD"],"shaft":[6,"mm"],"hole":[6.6,"mm"],"flats":[10,"mm"],"head":[4,"mm"],"nut":[5,"mm"],"length":[24,"mm"],"start":[12,"mm"],"pitch":[1,"mm"],"area":[20,"mm2"],"lo":[2600,"N"],"hi":[3400,"N"],"endurance":[5,"MPa"]}
+    },
+    {
+      "id":"Wide","family":"ClampSet","manufacturer":"Exercise","mpn":"A4","basis":"exercise",
+      "source":"Synthetic kit A4. Larger tensile area and nut.",
+      "data":{"price":[4,"USD"],"shaft":[8,"mm"],"hole":[8.8,"mm"],"flats":[13,"mm"],"head":[5.3,"mm"],"nut":[6.5,"mm"],"length":[26,"mm"],"start":[12,"mm"],"pitch":[1.25,"mm"],"area":[36,"mm2"],"lo":[3000,"N"],"hi":[4200,"N"],"endurance":[9,"MPa"]}
+    }
+  ]
+}

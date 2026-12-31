@@ -187,6 +187,20 @@ def evidence_section(c, folder):
                     body.append(table(r["interfaces"]))
                     if r["sites"]:
                         body.append(table(r["sites"]))
+                    if "joint_checks" in r:
+                        body.append(
+                            "<h4>Return loads</h4>"
+                            + table(r["return_interfaces"])
+                            + table(r["return_bolt_sites"])
+                        )
+                        body.append(
+                            "<h4>Installed preload bounds</h4><p>The entire installed range must lie strictly inside both limits. A negative width means the model has no feasible preload. Recheck any proposed change against the full assembly.</p>"
+                            + table(r["preload_windows"])
+                        )
+                        body.append(
+                            "<h4>Joint checks by bolt</h4><p>Blank fatigue values indicate a failed prerequisite. The nominal elastic response then falls outside this model.</p>"
+                            + table(r["joint_checks"])
+                        )
                 if method == "variation":
                     body.append(table(list(r["responses"].values())))
                     if "samples" in r:

@@ -22,7 +22,12 @@ def balance(actual, expected, scale):
 
 def bolts(group, node, force, moment):
     """Transfer demand at a local origin to equal-stiffness sites in its XY plane."""
-    fields(group, "xy_mm shear_limit_N tension_limit_N compression_limit_N basis", "occurrences")
+    fields(
+        group,
+        "xy_mm shear_limit_N tension_limit_N compression_limit_N basis",
+        "occurrences connection",
+    )
+    check("connection" not in group or "occurrences" in group, "joint needs generated occurrences")
     txt(group["basis"])
     shear, tension, compression = (
         scalar(group[k + "_limit_N"], 0) for k in ("shear", "tension", "compression")
@@ -78,7 +83,7 @@ def bolts(group, node, force, moment):
     return result
 
 
-def trace(c, out):
+def state(c, out):
     fields(c, "nodes loads")
     ids = set()
     nodes = {}
@@ -161,6 +166,47 @@ def trace(c, out):
         verification_failures=len(failures),
         scope="Known load splits and rigid transfers only. Bolt sites are equal-stiffness signed supports in XY. Review joint opening, preload, prying, slip, fatigue and substrate separately.",
     )
+
+
+def trace(c, out):
+    paired = any("connection" in n.get("bolts", {}) for n in rows(c["nodes"]))
+    if not paired:
+        return state(c, out)
+    import fasteners
+
+    fields(c, "nodes loads return_loads")
+    first = state(dict(nodes=c["nodes"], loads=c["loads"]), out)
+    second = state(dict(nodes=c["nodes"], loads=c["return_loads"]), None)
+    checks, windows = fasteners.evaluate(c["nodes"], first["sites"], second["sites"])
+    first.update(
+        return_interfaces=second["interfaces"],
+        return_bolt_sites=second["sites"],
+        return_root_reaction_N=second["root_reaction_N"],
+        return_root_reaction_Nmm=second["root_reaction_Nmm"],
+        joint_checks=checks,
+        preload_windows=windows,
+        minimum_preload_reserve_N=min(w["reserve_N"] for w in windows),
+    )
+    reverse = second["peak_bolt_ratio"] > first["peak_bolt_ratio"]
+    first["critical_endpoint"] = "return_loads" if reverse else "loads"
+    if reverse:
+        first["peak_bolt_ratio"] = second["peak_bolt_ratio"]
+        first["critical_site"] = second["critical_site"]
+    first["failed"] = (
+        ["loads " + v for v in first["failed"]]
+        + ["return_loads " + v for v in second["failed"]]
+        + [r["occurrence"] + " " + r["failed"] for r in checks if not r["passed"]]
+    )
+    first["verification_failures"] = len(first["failed"])
+    first["scope"] = (
+        "Both endpoints use rigid equal-stiffness support groups. Only listed joint sites "
+        "include the preload, slip, thread and two-state axial fatigue checks. "
+        "Windows assume closed elastic contact. No prying, torque, fatigue life or post-slip prediction."
+    )
+    if out is not None:
+        for k in fasteners.TABLES:
+            output(out, k + ".csv", first[k])
+    return first
 
 
 def solve(c, out, base):

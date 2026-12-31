@@ -58,6 +58,8 @@ Follow the load from a gear tooth to the mounting bolts. Compare shaft sizes, be
 
 Place a bolt pattern once. The same coordinates drill both plates, position the hardware and carry the load. [See why two assemblies that fit still fail the socket check.](docs/recipes.md#fit-the-tool-and-carry-the-load)
 
+**Can tightening it more make things worse?** Too little preload can let the plates slip. Too much can leave too little margin for the next load reversal. [Find the range each bolt can tolerate](references/preloaded-joints.md) and see when the hardware itself needs to change.
+
 [Size a drive](docs/recipes.md#choose-components-for-a-drive) · [Load paths](references/functional-design.md) · [Search and verification](references/operations.md)
 
 </td><td valign="top">
@@ -240,6 +242,7 @@ These twenty exercises show how to ask different engineering questions. [Explore
 | [Spring travel](assets/cases/design-spring.json) | Does the design still work when dimensions and material stiffness vary together? | Core |
 | [Bearing replacement](assets/cases/design-bearing.json) | Do two parts of the same size meet the same speed, seal and clearance requirements? | Core |
 | [Removable brace](assets/cases/design-brace.json) | What is the cost per good part after machining, joining, assembly and scrap? | Core |
+| [Fastener selection](assets/cases/design-fastener.json) | What keeps the joint tight when a load reverses? [Compare the four kits](docs/recipes.md#choose-a-fastener-for-a-reversing-load) | Engineering |
 | [Bolted connection](assets/cases/design-mount.json) | Can the joint carry its load, and can you still get a socket onto every fastener? [Follow the four alternatives](docs/recipes.md#fit-the-tool-and-carry-the-load) | Engineering |
 | [Drive and mounts](assets/cases/design-drive.json) | Which shafts, bearings, gear width and bolt group carry both operating loads? | Core |
 | [Service opening](assets/cases/design-access.json) | Can the tool get in and the part come out through a machinable opening? | Engineering |

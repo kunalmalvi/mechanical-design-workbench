@@ -1,5 +1,12 @@
 # Change history
 
+## 6.17.0
+
+- Match each STEP-linked bolt across two absolute load states. Check guaranteed full thread engagement, runout, installation scatter, preload loss and the complete installed range.
+- Report separation, unloading, slip, proof and both thread stripping limits. Check corrected axial fatigue only when its joint assumptions hold. Identify the bolt governing each preload bound.
+- Replay the return reactions, joint checks and installed preload bounds for evaluated candidates. Distinguish mounts with paired checks from those using support limits alone.
+- Add 22 regression tests and a [reversing joint exercise](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.17.0/docs/recipes.md#choose-a-fastener-for-a-reversing-load). See [migration guidance](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.17.0/docs/release.md#upgrading-from-616).
+
 ## 6.16.0
 
 - Generate matched through holes, positioned hex-head bolts, nuts and bill-of-material quantities from a shared mounting pattern. Link the actual bolt IDs and coordinates to validation loads.

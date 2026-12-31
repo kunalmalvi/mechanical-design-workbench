@@ -105,6 +105,13 @@ RF
     )
 
 
+def load_fraction(kb, km):
+    """Elastic fraction of separating load taken by a centered bolt."""
+    kb, km = scalar(kb, 0), scalar(km, 0)
+    fraction = kb / (kb + km)
+    return scalar(fraction, 0, 1)
+
+
 def preload(c, evidence):
     keys = "bolt_stiffness_N_mm member_stiffness_N_mm proof_MPa tensile_area_mm2 max_load_N"
     fields(c, "model preload_range_N basis " + keys)
@@ -112,7 +119,7 @@ def preload(c, evidence):
     kb, km, proof, A, load = [scalar(c[v], 0) for v in keys.split()]
     lo, hi = [scalar(v, 0) for v in c["preload_range_N"]]
     check(lo <= hi, "preload range order")
-    C = kb / (km + kb)
+    C = load_fraction(kb, km)
     sep = lo / (1 - C)
     table = []
     for label, initial in (("low", lo), ("high", hi)):

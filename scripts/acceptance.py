@@ -96,7 +96,14 @@ def targets(a):
 def coverage(c):
     import robustness
 
-    return robustness.preflight(c, requirement_review.Review(c).analyze(targets))
+    report = robustness.preflight(c, requirement_review.Review(c).analyze(targets))
+    mounts = c.get("assembly", {}).get("mounts", [])
+    if mounts:
+        report["mounts"] = {
+            "paired_cycle": [m["id"] for m in mounts if "joint" in m],
+            "support_limits_only": [m["id"] for m in mounts if "joint" not in m],
+        }
+    return report
 
 
 def require_clear(c):
