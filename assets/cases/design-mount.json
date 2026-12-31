@@ -1,0 +1,63 @@
+{
+  "machine":"Mounting interface study","revision":"01","component":"Joint","component_revision":"A",
+  "configuration":"Two plates under a fixed crossbar",
+  "basis":"Synthetic through-bolt and socket envelopes with illustrative joint allowables. Compare size and spacing. No hardware approval.",
+  "parameters":{"halfPitch":["mm",15,25]},
+  "constants":{},
+  "catalog_file":"mount-kits.json","catalog_issue":"exercise-A",
+  "choices":[{"id":"kit","allow":["Light","Heavy"],"basis":["exercise"]}],
+  "loads":{"pull":{"force":[1000,"N"]},"returnStroke":{"force":[-600,"N"]}},
+  "screen":{"requirements":[{"id":"budget","expr":"2*halfPitch","unit":"mm","op":"<=","limit":55}]},
+  "objectives":[
+    {"id":"width","expr":"2*halfPitch","unit":"mm","sense":"min"},
+    {"id":"diameter","expr":"kit_shaft","unit":"mm","sense":"min"}
+  ],
+  "assembly":{
+    "definitions":[
+      {"id":"Upper","revision":"A","material":"Steel exercise","density_kg_m3":7850,"features":[{"shape":"box","size_mm":[90,64,6]}]},
+      {"id":"Lower","revision":"A","material":"Steel exercise","density_kg_m3":7850,"features":[{"shape":"box","size_mm":[100,70,10],"at_mm":[-50,-35,-10]}]},
+      {"id":"Crossbar","revision":"B","material":"Fixed obstacle","features":[{"shape":"box","size_mm":[12,80,10]}]}
+    ],
+    "occurrences":[
+      {"id":"Cap","part":"Upper","at_mm":[-45,-32,0],"color":"#4095B0","explode_mm":[0,0,15]},
+      {"id":"Base","part":"Lower","color":"#335274"},
+      {"id":"Stop","part":"Crossbar","at_mm":[-6,-40,22],"color":"#8E9EAC","explode_mm":[0,0,42]}
+    ],
+    "mates":[],
+    "mounts":[{
+      "id":"Clamp","upper":"Cap","lower":"Base",
+      "xy_mm":[
+        [{"calc":"-halfPitch","unit":"mm"},-15],[{"calc":"halfPitch","unit":"mm"},-15],
+        [{"calc":"-halfPitch","unit":"mm"},15],[{"calc":"halfPitch","unit":"mm"},15]
+      ],
+      "hardware":{
+        "source":"mount-kits exercise-A, shaft diameter identifies kit","material":"Steel envelope","revision":"A",
+        "shaft_mm":{"calc":"kit_shaft","unit":"mm"},"bore_mm":{"calc":"kit_hole","unit":"mm"},
+        "head_af_mm":{"calc":"kit_flats","unit":"mm"},"nut_af_mm":{"calc":"kit_flats","unit":"mm"},
+        "head_height_mm":{"calc":"kit_head","unit":"mm"},"nut_height_mm":{"calc":"kit_nut","unit":"mm"},
+        "length_mm":{"calc":"kit_length","unit":"mm"}
+      },
+      "ratings":{
+        "basis":"Exercise-A per-site linear interaction including support capacity",
+        "shear_limit_N":{"calc":"kit_shear","unit":"N"},
+        "tension_limit_N":{"calc":"kit_normal","unit":"N"},"compression_limit_N":{"calc":"kit_normal","unit":"N"}
+      },
+      "limits":{
+        "shaft_pm_mm":0.04,"bore_pm_mm":0.05,"radial_shift_mm":0.10,"min_radial_gap_mm":0.10,"max_diametral_mm":1,
+        "min_edge_mm":6,"min_web_mm":8,"min_seat_mm":1,
+        "stack_pm_mm":0.5,"min_projection_mm":2,"max_projection_mm":5,
+        "drill_depth_mm":12,"head_tool_mm":20,"nut_tool_mm":20,"tool_allowance_mm":0.5
+      }
+    }]
+  },
+  "validation":{
+    "analyses":[{
+      "id":"support","solver":"loadpath","case":{
+        "nodes":[{"id":"Foundation","parent":null,"mount":"Clamp"}],
+        "loads":[{"id":"Traction","node":"Foundation","at_mm":[0,0,20],"force_N":[{"calc":"force","unit":"N"},0,0],"couple_Nmm":[0,0,0]}]
+      },
+      "read":{"peak":["peak_bolt_ratio","1"]}
+    }],
+    "requirements":[{"id":"jointDemand","expr":"peak","unit":"1","op":"<=","limit":1}]
+  }
+}

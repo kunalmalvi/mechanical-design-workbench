@@ -27,13 +27,13 @@ ROUTES = [
     ),
     (
         "supports",
-        r"shaft\w*|bearing\w*|load path\w*|mount\w*|reactions?|supports?|brackets?|free (?:couple|torque)|bolt group\w*",
+        r"shaft\w*|bearing\w*|load path\w*|mount\w*|reactions?|supports?|brackets?|free (?:couple|torque)|bolt group\w*|through[- ]bolts?|bolt patterns?|bolted plates?",
         ["transmission", "loadpath"],
         "Force and torque directions, bearing stations, load splits, ratings and mounting coordinates",
     ),
     (
         "service",
-        r"maintenan\w*|disassembl\w*|remov\w*|tool access|assembl\w*|service\w*",
+        r"maintenan\w*|disassembl\w*|remov\w*|tool access|socket (?:access|clearance)|assembl\w*|service\w*",
         ["service", "plate"],
         "Positioned parts, datum, withdrawal order, tool envelopes, access limits and process rules",
     ),

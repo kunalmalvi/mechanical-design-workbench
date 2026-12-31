@@ -22,7 +22,7 @@ def balance(actual, expected, scale):
 
 def bolts(group, node, force, moment):
     """Transfer demand at a local origin to equal-stiffness sites in its XY plane."""
-    fields(group, "xy_mm shear_limit_N tension_limit_N compression_limit_N basis")
+    fields(group, "xy_mm shear_limit_N tension_limit_N compression_limit_N basis", "occurrences")
     txt(group["basis"])
     shear, tension, compression = (
         scalar(group[k + "_limit_N"], 0) for k in ("shear", "tension", "compression")
@@ -30,6 +30,13 @@ def bolts(group, node, force, moment):
     xy = np.array([vector(x, 2) for x in rows(group["xy_mm"])])
     n = len(xy)
     check(1 <= n <= 1000 and len(set(map(tuple, xy))) == n, "invalid or duplicate bolt coordinates")
+    if "occurrences" in group:
+        from engineering_math import name
+
+        ids = set()
+        check(len(rows(group["occurrences"])) == n, "one bolt occurrence per site")
+        for k in group["occurrences"]:
+            name(unique(k, ids))
     center = xy.mean(axis=0)
     r = xy - center
     m = moment - np.cross([*center, 0], force)
@@ -66,6 +73,8 @@ def bolts(group, node, force, moment):
                 passed=bool(use <= 1),
             )
         )
+        if "occurrences" in group:
+            result[-1]["occurrence"] = group["occurrences"][i - 1]
     return result
 
 

@@ -13,6 +13,7 @@ For a natural-language brief or a multi-file review, use [the workspace workflow
 - Check the evidence for rejections as well as the leading candidate. Report `integrity.failed_candidates`, `unreached` and `ranking.rivals`. Preserve the bounds and their sources. Never turn a disputed rejection into a recommendation.
 - For [linked briefs](references/workspace.md#check-a-brief-against-a-study) preserve strict limits and check shared units, operating conditions, unmatched numbers and omissions. Match the original text digest. Keep draft changes separate until reviewed and replan after editing.
 
+- For [through joints](references/functional-design.md#generate-a-through-bolted-interface), connect the exported hardware to the validation load tree. Check both tool corridors and trace the critical site to its signed reaction. Preserve the access failures for rejected alternatives.
 - For simulations review [numerical evidence](references/analysis.md#simulation-accuracy) and report the actual peak, estimated allowance and governing margin. Inspect unresolved conditions on rejected options before considering a replacement.
 
 - For [joint variations](references/robust-design.md#combine-operating-and-manufacturing-variations), review the grid and exclusions before solving. Report the original and varied screening leaders, the governing combination and any conditions that did not run. Report sample coverage separately from any interval proof.

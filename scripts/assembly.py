@@ -242,7 +242,32 @@ def flat(s, axis, folder):
     return record
 
 
+def tool_gaps(plans, parts):
+    """Continuous axial socket sweeps clear of both ends of the reopened assembly."""
+    from mounts import corridors
+
+    bounds = [metrics(p)["bounds_mm"] for p in parts.values()]
+    low = min(b[0][2] for b in bounds) - 1
+    high = max(b[1][2] for b in bounds) + 1
+    records = []
+    for probe, targets in corridors(plans, parts):
+        z = probe["seat_mm"]
+        start, end = (z, high) if probe["side"] == "head" else (low, z)
+        tool = cq.Solid.makeCylinder(probe["radius_mm"], end - start, (*probe["xy_mm"], start))
+        records.append(
+            dict(
+                bolt=probe["bolt"],
+                side=probe["side"],
+                gaps_mm={k: tool.distance(parts[k]) for k in targets},
+            )
+        )
+    return records
+
+
 def generate(c, out, files):
+    import mounts
+
+    c, plans = mounts.expand(c)
     fields(c, "definitions occurrences mates")
     definitions = {}
     solids = {}
@@ -317,6 +342,14 @@ def generate(c, out, files):
     cad["tooling"] = plan(c)
     if cad["tooling"]:
         output(out, "tooling.csv", cad["tooling"])
+    if plans:
+        for facts in measurements.values():
+            mounts.check_positions(plans,facts)
+        observed = {src: tool_gaps(plans, verified[src]) for src in ("assembly", "parts")}
+        checks, access = mounts.assess(plans, cad["parts"], observed)
+        cad.update(mounts=plans, mount_measurements=observed, mount_checks=checks, access=access)
+        output(out, "mount_checks.csv", checks)
+        output(out, "access.csv", access)
     failures = failure_count(cad, mates, part_mates)
     return dict(
         cad,

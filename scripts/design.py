@@ -197,6 +197,10 @@ def analysis_inputs(a, env, geometry):
                     expected = a["case"]["currency"] + ("/h" if key == "rate_per_h" else "")
                     check(unit(item[key]["unit"]) == unit(expected), "wrong route cost unit")
     params = resolve(a["case"], env)
+    if solver == "loadpath":
+        from mounts import bind as bind_mounts
+
+        return bind_mounts(params, geometry)
     require_parts = solver in GEOMETRY or (solver == "convergence" and params["solver"] == "solid")
     if require_parts:
         check(geometry is not None, "geometry-dependent solver must run after export")
@@ -542,6 +546,9 @@ def validate(c):
         name(unique(o["id"], ids))
         check(o["sense"] in ("min", "max"), "objective sense")
         unit(o["unit"])
+    from mounts import validate_bindings
+
+    validate_bindings(c)
     redesign.axes(c)
     model_integrity.validate(c)
     if "robustness" in c:
@@ -641,6 +648,16 @@ def explore(c, out, base, records):
                             if not v["passed"]
                         ]
                         + ["/".join(v["pair"]) for v in cad["interference_mm3"]]
+                        + [
+                            f"mount.{v['bolt']}({v['failed']})"
+                            for v in cad.get("mount_checks", [])
+                            if not v["passed"]
+                        ]
+                        + [
+                            f"access.{v['source']}.{v['bolt']}.{v['side']}({v['nearest']})"
+                            for v in cad.get("access", [])
+                            if not v["passed"]
+                        ]
                         + [
                             f"tooling.{row['part']}.{row['id']}"
                             for row in cad.get("tooling", [])

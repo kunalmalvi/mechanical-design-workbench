@@ -88,6 +88,7 @@ Examples exercise the same interface across unrelated domains.
 | [Spring](../assets/cases/design-spring.json) | Guided compression, stress and travel with uncertain dimensions and stiffness | Core |
 | [Brace](../assets/cases/design-brace.json) | Column stability, tool access, shrinkage, scrap and cost per good part | Core |
 | [Bearing substitution](../assets/cases/design-bearing.json) | Manufacturer records, fit envelope, clearance class, seals, speed and radial life | Core |
+| [Through bolts](../assets/cases/design-mount.json) | [Matched holes, load transfer, grip, manufacturing allowances and socket paths](functional-design.md#generate-a-through-bolted-interface) | Engineering |
 | [Supported drive](../assets/cases/design-drive.json) | Spur mesh, shaft and bearing selection, mounting reactions and site limits | Core |
 | [Service opening](../assets/cases/design-access.json) | Process rules on STEP, ordered disassembly and access for a tool | CadQuery, ezdxf, ReportLab |
 | [Guide and bush](../assets/cases/design-fit.json) | Fit corners, installed cylindrical surfaces, overlap and mass | CadQuery |

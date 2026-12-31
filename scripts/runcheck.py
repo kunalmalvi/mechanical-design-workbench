@@ -182,6 +182,10 @@ def verify_interfaces(folder, model, cad, *, allow_rejected=False):
     from assembly_records import articles_from_measurements, failure_count
     from engineering_math import name
 
+    import mounts
+
+    model, plans = mounts.expand(model)
+    check(exact(plans, cad.get("mounts", {})), "mount specification mismatch")
     expected = model["mates"]
     check(isinstance(expected, list), "missing mate list")
     ids = set()
@@ -251,6 +255,19 @@ def verify_interfaces(folder, model, cad, *, allow_rejected=False):
         table(folder / "tooling.csv", tooling)
     else:
         check(not (folder / "tooling.csv").exists(), "unexpected cutter records")
+    if plans:
+        for facts in records.values():
+            mounts.check_positions(plans,facts)
+        checks, access = mounts.assess(plans, cad["parts"], cad["mount_measurements"])
+        for key, data in (("mount_checks", checks), ("access", access)):
+            check(exact(cad[key], data), "mount evidence mismatch")
+            table(folder / (key + ".csv"), data)
+    else:
+        check(
+            not {"mount_measurements", "mount_checks", "access"}.intersection(cad)
+            and not any((folder / p).exists() for p in ("mount_checks.csv", "access.csv")),
+            "unexpected mount evidence",
+        )
     failures = failure_count(cad, cad["mates"], cad["part_mates"])
     check(
         exact(failures, cad["verification_failures"]) and (allow_rejected or not failures),
@@ -510,6 +527,9 @@ def decision(folder, case, result, details=None, *, source_dir=None):
             details["analyses"] = proof
         if "assembly" in case:
             details["assembly"]["interfaces"] = interfaces
+            if "mounts" in case["assembly"]:
+                for key in ("mount_checks", "access"):
+                    details["evidence"][key] = a["folder"] + "/assembly/" + key + ".csv"
             if interfaces:
                 for table in ("mates", "part_mates"):
                     details["evidence"][table] = a["folder"] + "/assembly/" + table + ".csv"

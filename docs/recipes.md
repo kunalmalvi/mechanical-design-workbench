@@ -2,6 +2,28 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Fit the tool and carry the load
+
+Can you tighten all the bolts after installing the surrounding hardware? The [mounting study](../assets/cases/design-mount.json) compares two spacings and two [illustrative kits](../assets/cases/mount-kits.json). Use the engineering profile. Inspect the plan before running and retain the returned manifest digest for verification.
+
+```bash
+python scripts/machine.py preflight assets/cases/design-mount.json
+python scripts/machine.py run assets/cases/design-mount.json runs/mount --details
+python scripts/machine.py verify assets/cases/design-mount.json runs/mount --sha256 DIGEST --details
+```
+
+Open `runs/mount/report.html`. Follow a bolt ID from the parts list to the tool clearance and the two sets of site forces.
+
+| Candidate | Spacing in X | Kit | What happened |
+| --- | --- | --- | --- |
+| D0001 and D0002 | 30 mm | Both | The installed solids clear. The fixed crossbar blocks the socket from above. Load validation is skipped. |
+| D0003 | 50 mm | Light | The socket fits. Demand reaches 1.45 times the illustrative combined limit. |
+| D0004 | 50 mm | Heavy | The largest demand ratio is about 0.756. The selected assembly has 11 solids. |
+
+Check the result by hand. From the 25 mm bolt coordinate subtract 6 mm of crossbar half width and 10.6 mm of inflated socket radius. That leaves **8.4 mm**. Under the 1,000 N pull, direct shear is 250 N per site. The 20 mm lever arm gives a 20,000 N·mm moment. With two sites on each side, each takes 200 N of signed normal demand in magnitude. The heavier kit gives `250/450 + 200/1000`.
+
+Try moving the crossbar under the base in a copy of the case. Replan and use a fresh folder. Identify which side now blocks access. See the [joint assumptions and limits](../references/functional-design.md#generate-a-through-bolted-interface) before adapting this study.
+
 ## Catch a transcription error
 
 The [brief](../assets/briefs/sled.txt) specifies two spring rates in N/mm and release speed in mm/s. The solver works in N/m and m/s. Can a reviewer see exactly which numbers reached the calculation?

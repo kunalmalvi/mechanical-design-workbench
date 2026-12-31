@@ -36,6 +36,7 @@ assets/cases/design-guide.json
 assets/cases/design-isolator.json
 assets/cases/design-link.json
 assets/cases/design-linkage.json
+assets/cases/design-mount.json
 assets/cases/design-panel.json
 assets/cases/design-pattern.json
 assets/cases/design-peak.json
@@ -59,6 +60,7 @@ assets/cases/locator_identity.json
 assets/cases/measurement.csv
 assets/cases/mill.json
 assets/cases/motion.json
+assets/cases/mount-kits.json
 assets/cases/multibody.json
 assets/cases/openfoam.json
 assets/cases/panel.json
@@ -182,6 +184,7 @@ scripts/mill.py
 scripts/modal.py
 scripts/model_integrity.py
 scripts/motion.py
+scripts/mounts.py
 scripts/multibody.py
 scripts/netlist.py
 scripts/numerical.py

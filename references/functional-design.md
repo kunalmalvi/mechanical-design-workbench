@@ -6,6 +6,7 @@ Start with the decision. The two examples in this guide use different models. Tr
 | --- | --- | --- | --- |
 | Where do the forces and moments go? | `loadpath` | Core | [Three connected interfaces](../assets/cases/loadpath.json) |
 | Which combination carries every declared load? | `transmission` | Core | [Drive study](../assets/cases/design-drive.json) and [catalogue](../assets/cases/stage-catalog.json) |
+| Can the actual mounting pattern carry load and admit tools? | `assembly.mounts` and `loadpath` | Engineering | [Through bolts](../assets/cases/design-mount.json) and [exercise kits](../assets/cases/mount-kits.json) |
 | Does the exported part meet the process rules? | `plate` | Engineering | [Service study](../assets/cases/design-access.json), validation step `process` |
 | Can an operator withdraw a part or insert a tool along a specified route? | `service` | Engineering | [Service study](../assets/cases/design-access.json), validation step `withdraw` |
 
@@ -33,6 +34,42 @@ Add `bolts` at any node. Enter `xy_mm` as site coordinates relative to that orig
 The plate is rigid and all sites have equal stiffness. Transfer the resultant to the site centroid. With centered site coordinates x and y, in-plane demand is the direct shear divided equally plus `Mz (−y, x) / Σ(x² + y²)`. For normal force, add `Fz/n` and solve `Σ(y N) = Mx`, `Σ(−x N) = My` for the minimum-norm bending component. This also handles patterns with nonzero product of inertia. A geometry unable to react the requested couple stops the calculation.
 
 `bolt_sites.csv` reports signed normal and shear demand. Utilization is shear divided by its limit plus absolute normal demand divided by the applicable tension or compression limit. A ratio above one rejects the option. Negative normal demand describes a compression support at that location. Review the actual clamped surfaces and their load path. This calculation assumes bilateral supports. It cannot establish preload, opening, frictional slip, thread or plate strength, prying, fatigue or tightening torque. Use the [joint models](machine-studies.md) where applicable.
+
+## Generate a through-bolted interface
+
+Start with the [study](../assets/cases/design-mount.json) and [catalogue](../assets/cases/mount-kits.json) together. Use `workbench.py --workspace PROJECT seed joint mount` to copy both. Replace the exercise data with reviewed dimensions, limits and sources. Retain surrounding parts even if they carry no load. Their position may determine whether the hardware can be installed.
+
+### One pattern, three uses
+
+1. In `assembly.mounts` give each group an `id` and absolute `xy_mm` site pairs in assembly coordinates. The `upper` and `lower` names refer to occurrences. Each must use its own unrotated, single box definition. Translations are allowed. The bottom of the upper blank touches the top of the lower blank. Model several joints with distinct pairs of blanks. Use separate explicit features for stepped stock, shared blanks, tapped holes, washers or tilted fasteners.
+2. The workbench cuts both blanks in their local frames. It adds `IDBolt1`, `IDNut1` and subsequent pairs in pattern order. The bolt head sits above the upper plate and the nut below the lower plate. It checks interference and locates each shank, both through bores and the nut bore in the reopened assembly and individual STEP files. Stock mass comes from drilled volume and density. Supply optional `bolt_kg` and `nut_kg` as sourced unit masses to include them. An unknown mass keeps the total open.
+3. Bind each group once in every validation `loadpath` tree using a node such as `{"id":"Support","parent":null,"mount":"Clamp"}`. The solver sets the node origin at X = Y = 0 on the contact plane. Site XY stays in the assembly frame. Use absolute XYZ for applied forces. An applied load must reach each mount directly or through its children. The generated coordinates and ratings replace manual node inputs. The solver checks equilibrium and emits the occurrence ID with each site force. A standalone CAD run does no load analysis.
+
+### Inputs and decisions
+
+Each group has a `hardware` object with `source`, `revision`, `material` and dimensions in mm. Use `shaft_mm` for smooth shank diameter, `bore_mm` for the plate hole diameter and `length_mm` for the under-head length. Supply `head_af_mm` and `nut_af_mm` across flats and both `head_height_mm` and `nut_height_mm`. The two hexes are regular prisms. The matching cylindrical nut and shank represent the nominal interface. No physical threads, thread runout or chamfers are modeled.
+
+Give `ratings` the signed support limits and `basis` from [fastener demand](#fastener-demand). Keep dimensions and ratings for each kit together in a revision-controlled catalogue. Document the allowable interaction, material, preload assumptions, support and load factors independently. Confirm that both directions of load are valid for the actual joint.
+
+Supply all `limits` in mm. Positive reserve is available margin. Each gate remains independent.
+
+| Check | Inputs and interpretation |
+| --- | --- |
+| Fit | `shaft_pm_mm` and `bore_pm_mm` are bilateral diameter half ranges. Half the smallest diametral clearance less measured offset and `radial_shift_mm` must cover `min_radial_gap_mm`. The largest diametral clearance must stay within `max_diametral_mm`. |
+| Stock | `min_edge_mm` is material remaining to the closest free edge of either plate. `min_web_mm` is material between neighboring bores. Subtract the maximum bore radius and the radial shift at each affected edge. `drill_depth_mm` is usable through-cut capacity per separate blank after breakthrough and setup allowances. |
+| Seating | Require room for the outer hex corners on both blanks. The smaller half width across flats less maximum bore radius and shift must cover `min_seat_mm`. Verify the actual bearing face, local stress, chamfers and burrs separately. |
+| Grip | Subtract both thicknesses and nut height from the under-head length. The resulting projection plus and minus the aggregate `stack_pm_mm` must stay within `min_projection_mm` and `max_projection_mm`. Include length, thickness and nut variation in that budget. |
+| Tool | `head_tool_mm` and `nut_tool_mm` are maximum **outside diameters** of full straight access envelopes. Check the required internal drive size, extension length and socket depth separately. Each tool must enclose its hex corners. Its radius increases by `tool_allowance_mm` and `radial_shift_mm`. |
+
+Use a conservative radial shift covering both bore location relative to stock and hardware relative to the bore. Include any additional relative motion of obstacles in the tool allowance. Recheck extremes with [combined variations](robust-design.md#combine-operating-and-manufacturing-variations) if needed. Flat stock provides a fixed seat. Holes crossing an edge, touching or intersecting each other are outside this model and stop generation. Screen impossible dimensions before CAD.
+
+### Read the evidence
+
+- `assembly/mount_checks.csv` gives grip, projection, signed stock and tool size margins. `mates.csv` and `part_mates.csv` retain the measured fit decisions. Compare them with the site IDs in `validation/LOAD/ANALYSIS/bolt_sites.csv`.
+- `assembly/access.csv` gives the closest obstacle and remaining gap for every side on each STEP representation. Each cylindrical tool sweeps continuously from its seat past the assembly bounds in +Z for the head and −Z for the nut. It excludes its own two blanks and fastener pair. All other solids including adjacent fasteners remain fixed. A blank gap means no other obstacle exists. Contact or separation at or below 0.0000001 mm fails the tool check.
+- `assembly/output.json` preserves the resolved plan and all obstacle distances. Core verification regenerates the pattern and decisions from the case and measurements, then repeats the site force calculation. Keep the independent manifest digest. Rerun the engineering profile for a fresh geometric measurement.
+
+The access model assumes a straight approach and a coaxial tool. It does not cover hand access, wrench swing, handling the blanks, tightened joint behavior or the full assembly sequence. Use `service` for other paths. Review preload, slip, prying, opening, thread engagement and strength, substrate capacity and fatigue before making a product decision.
 
 ## Size a supported drive
 

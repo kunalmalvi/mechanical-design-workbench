@@ -56,6 +56,8 @@ Explore force, vibration, temperature and flow. Compare predictions against hand
 
 Follow the load from a gear tooth to the mounting bolts. Compare shaft sizes, bearing ratings and costs across operating conditions. See which component limits each choice.
 
+Place a bolt pattern once. The same coordinates drill both plates, position the hardware and carry the load. [See why two assemblies that fit still fail the socket check.](docs/recipes.md#fit-the-tool-and-carry-the-load)
+
 [Size a drive](docs/recipes.md#choose-components-for-a-drive) · [Load paths](references/functional-design.md) · [Search and verification](references/operations.md)
 
 </td><td valign="top">
@@ -238,6 +240,7 @@ These twenty exercises show how to ask different engineering questions. [Explore
 | [Spring travel](assets/cases/design-spring.json) | Does the design still work when dimensions and material stiffness vary together? | Core |
 | [Bearing replacement](assets/cases/design-bearing.json) | Do two parts of the same size meet the same speed, seal and clearance requirements? | Core |
 | [Removable brace](assets/cases/design-brace.json) | What is the cost per good part after machining, joining, assembly and scrap? | Core |
+| [Bolted connection](assets/cases/design-mount.json) | Can the joint carry its load, and can you still get a socket onto every fastener? [Follow the four alternatives](docs/recipes.md#fit-the-tool-and-carry-the-load) | Engineering |
 | [Drive and mounts](assets/cases/design-drive.json) | Which shafts, bearings, gear width and bolt group carry both operating loads? | Core |
 | [Service opening](assets/cases/design-access.json) | Can the tool get in and the part come out through a machinable opening? | Engineering |
 | [Force and pump capacity](assets/cases/design-force.json) | [Which option can move the load](docs/recipes.md#check-force-and-pump-capacity) and still meet the power and flow limits? | Core |

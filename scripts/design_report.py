@@ -149,6 +149,7 @@ def evidence_section(c, folder):
                 "route",
                 "kinematics",
                 "articulation",
+                "loadpath",
             ):
                 continue
             for key in c["loads"]:
@@ -182,6 +183,10 @@ def evidence_section(c, folder):
                         )
                         if r["exclusions"]:
                             body.append("<p>Excluded interfaces</p>" + table(r["exclusions"]))
+                if method == "loadpath":
+                    body.append(table(r["interfaces"]))
+                    if r["sites"]:
+                        body.append(table(r["sites"]))
                 if method == "variation":
                     body.append(table(list(r["responses"].values())))
                     if "samples" in r:
@@ -258,7 +263,9 @@ def render(c, out, result, history, base, gates, probes, model_checks, robust=No
             html.append(table(tables["sensitivity.csv"][:20]))
     html.append("<h2>Model integrity</h2><p>" + fmt(integrity["state"].replace("_", " ")) + "</p>")
     if integrity["numerical_checks"]:
-        html.append(f"<p>Numerical checks {integrity['numerical_checks']} · Compare each estimated allowance with the magnitude of its margin after physical uncertainty. A possible change in the decision requires review.</p>")
+        html.append(
+            f"<p>Numerical checks {integrity['numerical_checks']} · Compare each estimated allowance with the magnitude of its margin after physical uncertainty. A possible change in the decision requires review.</p>"
+        )
     rank = integrity["ranking"]
     html.append(
         "<h3>Ranking under uncertainty</h3><p>" + fmt(rank["state"].replace("_", " ")) + "</p>"
@@ -505,6 +512,19 @@ def render(c, out, result, history, base, gates, probes, model_checks, robust=No
             ]
         if "viewer" in a:
             html += ["<h2>Assembly articles</h2>", table(read(folder / "assembly/articles.csv"))]
+            if (folder / "assembly/mount_checks.csv").exists():
+                html += [
+                    "<h2>Through bolts and tool access</h2>",
+                    "<p>Compare bolt IDs with the site forces. A positive residual is the shortest gap outside the inflated socket. A blank means there were no other obstacles. Smooth shanks and nuts represent envelopes only. Check threads, clamp behavior and the actual tool separately.</p>",
+                ]
+                for key, label in (
+                    ("mount_checks", "Stock, bearing land and projection"),
+                    ("access", "Axial socket clearance"),
+                ):
+                    html.append(
+                        f'<h3>{label}</h3><a href="{a["folder"]}/assembly/{key}.csv">Full measurements</a>'
+                    )
+                    html.append(table(read(folder / ("assembly/" + key + ".csv"))))
             if (folder / "assembly/tooling.csv").exists():
                 html += [
                     "<h2>Cutter width and reach</h2>",

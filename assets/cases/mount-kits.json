@@ -1,0 +1,15 @@
+{
+  "issue": "exercise-A",
+  "items": [
+    {
+      "id":"Light","family":"ThroughSet","manufacturer":"Exercise","mpn":"Illustrative 6","basis":"exercise",
+      "source":"Synthetic hardware envelopes for regression checks only. Limits include the joint.",
+      "data":{"shaft":[6,"mm"],"hole":[6.6,"mm"],"flats":[10,"mm"],"head":[4,"mm"],"nut":[5,"mm"],"length":[24,"mm"],"shear":[200,"N"],"normal":[1000,"N"]}
+    },
+    {
+      "id":"Heavy","family":"ThroughSet","manufacturer":"Exercise","mpn":"Illustrative 8","basis":"exercise",
+      "source":"Synthetic hardware envelopes for regression checks only. Limits include the joint.",
+      "data":{"shaft":[8,"mm"],"hole":[8.8,"mm"],"flats":[13,"mm"],"head":[5.3,"mm"],"nut":[6.5,"mm"],"length":[26,"mm"],"shear":[450,"N"],"normal":[1000,"N"]}
+    }
+  ]
+}

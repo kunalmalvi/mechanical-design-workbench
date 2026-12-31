@@ -1,5 +1,12 @@
 # Change history
 
+## 6.16.0
+
+- Generate matched through holes, positioned hex-head bolts, nuts and bill-of-material quantities from a shared mounting pattern. Link the actual bolt IDs and coordinates to validation loads.
+- Check seating, edge and web material, drill reach, tolerance and projection budgets. Measure straight socket access from both sides of the reopened assembly and the individual STEP files.
+- Replay pattern, fit, access and force decisions. Include the signed site loads, nearest obstacles and rejected configurations in the review evidence.
+- Add 11 regression tests and a [four-option mounting study](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.16.0/docs/recipes.md#fit-the-tool-and-carry-the-load). See [migration guidance](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.16.0/docs/release.md#upgrading-from-615).
+
 ## 6.15.0
 
 - Extract compound units, shared values, ranges, chart counts and operating conditions with exact source offsets. Flag unparsed numbers and uncertain wording.
