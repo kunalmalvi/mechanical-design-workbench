@@ -1,0 +1,106 @@
+{
+  "machine": "Free vibration peak check",
+  "revision": "01",
+  "component": "VB01",
+  "component_revision": "A",
+  "configuration": "comparison",
+  "basis": "Numerical exercise. Release a unit mass at 0.6 m/s. Select the softest spring that limits peak travel over the entire modeled interval.",
+  "parameters": {
+    "stiffness": [
+      "N/m",
+      10000,
+      40000
+    ]
+  },
+  "constants": {},
+  "loads": {
+    "release": {
+      "mass": [
+        1,
+        "kg"
+      ]
+    }
+  },
+  "screen": {
+    "analyses": [
+      {
+        "id": "transient",
+        "solver": "dynamics",
+        "case": {
+          "M_kg": [
+            [
+              {
+                "calc": "mass",
+                "unit": "kg"
+              }
+            ]
+          ],
+          "K_N_m": [
+            [
+              {
+                "calc": "stiffness",
+                "unit": "N/m"
+              }
+            ]
+          ],
+          "C_Ns_m": [
+            [
+              0
+            ]
+          ],
+          "x0_m": [
+            0
+          ],
+          "v0_m_s": [
+            0.6
+          ],
+          "forces_s_N": [
+            [
+              0,
+              0
+            ],
+            [
+              0.6283185307179586,
+              0
+            ]
+          ],
+          "samples": 301
+        },
+        "read": {
+          "motion": [
+            "max_abs_x_m.0",
+            "m"
+          ],
+          "error": [
+            "max_abs_energy_balance_J",
+            "J"
+          ]
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "travel",
+        "expr": "motion",
+        "unit": "mm",
+        "op": "<=",
+        "limit": 5.98
+      },
+      {
+        "id": "residual",
+        "expr": "error",
+        "unit": "J",
+        "op": "<=",
+        "limit": 1e-05
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "softest",
+      "expr": "stiffness",
+      "unit": "N/m",
+      "sense": "min"
+    }
+  ]
+}

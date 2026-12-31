@@ -12,6 +12,29 @@ Use this guide when a nominal calculation gives the wrong decision once loads, d
 
 Use the core interpreter for the numerical examples. Structural meshing needs the engineering profile. For a standalone analysis, save the resolved inputs as JSON and run `python "$S/scripts/variation.py" case.json new-output`. Substitute `component.py` or `route.py` as needed. Inspect `result.json` and `verification_failures`. Inside a design study, use `solver`, `case` and `read` as in the examples. The design engine rejects a failed analysis even if the particular metric read by the caller meets its limit.
 
+## Refine a continuous range
+
+Use `variation` to enclose a supported equation over a continuous input box. This complements the discrete design grid. Add `refinement` to the solver case when a broad interval may obscure the decision.
+
+```json
+{
+  "basis": "Fractional input between zero and one",
+  "inputs": {"x": {"unit": "1", "nominal": 0.1, "low": 0, "high": 1}},
+  "responses": [{"id": "response", "expr": "x*(1-x)", "unit": "1", "max": 0.26}],
+  "refinement": {"max_boxes": 255}
+}
+```
+
+The expression peaks at 0.25 inside the interval. A single interval evaluation gives an upper bound of 1 because the two occurrences of x are treated independently. The solver bisects only ambiguous boxes along a widest remaining normalized dimension. Read `classification` and `boxes` in `bounds.csv`.
+
+| Classification | Meaning |
+| --- | --- |
+| `BOUNDED` | All accepted leaves together cover the input box. Each enclosure fits the limits. |
+| `VIOLATION` | A checked input actually violates a limit. `witness` records exact fractions in the declared input and response units. |
+| `UNRESOLVED` | At least one enclosure still overlaps a limit. The design study withholds selection. |
+
+Change the limit to 0.249 to see a violating midpoint. Keep 0.26 and set `max_boxes` to 3 to exhaust the budget. The budget counts the root and both children per split, from 1 through 8191 per response, default 255 with an empty refinement object. The total requested budget cannot exceed 65,536. Omit the object to retain single-box screening. Sampling estimates remain separate. No inference extends to unmodeled correlations or arbitrary solver outputs.
+
 ## Combine operating and manufacturing variations
 
 Use a `robustness` study to answer a physical question such as “What if a warmer room coincides with degraded cooling?” Start with the [complete cooling case](../assets/cases/design-robust.json). Keep your base duties under `loads`. Add justified changes to the independent quantities that drive the model. The workbench includes the original inputs and every combination of the listed levels across factors and base loads. It applies all changes for a point before recalculating definitions, solver inputs, measured demands, ratings and objectives.
@@ -158,6 +181,8 @@ Work backwards from the required good quantity. Divide demand by each stage yiel
 The [channel example](../assets/cases/design-channel.json) checks two successive changes and compares against the analytical velocity. Review all levels. For a constant refinement ratio r and three successive values a, b, c, let F = abs((b−a)/(c−b)). Only contracting monotone uniform flow results receive an observed order log(F)/log(r), an extrapolation c + (c−b)/(F−1) and an absolute estimated correction. Set `max_estimated_error` on a flow metric to require an available estimate within that metric’s units. A plateau, oscillation or noncontracting sequence cannot meet this additional criterion. Check the [asymptotic regime](https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html), domain, geometry representation and solution residuals. A three-grid estimate alone gives no guaranteed bound on model error.
 
 For a structural convergence case, add `"boundary_limits": {"area_ratio": 0.001, "centroid_mm": 0.01}` at the level of `levels`, replacing both example limits with justified values. Compare each selected support and load to its first mesh. The table records absolute fractional area change and centroid displacement. Reopen the actual faces. Coincident centroids and similar areas cannot establish surface identity. Target element size alone cannot establish a grid ratio for unstructured meshes.
+
+For each final metric `trends.csv` reports a numerical allowance equal to the largest of the final absolute change, available extrapolation correction, supplied reference discrepancy and applicable analytical channel discrepancy. The flow grids must preserve fluid area. Use `"require_contraction": true` to accept only contracting monotone or exactly flat final triples after the ordinary checks. Strict structural studies also require explicit `boundary_limits`. This is a sensitivity estimate. Check residuals and the actual support and load selections independently. A failed mesh study triggers [numerical review](analysis.md#protect-a-decision) before selecting an alternative.
 
 ## Independent test conditions
 

@@ -533,6 +533,7 @@ def assess(c, chosen, trial, base, geometry, records, plan, ranking, history):
         candidates_checked=len(checked),
         unreached=counts["unreached"],
         domains=counts["domain"],
+        numerical_checks=counts["numerical"],
         references=counts["reference"],
         false_acceptances=reasons["FALSE_ACCEPTANCE"],
         false_rejections=reasons["FALSE_REJECTION"],

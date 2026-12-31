@@ -1,5 +1,12 @@
 # Change history
 
+## 6.14.0
+
+- Locate transient extrema between samples, refine time integration and cross-check undamped free motion. Add linear harmonic response with modal refinement and singularity checks.
+- Carry numerical allowances into requirements, capacities and objective comparisons. Hold close decisions and unresolved simulations for review. Add stricter optional mesh checks.
+- Subdivide continuous input ranges to distinguish enclosed responses, witnessed violations and unresolved boxes.
+- Add 16 regression tests and a [reproducible peak exercise](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.14.0/docs/recipes.md#catch-a-hidden-peak). Read the [upgrade notes](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.14.0/docs/release.md#upgrading-from-613).
+
 ## 6.13.0
 
 - Cross operating and manufacturing variations across the design grid. Support linked input changes, intermediate points, documented exclusions and explicit screening budgets.

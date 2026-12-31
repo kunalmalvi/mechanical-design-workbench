@@ -4,7 +4,7 @@
   "component": "IS05",
   "component_revision": "A",
   "configuration": "comparison",
-  "basis": "Numerical exercise. Single vertical vibration mode. Compare sampled displacement with the specified limit and check the energy residual.",
+  "basis": "Numerical exercise. Single vertical vibration mode. Compare refined peak displacement with the specified limit and check the energy residual.",
   "parameters": {"stiffness": ["N/m", 10000, 20000, 40000, 60000]},
   "constants": {},
   "loads": {"light": {"mass": [8, "kg"]}, "full": {"mass": [14, "kg"]}},

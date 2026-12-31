@@ -97,7 +97,7 @@ def physics(kind, d, folder, base, r):
 
 
 def study(c, out, base, *, replay=False):
-    fields(c, "solver model levels metrics", "refinement boundary_limits")
+    fields(c, "solver model levels metrics", "refinement boundary_limits require_contraction")
     kind = c["solver"]
     check(kind in ("flow", "solid"), "use flow or solid")
     if not replay:
@@ -114,6 +114,10 @@ def study(c, out, base, *, replay=False):
             and scalar(limits["centroid_mm"]) >= 0,
             "boundary limits require structural selectors and nonnegative limits",
         )
+    strict = c.get("require_contraction", False)
+    check(type(strict) is bool, "require_contraction must be boolean")
+    if strict and kind == "solid":
+        check(limits is not None, "strict structural refinement requires boundary_limits")
     drift = []
     n = count(c["levels"], 3, 8)
     ratio = count(c.get("refinement", 2), 2, 4)
@@ -193,6 +197,8 @@ def study(c, out, base, *, replay=False):
             )
         size = count(r["cell_count" if kind == "flow" else "elements"], 1, 10**9)
         check(not i or size > prev_size, "refinement produced no additional cells")
+        if i and kind == "flow":
+            check(size == prev_size * ratio**2, "fluid area changed across grids")
         prev_size = size
         for m in specs:
             name = m["name"]
@@ -222,8 +228,19 @@ def study(c, out, base, *, replay=False):
         k: trend([v["value"] for v in h], ratio if kind == "flow" else None)
         for k, h in history.items()
     }
+    allowances = {}
     for m in specs:
         k = m["name"]
+        info = analysis[k]
+        last = history[k][-1]
+        if strict and info["trend"] not in ("MONOTONE", "FLAT"):
+            failed.append(k + " " + info["trend"])
+        allowance = max(last["change"], info["estimated_error"] or 0, last["reference_error"] or 0)
+        if kind == "flow" and not d.get("blocks_m"):
+            exact = r["poiseuille_m_s"] * (1 if k == "bulk_velocity_m_s" else d["height_m"])
+            allowance = max(allowance, abs(exact - last["value"]))
+        info["numerical_allowance"] = allowance
+        allowances["final." + k] = allowance
         if "max_estimated_error" in m:
             estimate = analysis[k]["estimated_error"]
             if estimate is None or estimate > m["max_estimated_error"]:
@@ -250,6 +267,7 @@ def study(c, out, base, *, replay=False):
             output(out, f, records)
     return dict(
         trends=analysis,
+        numerical_allowances=allowances,
         boundary_drift=drift,
         status="REVIEW_REQUIRED" if failed else "WITHIN_STATED_LIMITS",
         failed=failed,

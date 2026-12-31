@@ -1,6 +1,7 @@
 """Machine-independent design exploration with dimensioned formulas, load envelopes and CAD verification."""
 
 import acceptance
+import numerical
 import requirement_review
 import model_integrity
 import decision_integrity
@@ -140,6 +141,27 @@ def analysis_inputs(a, env, geometry):
     fields(a, "id solver case read", "capacities")
     solver = a["solver"]
     check(solver in STUDY | GEOMETRY, "unregistered adapter")
+    if solver in ("dynamics", "convergence"):
+        for path in [v[0] for v in a["read"].values()] + list(a.get("capacities", {})):
+            check(
+                not path.startswith(
+                    ("sampled_", "numerical_allowances.", "analytical.", "history.", "trends.")
+                ),
+                "use refined decision metrics, not solver diagnostics",
+            )
+            if solver == "convergence":
+                check(path.startswith("final."), "use final mesh metrics")
+            if path.split(".")[0] in (
+                "max_abs_x_m",
+                "max_abs_v_m_s",
+                "max_abs_a_m_s2",
+                "peak_harmonic_m",
+            ):
+                check(
+                    len(path.split(".")) == 2
+                    and path.split(".")[1] in [str(i) for i in range(len(a["case"]["x0_m"]))],
+                    "use canonical peak axis index",
+                )
     if solver == "convergence":
         for metric in a["case"]["metrics"]:
             for key in (
@@ -242,7 +264,9 @@ class Generate:
         return cad
 
 
-def analysis(a, env, folder, geometry, records, *, diagnostics=False, audit=None, source=None):
+def analysis(
+    a, env, folder, geometry, records, *, diagnostics=False, audit=None, source=None, guard=None
+):
     params = analysis_inputs(a, env, geometry)
     solver = a["solver"]
     location = folder / name(a["id"])
@@ -260,6 +284,8 @@ def analysis(a, env, folder, geometry, records, *, diagnostics=False, audit=None
         for v in ratings
         if not v["passed"]
     )
+    if guard is not None:
+        guard.adapter(a, r, ratings)
     acceptance.record(records.gates, location, a, r, reasons, ratings)
     reason = ", ".join(reasons) if reasons else None
     if reason and not diagnostics:
@@ -357,6 +383,7 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
                     )
                 )
                 continue
+        guard = numerical.Guard(records, candidate, phase, load, repeat)
         analyses = spec.get("analyses", [])
         for index, a in enumerate(analyses):
             # These analyses retain valid measurements after a limit failure.
@@ -372,7 +399,15 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
                 "route",
             )
             error = analysis(
-                a, env, loc, resolved, records, diagnostics=diagnostics, audit=audit, source=source
+                a,
+                env,
+                loc,
+                resolved,
+                records,
+                diagnostics=diagnostics,
+                audit=audit,
+                source=source,
+                guard=guard,
             )
             if error:
                 fails.append(load + "." + a["id"] + " (" + error + ")")
@@ -396,6 +431,7 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
                 bound = uncertainty.get("bound", 0)
                 margin = margin_to_limit(actual, limit, r["op"], bound)
                 key = r["id"]
+                guard.compare(key, margin, guard.estimate(r, env), r["unit"])
                 scores[key] = actual
                 measures.setdefault(key, []).append(actual)
                 values.append(
@@ -432,6 +468,11 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
                 or (not x["passed"] and (load, x["id"], x.get("reason")) not in prior_failures)
             )
             if not validation:
+                if not repeat:
+                    for obj in c["objectives"]:
+                        error = guard.estimate(obj, env)
+                        if error:
+                            records.ranking.allow(candidate, obj["id"], error)
                 ranks.append([cost(o, env) for o in c["objectives"]])
                 if audit:
                     audit.objectives[load] = ranks[-1]
@@ -544,7 +585,7 @@ def explore(c, out, base, records):
     records.directory(search)
     records.model_checks = []
     records.robust = robustness.Study(c) if "robustness" in c else None
-    comparison = decision_integrity.Ranking(c["objectives"])
+    records.ranking = comparison = decision_integrity.Ranking(c["objectives"])
     history = []
     admitted = []
     for i, (env, params) in enumerate(combinations(c, base), 1):

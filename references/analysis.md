@@ -38,6 +38,50 @@ For a workbench study with `flow` or flow `convergence`, run [verification](oper
 
 For general CFD, derive the fluid volume, check leaks, label patches, characterize Re, Ma and relevant dimensionless groups, identify moving domains, sources, operating points and property laws. Establish consistent pressure reference and inlet/outlet data, backflow and wall conditions. For turbulence, match layer spacing and wall treatment to the selected model. Resolve wakes, shear layers and narrow passages. Check mesh quality, mass, momentum and energy balances, force histories and transient time resolution. Supply a complete version-specific case and run commands. Consult installed examples and official docs for solver syntax. Separate geometry, meshing, setup, execution, convergence and validation.
 
+## Simulation accuracy
+
+Start with the [free vibration study](../assets/cases/design-peak.json). The decision depends on the largest excursion over time. Plot resolution alone can hide the governing event.
+
+### Read a transient
+
+`samples` controls the uniformly spaced rows in `response.csv`. For design checks read `max_abs_x_m.0`, `max_abs_v_m_s.0` or `max_abs_a_m_s2.0` for the first coordinate. Indices start at zero. Keep the sampled maxima for diagnostics. The energy residual is sampled separately. Review force history, bandwidth, energy and initial conditions.
+
+The solver restarts at each force knot and checks both endpoints. Within each accepted step it probes the dense solution at quarters and refines sign changes of velocity, acceleration and jerk. Acceleration and jerk come from the equations of motion and the force slope on that segment. The peak search also includes all reported samples. Multiple turns within one probe interval can still escape detection.
+
+| File | Review |
+| --- | --- |
+| `peaks.csv` | Compare each located peak, its time, the sampled peak, the previous level, the estimated numerical allowance and any independent solution. Equal maxima may have different times. |
+| `integration.csv` | Inspect actual step counts, step ceilings, tolerances and component maxima at every level. The first level has no comparison. |
+| `response.csv` | Inspect displacement, velocity, input work, dissipation, stored energy and the balance residual. |
+
+Optional controls go inside the `dynamics` case.
+
+```json
+{"peak_control":{"relative_tol":0.00001,"max_refinements":2}}
+```
+
+These defaults allow two refinements after the first solve. Set `max_refinements` from 1 through 4 and `relative_tol` strictly between 0 and 0.1. The initial step ceiling covers at least 32 steps per fastest linear period and 16 across the duration. Each force segment gets at least four steps. Use `max_step_s` for shorter events. Each refinement halves the global ceiling and tightens the integrator tolerance by eight down to its floor. Cubic springs also require an estimated tangent phase step no greater than π/12 at the probes.
+
+For each peak, take the largest of four times the last absolute change, eight times the final integrator relative tolerance times the peak, 128 machine epsilons times the peak, and any analytical discrepancy. A free, undamped linear single coordinate has a separate finite-window sine and cosine solution, including the zero-stiffness limit. Every peak allowance must fit the relative target. These are empirical checks. They cannot certify every continuous extremum. For sensitive decisions, change the method, inspect modal content and compare with independent evidence.
+
+### Find a resonance
+
+Add a `frequency_response` object to the same case for a linear in-phase sinusoidal force. Its amplitudes are independent of the transient load history.
+
+```json
+{"frequency_response":{"low_Hz":1,"high_Hz":31,"force_N":[2],"points":9}}
+```
+
+Supply one real amplitude in N per coordinate. Choose 5 to 2049 base points, default 65. The sweep solves the complex dynamic stiffness system. It checks band edges, undamped frequencies, damped pole neighborhoods and local maxima on two grids. A single coordinate also receives the analytical resonance frequency when in range. Inspect `frequency.csv` for displacement amplitudes and normalized force residuals. Use `peak_harmonic_m.0` to check the maximum forced displacement. `peak_frequency_Hz` locates the observed maximum and does not carry a frequency error bound.
+
+Compare the two searches. The displacement allowance uses four times their difference with a relative floor of 1e−10 or 128 machine epsilons times the worst conditioning scale, whichever is larger. A singular system withholds a finite peak. Poor conditioning, residual above 1e−8, failed optimization or unresolved amplitude changes require review. An undamped pole can be singular even if a particular force does not excite it. Inspect modal participation and measured damping. Nonlinear frequency response, transient startup and general complex forcing require a different analysis.
+
+### Protect a decision
+
+A standalone `NUMERICALLY_UNRESOLVED` result needs investigation. For a design study check `integrity.numerical_checks` and `model-checks.csv` for all candidates, including rejections. The comparison uses the absolute margin after the separate declared physical allowance. When the estimated numerical allowance reaches that margin, selection stops for review. Objective intervals include the largest numerical allowance over the evaluated loads in addition to declared bounds. Check `candidates.csv` and `integrity.ranking.rivals`.
+
+This protection applies to refined transient peaks, harmonic displacement amplitudes and [final mesh metrics](robust-design.md#mesh-evidence). It covers direct capacities and study requirements and objectives using multiplicative units, arithmetic, `abs` and positive integer powers through eight. Unsupported propagation and feeding an uncertain value into a later solver trigger review. Challenge deltas, measured data, energy residuals, natural frequencies and other solver outputs need their own justified tolerances. Agreement between calculations is separate from validation on real equipment.
+
 ## Dynamics and new physics
 
 Use dynamics.py for coupled translational coordinates in SI. Input symmetric mass, damping and stiffness matrices, state vectors, and rows [time_s, F1_N, ...] interpolated linearly. M must be positive definite. Optional cubic_N_m3 adds per-coordinate hardening springs.

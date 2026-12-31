@@ -257,6 +257,8 @@ def render(c, out, result, history, base, gates, probes, model_checks, robust=No
             )
             html.append(table(tables["sensitivity.csv"][:20]))
     html.append("<h2>Model integrity</h2><p>" + fmt(integrity["state"].replace("_", " ")) + "</p>")
+    if integrity["numerical_checks"]:
+        html.append(f"<p>Numerical checks {integrity['numerical_checks']} · Compare each estimated allowance with the magnitude of its margin after physical uncertainty. A possible change in the decision requires review.</p>")
     rank = integrity["ranking"]
     html.append(
         "<h3>Ranking under uncertainty</h3><p>" + fmt(rank["state"].replace("_", " ")) + "</p>"
@@ -292,7 +294,7 @@ def render(c, out, result, history, base, gates, probes, model_checks, robust=No
     if model_checks:
         tables["model-checks.csv"] = model_checks
         html.append(
-            '<p><a href="model-checks.csv">Inspect physical comparisons and input changes</a>. Each challenge holds the candidate fixed and changes one independent input. A rejection test passes only when its named requirement fails.</p>'
+            '<p><a href="model-checks.csv">Inspect numerical allowances, physical comparisons and input changes</a>. Each challenge holds the candidate fixed and changes one independent input. A rejection test passes only when its named requirement fails.</p>'
         )
         html.append(
             table(
@@ -308,6 +310,8 @@ def render(c, out, result, history, base, gates, probes, model_checks, robust=No
                             "actual",
                             "baseline",
                             "delta",
+                            "margin",
+                            "numerical_allowance",
                             "unit",
                             "passed",
                             "reason",

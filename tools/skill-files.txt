@@ -36,6 +36,7 @@ assets/cases/design-link.json
 assets/cases/design-linkage.json
 assets/cases/design-panel.json
 assets/cases/design-pattern.json
+assets/cases/design-peak.json
 assets/cases/design-robust.json
 assets/cases/design-sources.json
 assets/cases/design-spring.json
@@ -157,6 +158,7 @@ scripts/flow.py
 scripts/foam.py
 scripts/freecad_check.py
 scripts/handoff.py
+scripts/harmonic.py
 scripts/holechart.py
 scripts/human.py
 scripts/identity.py
@@ -177,6 +179,7 @@ scripts/model_integrity.py
 scripts/motion.py
 scripts/multibody.py
 scripts/netlist.py
+scripts/numerical.py
 scripts/optimize.py
 scripts/plate.py
 scripts/plc.py

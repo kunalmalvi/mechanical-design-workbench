@@ -167,17 +167,27 @@ class Ranking:
         self.objectives = objectives
         self.bounds = [Decimal(str(o.get("uncertainty", {}).get("bound", 0))) for o in objectives]
         self.declared = any(self.bounds)
+        self.numerical = {}
         self.worst = None
         self.rivals = []
         self.separated = 0
         self.excluded = 0
 
+    def allow(self, candidate, key, error):
+        self.declared = True
+        d = self.numerical.setdefault(candidate, {})
+        d[key] = max(Decimal(str(error)), d.get(key, Decimal(0)))
+
     def interval(self, costs, row):
         # Endpoints must not round away a small gap between two decimal inputs.
         with localcontext(FORMULA_CONTEXT) as ctx:
             ctx.prec = 700
-            low = [v - b for v, b in zip(costs, self.bounds)]
-            high = [v + b for v, b in zip(costs, self.bounds)]
+            errors = self.numerical.get(row.get("id"), {})
+            bounds = [b + errors.get(o["id"], 0) for b, o in zip(self.bounds, self.objectives)]
+            for key, value in errors.items():
+                row["numerical_" + key] = str(value)
+            low = [v - b for v, b in zip(costs, bounds)]
+            high = [v + b for v, b in zip(costs, bounds)]
             if self.declared:
                 for o, a, b in zip(self.objectives, low, high):
                     if o["sense"] == "max":

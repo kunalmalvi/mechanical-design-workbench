@@ -328,6 +328,10 @@ def verdict(kind, c, r):
     elif kind == "dynamics":
         nonnegative("max_abs_energy_balance_J")
         check(len(r.get("max_abs_x_m", [])) == len(c["x0_m"]), "missing peak displacement")
+        require(
+            r.get("status") == "CONVERGED" and r.get("verification_failures") == 0,
+            "unresolved numerical peaks",
+        )
     return list(dict.fromkeys(reasons))
 
 

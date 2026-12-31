@@ -1,7 +1,9 @@
 """Dimensioned interval screening and optional uniform process sampling for design studies."""
 
 import ast
-from decimal import localcontext
+import json
+from collections import deque
+from decimal import Decimal, localcontext
 from fractions import Fraction as F
 import math
 import numpy as np
@@ -41,13 +43,28 @@ def power(pair, n):
     return bounded(lo, max(ends))
 
 
+def precise_tree(expr):
+    tree(expr)  # Check the formula size. Never modify the shared cached tree.
+    node = ast.parse(expr, mode="eval").body
+    for part in ast.walk(node):
+        if isinstance(part, ast.Constant) and type(part.value) is float:
+            part.literal = ast.get_source_segment(expr, part)
+            check(
+                part.value != 0 or Decimal(part.literal).is_zero(), "underflowing interval literal"
+            )
+            if part.value == 0:
+                part.literal = "0"
+    return node
+
+
 def evaluate(node, env):
     """Carry interval bounds, the nominal point and the same joint draws through one AST."""
     if isinstance(node, ast.Name):
         check(node.id in env, "unknown variation input " + node.id)
         return env[node.id]
     if isinstance(node, ast.Constant):
-        v = F(str(scalar(node.value)))
+        v = F(getattr(node, "literal", str(scalar(node.value))))
+        bounded(v, v)
         return dimension("1")[0], (v, v), v, float(v)
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
         unit, (a, b), v, s = evaluate(node.operand, env)
@@ -96,13 +113,75 @@ def outward(x, direction):
     return scalar(v)
 
 
+def enclose(node, env, active, scales, scale, lower, upper, budget):
+    """Split only ambiguous boxes. All accepted leaves together must cover the root."""
+
+    def outside(a, b):
+        return (lower is not None and a < lower) or (upper is not None and b > upper)
+
+    box = {k: env[k][1] for k in sorted(active)}
+    widths = {k: b - a for k, (a, b) in box.items() if b > a}
+
+    def values(cell, point):
+        e = {k: (env[k][0], bounds, point[k], float(point[k])) for k, bounds in cell.items()}
+        _, (a, b), v, _ = evaluate(node, e)
+        return (a / scale, b / scale), v / scale
+
+    nominal = {k: env[k][2] for k in box}
+    original, v = values(box, nominal)
+
+    def witness(point, v):
+        return json.dumps(
+            dict(inputs={k: str(x / scales[k]) for k, x in point.items()}, value=str(v)),
+            sort_keys=True,
+        )
+
+    if outside(v, v):
+        return original, "VIOLATION", 1, witness(nominal, v)
+    pending = deque([box])
+    created = 1
+    used = 0
+    bounds = []
+    unresolved = False
+    while pending:
+        cell = pending.popleft()
+        used += 1
+        center = {k: (a + b) / 2 for k, (a, b) in cell.items()}
+        (a, b), mid = values(cell, center)
+        if outside(a, b):
+            if outside(mid, mid):
+                return original, "VIOLATION", used, witness(center, mid)
+            if used == 1:
+                for side in (0, 1):
+                    corner = {k: pair[side] for k, pair in cell.items()}
+                    _, v = values(cell, corner)
+                    if outside(v, v):
+                        return original, "VIOLATION", used, witness(corner, v)
+            if widths and created + 2 <= budget:
+                k = max(widths, key=lambda key: (cell[key][1] - cell[key][0]) / widths[key])
+                pending.extend(
+                    (cell | {k: (cell[k][0], center[k])}, cell | {k: (center[k], cell[k][1])})
+                )
+                created += 2
+                continue
+            unresolved = True
+        bounds.append((a, b))
+    enclosing = (min(p[0] for p in bounds), max(p[1] for p in bounds))
+    return enclosing, "UNRESOLVED" if unresolved else "BOUNDED", used, ""
+
+
 def solve(c, out, base):
-    fields(c, "basis inputs responses", "sampling")
+    fields(c, "basis inputs responses", "sampling refinement")
     txt(c["basis"])
     variables = c["inputs"]
     check(isinstance(variables, dict) and 1 <= len(variables) <= 32, "use 1 to 32 named inputs")
     specs = rows(c["responses"])
     check(len(specs) <= 32, "split response groups larger than 32")
+    refinement = c.get("refinement", {})
+    fields(refinement, "", "max_boxes")
+    budget = count(refinement.get("max_boxes", 255), 1, 8191)
+    check(budget * len(specs) <= 65536, "split large interval studies")
+    scales = {}
     n = 0
     if "sampling" in c:
         sampling = c["sampling"]
@@ -120,6 +199,7 @@ def solve(c, out, base):
         spec = variables[k]
         fields(spec, "unit nominal low high")
         u, scale = dimension(spec["unit"])
+        scales[k] = scale
         lo, v, hi = (F(str(scalar(spec[key]))) * scale for key in ("low", "nominal", "high"))
         check(lo <= v <= hi, "nominal outside bounds for " + k)
         draws = rng.uniform(float(lo), float(hi), n) if n and hi > lo else float(v)
@@ -133,7 +213,7 @@ def solve(c, out, base):
     for spec in specs:
         fields(spec, "id expr unit", "min max")
         key = name(unique(spec["id"], seen))
-        node = tree(spec["expr"])
+        node = precise_tree(spec["expr"])
         active = {
             item.id for item in ast.walk(node) if isinstance(item, ast.Name) and item.id in env
         }
@@ -148,6 +228,12 @@ def solve(c, out, base):
         upper = F(str(scalar(spec["max"]))) if "max" in spec else None
         check(lower is not None or upper is not None, "give a lower or upper limit")
         check(lower is None or upper is None or lower <= upper, "reversed response limits")
+        proof = {}
+        if "refinement" in c:
+            (lo, hi), state, boxes, witness = enclose(
+                node, env, active, scales, scale, lower, upper, budget
+            )
+            proof = dict(classification=state, boxes=boxes, witness=witness)
         gaps = []
         if lower is not None:
             gaps.append(lo - lower)
@@ -155,7 +241,7 @@ def solve(c, out, base):
             gaps.append(upper - hi)
         reserve = min(gaps)
         if reserve < 0:
-            failed.append(key + " bounds outside limits")
+            failed.append(key + " " + proof.get("classification", "bounds outside limits"))
         result = dict(
             id=key,
             unit=spec["unit"],
@@ -164,6 +250,7 @@ def solve(c, out, base):
             upper=outward(hi, 1),
             margin=outward(reserve, -1),
             passed=reserve >= 0,
+            **proof,
         )
         spans = []
         for k in sorted(active):

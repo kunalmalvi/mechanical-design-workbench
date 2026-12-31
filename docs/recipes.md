@@ -2,6 +2,20 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Catch a hidden peak
+
+A chart can put every displayed point inside a limit while the mechanism exceeds it. Run the [free vibration exercise](../assets/cases/design-peak.json) with the core interpreter.
+
+```bash
+python scripts/machine.py preflight assets/cases/design-peak.json
+python scripts/machine.py run assets/cases/design-peak.json runs/peak --details
+python scripts/machine.py verify assets/cases/design-peak.json runs/peak --sha256 MANIFEST_SHA256 --details
+```
+
+Substitute the saved digest for `MANIFEST_SHA256`. In `search/D0001/screen/release/transient/peaks.csv` the largest sampled displacement is about 5.967 mm. The actual model peak is 6 mm, above the 5.98 mm limit. For this free oscillator, equate initial kinetic energy to elastic energy at the turning point. With mass 1 kg, release speed 0.6 m/s and stiffness 10,000 N/m, the peak is 0.6 × √(1/10000) m. D0002 has four times the stiffness, reaches 3 mm and qualifies.
+
+Try 601 samples in a separate case. The chart now catches the first peak. The selected option stays the same. Then set the travel limit to exactly 6 mm. Inspect `model-checks.csv` for `NUMERICAL_LIMIT_OVERLAP` and retain the review receipt. See [simulation accuracy](../references/analysis.md#simulation-accuracy) for the scope of the estimate.
+
 ## When two small changes coincide
 
 A 2 W/K cooler keeps the example motor within its 76 °C ceiling at the original duties. Would a warmer room or a slight reduction in heat rejection change the choice? The [combined study](../assets/cases/design-robust.json) checks both, individually and together, across five options.

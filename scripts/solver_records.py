@@ -8,7 +8,7 @@ from dfx_common import output
 
 TABLES = {
     "thermal": ["temperatures.csv"],
-    "dynamics": ["response.csv"],
+    "dynamics": ["response.csv", "integration.csv", "peaks.csv", "frequency.csv"],
     "servo": ["frequency.csv", "response.csv"],
     "stepped_beam": ["refinement.csv"],
     "stack": [],
