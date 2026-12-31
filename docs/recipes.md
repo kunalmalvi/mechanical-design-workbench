@@ -22,7 +22,7 @@ Open `runs/mount/report.html`. Follow a bolt ID from the parts list to the tool 
 
 Check the result by hand. From the 25 mm bolt coordinate subtract 6 mm of crossbar half width and 10.6 mm of inflated socket radius. That leaves **8.4 mm**. Under the 1,000 N pull, direct shear is 250 N per site. The 20 mm lever arm gives a 20,000 N·mm moment. With two sites on each side, each takes 200 N of signed normal demand in magnitude. The heavier kit gives `250/450 + 200/1000`.
 
-Try moving the crossbar under the base in a copy of the case. Replan and use a fresh folder. Identify which side now blocks access. See the [joint assumptions and limits](../references/functional-design.md#generate-a-through-bolted-interface) before adapting this study.
+In a copy, move the crossbar under the base by setting the `Stop` occurrence’s `at_mm` to `[-6, -40, -50]`. Replan and use a fresh folder. Identify which side now blocks access. See the [joint assumptions and limits](../references/functional-design.md#generate-a-through-bolted-interface) before adapting this study.
 
 ## Catch a transcription error
 

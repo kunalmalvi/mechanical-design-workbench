@@ -1,6 +1,6 @@
 # Load paths, component selection and service access
 
-Start with the decision. The two examples in this guide use different models. Treat their values as teaching inputs. Copy the equations or input structure only after checking that the support conditions, interfaces and limits match your product.
+Start with the decision. The examples in this guide use different models. Treat their values as teaching inputs. Copy the equations or input structure only after checking that the support conditions, interfaces and limits match your product.
 
 | Decision | Adapter | Profile | Reusable input |
 | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ The plate is rigid and all sites have equal stiffness. Transfer the resultant to
 
 ## Generate a through-bolted interface
 
-Start with the [study](../assets/cases/design-mount.json) and [catalogue](../assets/cases/mount-kits.json) together. Use `workbench.py --workspace PROJECT seed joint mount` to copy both. Replace the exercise data with reviewed dimensions, limits and sources. Retain surrounding parts even if they carry no load. Their position may determine whether the hardware can be installed.
+Start with the [study](../assets/cases/design-mount.json) and [catalogue](../assets/cases/mount-kits.json) together. From an existing project directory, use `python "$S/scripts/workbench.py" --workspace . seed joint mount` to copy both. Replace the exercise data with reviewed dimensions, limits and sources. Retain surrounding parts even if they carry no load. Their position may determine whether the hardware can be installed.
 
 ### One pattern, three uses
 
