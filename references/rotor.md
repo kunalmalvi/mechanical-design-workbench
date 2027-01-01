@@ -2,7 +2,7 @@
 
 Use `rotor` for a **solid, straight shaft on two radial bearings**, with stationary transverse forces and balanced steady torques. The shaft may have multiple shoulders, overhangs, round-ended keyways and attached masses. The screen estimates the first synchronous bending speed for subcritical operation.
 
-For one isolated section use `component` with `rotating_shaft`. For nominal spur gear forces use [transmission](functional-design.md#size-a-supported-drive). Confirm the torque path and coordinate signs before transferring mesh loads. For nonrotating cantilevers under changing force use [member](member.md).
+Use [drivetrain](drivetrain.md) for automatic force transfer across a spur pair and two supported shafts. For one isolated section use `component` with `rotating_shaft`. For nominal spur gear forces use [transmission](functional-design.md#size-a-supported-drive). Confirm the torque path and coordinate signs before transferring mesh loads. For nonrotating cantilevers under changing force use [member](member.md).
 
 ## Start a study
 

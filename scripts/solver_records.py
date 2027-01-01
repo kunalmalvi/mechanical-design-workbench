@@ -12,6 +12,11 @@ TABLES = {
     "servo": ["frequency.csv", "response.csv"],
     "stepped_beam": ["refinement.csv"],
     "spur": ["gear_geometry.csv", "gear_mesh.csv", "gear_contact.csv", "gear_ratings.csv"],
+    "drivetrain": [
+        "drive_masses.csv", "drive_shafts.csv", "drive_sections.csv", "drive_load_path.csv",
+        "drive_mesh.csv", "drive_bearings.csv", "drive_reactions.csv", "drive_connections.csv",
+        "drive_limits.csv",
+    ],
     "rotor": [
         "rotor_spans.csv",
         "rotor_sections.csv",

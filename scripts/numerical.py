@@ -79,6 +79,17 @@ class Guard:
                 if response.get("classification") == "UNRESOLVED":
                     self.record(key + "." + response["id"], "UNRESOLVED_RANGE")
         errors = r.get("numerical_allowances", {})
+        if a["solver"] == "drivetrain":
+            for shaft in r["shafts"]:
+                label = key + "." + shaft["shaft"]
+                if shaft["refinement_ratio"] > 1:
+                    self.record(label, "NUMERICALLY_UNRESOLVED", detail="first bending mode")
+                self.compare(
+                    label + ".critical_ratio",
+                    1 - shaft["critical_ratio"],
+                    shaft["critical_allowance"],
+                    "1",
+                )
         if a["solver"] == "rotor":
             if r["refinement_ratio"] > 1:
                 self.record(key, "NUMERICALLY_UNRESOLVED", detail="first bending mode")

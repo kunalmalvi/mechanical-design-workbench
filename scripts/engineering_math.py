@@ -200,6 +200,18 @@ def resolve(obj, env, target=""):
             ]
         return [resolve(v, env, target) for v in obj]
     if isinstance(obj, dict):
+        if target == "costing" and "shaft_per_kg" in obj:
+            currency = obj["currency"]
+            result = {}
+            for k, v in obj.items():
+                if isinstance(v, dict) and k in ("shaft_per_kg", "gear_per_kg", "fixed_cost"):
+                    native = currency if k == "fixed_cost" else currency + "/kg"
+                    fields(v, "calc unit")
+                    check(unit(v["unit"]) == unit(native), "wrong drive cost unit for " + k)
+                    result[k] = number(calc(v["calc"], env), native)
+                else:
+                    result[k] = v
+            return result
         if "calc" in obj:
             fields(obj, "calc unit")
             from units import unit_of
@@ -208,6 +220,7 @@ def resolve(obj, env, target=""):
                 "rpm": "rpm",
                 "teeth": "1",
                 "lewis_factor": "1",
+                "root_factor": "1",
                 "axis": "1",
                 "direction": "1",
                 "steps": "1",

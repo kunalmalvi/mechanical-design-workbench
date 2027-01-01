@@ -75,8 +75,8 @@ ROUTES = [
     ),
     (
         "drives",
-        r"torque|servo|motor\w*|actuator\w*|backlash|involute\w*|pinions?|gear\w*|drive\w*",
-        ["servo", "process", "transmission", "spur"],
+        r"torque|servo|motor\w*|actuator\w*|backlash|press fits?|interference fits?|splines?|involute\w*|pinions?|gear\w*|drive\w*",
+        ["servo", "process", "transmission", "spur", "drivetrain"],
         "Duty cycle, transmission, inertia and speed-torque curve",
     ),
     (

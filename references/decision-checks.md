@@ -134,6 +134,7 @@ The [admission policy](../scripts/acceptance.py) covers every study adapter. Nat
 | `wireline` | Feasible die schedule and failure count | Material history and interstand tension |
 | `cam` | Issues, pressure angle, undercut, contact and requested export flag | Profile interpolation, wear and compliance |
 | `joint` | Preload limits or contact reference and balance errors | Prying, fatigue and contact assumptions |
+| [`drivetrain`](drivetrain.md) | Load transfer, displaced centres, shaft ratings, duty life, slopes, connections, retention, fits and estimated cost | Actual bearing mounting, free-part tolerances, thermal growth, transient response, local details and validation under load |
 | [`spur`](spur.md) | Ratio error, backlash, tooth contact, interference, bending, pressure and optional STEP rolling measurements | Cutter generation, misalignment, bearing compliance, load sharing, fatigue life and lubrication |
 | [`rotor`](rotor.md) | Combined strength, key transfer, bearing ratings, displacement, twist and first bending speed | Notch evidence, load spectrum, thrust, gyroscopic effects and bearing compliance |
 | [`member`](member.md) | Factored stability, elastic domain, combined stress, requested fatigue and mesh comparisons | Clamp model, load sequence, notch data, shear fatigue and imperfections |

@@ -544,6 +544,10 @@ def decision(folder, case, result, details=None, *, source_dir=None):
                         from rotor import summary
 
                         group = "rotors"
+                    elif spec["solver"] == "drivetrain":
+                        from drivetrain import summary
+
+                        group = "drivetrains"
                     elif spec["solver"] == "spur":
                         from spur import summary
 

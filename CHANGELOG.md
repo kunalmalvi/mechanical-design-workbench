@@ -1,5 +1,13 @@
 # Change history
 
+## 6.21.0
+
+- Connect external gear forces, both elastic shafts, support reactions, basic bearing life, torque transfer and retention in one assembly-driven study.
+- Recalculate working angles, contact, backlash and alignment after shaft deflection. Track signed motoring and reverse duty, bearing slopes and alternating torsion.
+- Screen interference, key and straight spline connections. Use common installed seat diameters for CAD and effective free-state interference for the pressure calculation.
+- Rank stock, face width, support span and fit process by cost and mass. Reconcile both STEP representations and compare nine evidence tables during replay.
+- Add 29 tests and a [worked drive](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.21.0/docs/recipes.md#follow-a-drive-from-torque-to-bearing-loads). Check [scope and assumptions](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.21.0/references/drivetrain.md) and [upgrade guidance](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.21.0/docs/release.md#upgrading-from-620).
+
 ## 6.20.0
 
 - Size unshifted external spur pairs across tooth counts and face widths. Check backlash over centre and tooth thickness bounds, interference, contact continuity, Lewis bending and full-load Hertz pressure.

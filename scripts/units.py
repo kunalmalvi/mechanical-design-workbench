@@ -115,6 +115,8 @@ def unit_of(metric, result):
     key = next((k for k in reversed(metric.split(".")) if not k.isdigit()), "")
     if key.endswith("_pct"):
         return "%"
+    if key == "hours":
+        return "h"
     if key == "cycles_min":
         return "1/min"
     if key in ("rpm", "seconds", "deg", "rad", "mm"):

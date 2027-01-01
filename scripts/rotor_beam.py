@@ -64,7 +64,7 @@ def peak(coeff):
     return max((math.hypot(*poly.polyval(x, coeff)), x) for x in points)
 
 
-def response(spans, forces, A, B, E, G):
+def response(spans, forces, A, B, E, G, *, stations=None):
     """Integrate curvature twice, then solve for the two rigid-body constants."""
     v = np.zeros(2)
     slope = np.zeros(2)
@@ -96,6 +96,13 @@ def response(spans, forces, A, B, E, G):
     for a, b, M, N, T, p, q, coef in pieces:
         coef[0] -= offset + a * tilt
         coef[1] -= (b - a) * tilt
+        if stations is not None:
+            # Endpoint displacements and slopes after imposing both support constraints.
+            stations[a] = (coef[0].tolist(), (coef[1] / (b - a)).tolist())
+            stations[b] = (
+                coef.sum(axis=0).tolist(),
+                ((coef[1] + 2 * coef[2] + 3 * coef[3]) / (b - a)).tolist(),
+            )
         value, x = peak(coef)
         traces.append(
             dict(

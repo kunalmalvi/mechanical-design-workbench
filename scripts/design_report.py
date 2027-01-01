@@ -153,6 +153,7 @@ def evidence_section(c, folder):
                 "member",
                 "rotor",
                 "spur",
+                "drivetrain",
             ):
                 continue
             for key in c["loads"]:
@@ -186,6 +187,24 @@ def evidence_section(c, folder):
                         )
                         if r["exclusions"]:
                             body.append("<p>Excluded interfaces</p>" + table(r["exclusions"]))
+                if method == "drivetrain":
+                    root = f'search/{folder.name}/{phase}/{key}/{a["id"]}'
+                    body.append(f'<p>{fmt(r["scope"])}</p>')
+                    body.append("<h4>Governing drive check</h4>" + table([r["governing"]]))
+                    for field, title in (
+                        ("mesh", "Loaded centres and tooth contact"),
+                        ("shafts", "Shaft limits and first bending speeds"),
+                        ("bearings", "Bearing life over the duty cycle"),
+                        ("connections", "Torque transfer and retention"),
+                        ("masses", "Component masses and variable cost"),
+                    ):
+                        body.append(f"<h4>{title}</h4>" + table(r[field]))
+                    body.append(
+                        f'<p><a href="{root}/drive_load_path.csv">Signed mesh forces</a> · '
+                        f'<a href="{root}/drive_reactions.csv">Bearing reactions</a> · '
+                        f'<a href="{root}/drive_sections.csv">Section stresses</a> · '
+                        f'<a href="{root}/drive_limits.csv">All limits</a></p>'
+                    )
                 if method == "spur":
                     root = f'search/{folder.name}/{phase}/{key}/{a["id"]}'
                     body.append(f'<p>{fmt(r["scope"])}</p>')
@@ -436,6 +455,12 @@ def render(c, out, result, history, base, gates, probes, model_checks, robust=No
             '<p><a href="solver-checks.csv">Solver decisions and rated capacities for every executed analysis</a></p>'
         )
         failed = [v for v in gates if not v["passed"] and not v["repeat"]]
+        if any(x["solver"] == "drivetrain" for x in gates):
+            from drivetrain import HINTS
+
+            html.append("<h3>Diagnose a rejected drive</h3>" + table([
+                {"check": group, "review": hint} for group, hint in HINTS.items()
+            ]))
         if failed:
             html.append(
                 "<h3>Failed solver checks</h3><p>First 20 entries. See the CSV for all loads and trials.</p>"

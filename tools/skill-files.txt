@@ -30,6 +30,7 @@ assets/cases/design-cam.json
 assets/cases/design-channel.json
 assets/cases/design-cooling.json
 assets/cases/design-drive.json
+assets/cases/design-drivetrain.json
 assets/cases/design-fastener.json
 assets/cases/design-fit.json
 assets/cases/design-force.json
@@ -112,6 +113,7 @@ references/decision-checks.md
 references/design.md
 references/dfx-tools.md
 references/dfx.md
+references/drivetrain.md
 references/evidence-identity.md
 references/functional-design.md
 references/general-design.md
@@ -162,6 +164,10 @@ scripts/design_report.py
 scripts/dfma.py
 scripts/dfx.py
 scripts/dfx_common.py
+scripts/drive_beam.py
+scripts/drive_joint.py
+scripts/drive_model.py
+scripts/drivetrain.py
 scripts/dynamics.py
 scripts/ecad.py
 scripts/engineering_math.py

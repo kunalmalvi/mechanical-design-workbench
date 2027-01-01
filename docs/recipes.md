@@ -2,6 +2,42 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Follow a drive from torque to bearing loads
+
+A gear can meet the tooth stress limit and still slip on its shaft. This [worked drive](../assets/cases/design-drivetrain.json) compares 32 combinations of shaft diameter, support spacing, face width and press-fit tolerance. It ranks feasible alternatives by estimated cost, mass and then span. See the [coupled drive model](../references/drivetrain.md) for geometry, force signs, duty weighting and limitations.
+
+![A 643.8 N tooth force splits into 386.3 N and 257.5 N reactions. At 13 N·m the output connection uses 108.6 percent of capacity on a 12 mm face and 80.5 percent on a 16 mm face.](media/drive-loads.svg)
+
+Use the engineering profile. Review the plan and keep the returned manifest digest independently. Replace `DIGEST` with that value.
+
+```bash
+python scripts/machine.py preflight assets/cases/design-drivetrain.json
+python scripts/machine.py run assets/cases/design-drivetrain.json runs/drive-system --details
+python scripts/machine.py verify assets/cases/design-drivetrain.json runs/drive-system --sha256 DIGEST --details
+```
+
+The cycle contains low-speed starting, running, overload and reverse blocks. The input pinion has 20 teeth and drives a 30-tooth wheel. The bearing centres are 120 or 160 mm apart. The gear force is applied 40% of the way along that span.
+
+**Check a force by hand.** At 11 N·m, the 1.1 service multiplier gives 12.1 N·m at the driving port. Divide 12,100 N·mm by the base radius of 20 cos(20°) mm. The 643.8 N normal force gives 60% at the nearer bearing and 40% at the farther one. Check those values in `drive_reactions.csv`, then compare the signs in reverse. Check the 18.15 N·m output port torque at overload.
+
+**Inspect the selected assembly.** Six candidates reach ranking. D0018 has 18 mm shafts, 120 mm bearing span, 12 mm faces and 0.010 to 0.015 mm effective diametral interference. Hub stress on the input shaft uses 96.28% of its limit. Under nominal-centre overload, bending increases centre distance from 50 to 50.01385 mm. Across the study the maximum calculated backlash is 0.16896 mm.
+
+Open `runs/drive-system/search/D0018/assembly/viewer.html` and compare `mates.csv` and `part_mates.csv` for all six fits and the tooth roll. Compare the nine drive tables in `screen/normal/sizing` and `validation/normal/installed` under the same candidate. The installed analysis binds the physical interfaces to the selected profiles. The bearing rings represent outside dimensions and mass only.
+
+### Change one condition at a time
+
+Copy the case, keep the input ratings unchanged and use fresh output folders. In `screen.analyses[0].case.duty` edit only the block named `Overload` for the first two variants.
+
+| Change from the original | Candidates reaching ranking | Result |
+| --- | ---: | --- |
+| 13 N·m overload | 3 of 32 | D0020 keeps the same diameter and span, with a 16 mm face |
+| 18 N·m overload | 0 of 32 | No feasible option |
+| Keep 11 N·m, set `parameters.upperFit` to `["mm",0.021]` | 0 of 16 | The broader press-fit range overstresses the input hub |
+
+At 13 N·m, D0018 still meets the tooth checks. Its output fit needs 3,577 N of friction and has about 3,294 N available under the model. A 16 mm face increases the fitted area. The selected D0020 uses 80.5% of available friction at the output, with 0.00831 mm alignment demand against the illustrative 0.016 mm limit.
+
+Exit 3 for either infeasible search is expected. Preserve the digest and verify the rejection record. Do not export a previously selected assembly as the solution to an infeasible case. Catalogue ratings, friction, effective interference, costs and operating data here are synthetic. Confirm them independently before drawing release.
+
 ## Choose a spur pair
 
 Can a compact drive carry 50% more torque while keeping its output speed? The [gear study](../assets/cases/design-gear.json) compares 50 combinations of tooth counts and face width. It minimizes ratio error first, centre distance second and width third. The [model guide](../references/spur.md) explains the inputs and verification limits.

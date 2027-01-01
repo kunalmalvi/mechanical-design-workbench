@@ -380,6 +380,10 @@ class Review:
         self.pending = metrics
         for a in spec.get("analyses", []):
             owner = phase + "." + a["id"]
+            if a["solver"] == "drivetrain":
+                from drive_model import expand
+
+                a = expand(a, self.c)
             refs = self.sources(references(a["case"]), a["id"])
             if (
                 phase == "validation"
@@ -392,6 +396,8 @@ class Review:
                     or (a["solver"] == "loadpath" and "mounts" in self.c["assembly"])
                 )
             ):
+                refs.append("assembly")
+            if a["solver"] == "drivetrain":
                 refs.append("assembly")
             self.dependencies[owner] = refs
             for path, specification in a.get("capacities", {}).items():

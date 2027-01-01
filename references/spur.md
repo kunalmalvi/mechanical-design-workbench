@@ -2,7 +2,7 @@
 
 Use `spur` when the decision depends on actual tooth counts, backlash, pressure, or the installed geometry. The [gear study](../assets/cases/design-gear.json) ranks integer pairs and face widths, then repeats the calculations with the exported parts. To start a separate working copy, run `python scripts/workbench.py seed reducer gear`.
 
-For nominal gear forces, shaft and bearing catalogues, use [transmission](functional-design.md#size-a-supported-drive). For detailed shaft bending, keyways, bearing life and first bending speed, use [rotor](rotor.md). Transfer the **same simultaneous forces and torques** at their physical locations. The peak tangential and separating forces below occur at different centre distances. Select one station at a time and resolve signs in the recipient coordinate frame.
+Use [drivetrain](drivetrain.md) for a two-shaft assembly with bending feedback, torque connections and duty-weighted support life. For nominal gear forces, shaft and bearing catalogues, use [transmission](functional-design.md#size-a-supported-drive). For detailed shaft bending, keyways, bearing life and first bending speed, use [rotor](rotor.md). Transfer the **same simultaneous forces and torques** at their physical locations. The peak tangential and separating forces below occur at different centre distances. Select one station at a time and resolve signs in the recipient coordinate frame.
 
 ## Choose the decision and inputs
 

@@ -201,6 +201,10 @@ def connectivity(review):
         paths = origins.copy()
         for a in block.get("analyses", []):
             owner = phase + "." + a["id"]
+            if a["solver"] == "drivetrain":
+                from drive_model import expand
+
+                a = expand(a, c)
             upstream = dependency(a["case"], binding, paths)
             if "assembly" in review.dependencies[owner]:
                 upstream.update(assembly)
@@ -348,6 +352,10 @@ def rerun(c, phase, env, geometry, trial, records, item, row):
     baseline = trial / "repeat" if phase == "screen" else trial
     for a in c[phase].get("analyses", []):
         location = baseline / phase / item["load"] / a["id"]
+        if a["solver"] == "drivetrain":
+            from drive_model import expand
+
+            a = expand(a, c)
         params = design.analysis_inputs(a, env, geometry)
         solver = a["solver"]
         if not rebuilt and exact(params, load(location / "input.json")):

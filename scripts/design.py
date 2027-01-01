@@ -53,6 +53,7 @@ STUDY = {
     "member",
     "rotor",
     "spur",
+    "drivetrain",
     "convergence",
 }
 GEOMETRY = {"articulation", "modal", "solid", "sweep", "service", "plate"}
@@ -200,6 +201,13 @@ def analysis_inputs(a, env, geometry):
                     expected = a["case"]["currency"] + ("/h" if key == "rate_per_h" else "")
                     check(unit(item[key]["unit"]) == unit(expected), "wrong route cost unit")
     params = resolve(a["case"], env)
+    if solver == "drivetrain":
+        from drivetrain import METRICS
+        from drive_model import bind as bind_drive
+
+        for path in [v[0] for v in a["read"].values()] + list(a.get("capacities", {})):
+            check(path in METRICS, "use a top-level drivetrain decision metric")
+        return bind_drive(params, geometry)
     if solver == "spur":
         from spur import METRICS
         from gear_profile import bind as bind_gears
@@ -420,6 +428,10 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
             # These analyses retain valid measurements after a limit failure.
             # Keep the rejection and show the actual demand, without sending
             # an invalid candidate into a downstream solver.
+            if a["solver"] == "drivetrain":
+                from drive_model import expand
+
+                a = expand(a, c)
             last = index == len(analyses) - 1
             diagnostics = last and a["solver"] in (
                 "process",
@@ -578,7 +590,10 @@ def validate(c):
         unit(o["unit"])
     from mounts import validate_bindings
 
+    from drive_model import links
+
     validate_bindings(c)
+    links(c)
     redesign.axes(c)
     model_integrity.validate(c)
     if "robustness" in c:
