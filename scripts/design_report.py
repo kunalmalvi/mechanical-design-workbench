@@ -152,6 +152,7 @@ def evidence_section(c, folder):
                 "loadpath",
                 "member",
                 "rotor",
+                "spur",
             ):
                 continue
             for key in c["loads"]:
@@ -185,6 +186,17 @@ def evidence_section(c, folder):
                         )
                         if r["exclusions"]:
                             body.append("<p>Excluded interfaces</p>" + table(r["exclusions"]))
+                if method == "spur":
+                    root = f'search/{folder.name}/{phase}/{key}/{a["id"]}'
+                    body.append(f'<p>{fmt(r["scope"])}</p>')
+                    body.append("<h4>Teeth and supporting rims</h4>" + table(r["geometry"]))
+                    body.append("<h4>Backlash and active contact</h4>" + table(r["mesh"]))
+                    body.append("<h4>Full-load contact pressure</h4>" + table(r["contact"]))
+                    body.append("<h4>Tooth ratings</h4>" + table(r["ratings"]))
+                    body.append(
+                        f'<p><a href="{root}/gear_mesh.csv">Mesh limits</a> · '
+                        f'<a href="{root}/gear_contact.csv">Contact pressure</a></p>'
+                    )
                 if method == "rotor":
                     from rotor import LIMITS
 
@@ -586,7 +598,7 @@ def render(c, out, result, history, base, gates, probes, model_checks, robust=No
                 html.append("<p>Mass incomplete for " + fmt(", ".join(a["unweighed"])) + ".</p>")
             if (folder / "assembly/mates.csv").exists():
                 html.append(
-                    "<h2>Interface checks</h2><p>Margins are signed distances to the limiting requirement. Nominal rows exclude manufacturing variation. Bounded rows include only the supplied budgets.</p>"
+                    "<h2>Interface checks</h2><p>Margins are signed distances to the limiting requirement. Nominal rows exclude manufacturing variation. Bounded rows include only the supplied budgets. Sampled rows compare tooth outlines at discrete angles over one pitch.</p>"
                 )
                 for key, label in (
                     ("mates", "Assembly STEP"),

@@ -23,12 +23,16 @@ def limits(record, margins):
     return record
 
 
-def assess(m, measured):
+def assess(m, measured, gears=None):
     """Evaluate extremes for a rigid, parallel cylindrical fit or a surface gap budget."""
     key = m["id"]
     check(m["a"] != m["b"], "self constraint")
     check(measured["id"] == key, "wrong measurement identity")
     result = dict(id=key, a=m["a"], b=m["b"], kind=m["kind"], basis="nominal")
+    if m["kind"] == "roll":
+        from gear_profile import roll_assessment
+
+        return roll_assessment(m, measured, gears, result)
     if m["kind"] == "distance":
         fields(m, "id a b kind min_mm max_mm", "variation")
         fields(measured, "id gap_mm")

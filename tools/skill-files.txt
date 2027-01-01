@@ -33,6 +33,7 @@ assets/cases/design-drive.json
 assets/cases/design-fastener.json
 assets/cases/design-fit.json
 assets/cases/design-force.json
+assets/cases/design-gear.json
 assets/cases/design-guide.json
 assets/cases/design-isolator.json
 assets/cases/design-link.json
@@ -127,6 +128,7 @@ references/preloaded-joints.md
 references/project.md
 references/robust-design.md
 references/rotor.md
+references/spur.md
 references/systems.md
 references/toolchain.md
 references/verification.md
@@ -172,6 +174,7 @@ scripts/firmware.py
 scripts/flow.py
 scripts/foam.py
 scripts/freecad_check.py
+scripts/gear_profile.py
 scripts/handoff.py
 scripts/harmonic.py
 scripts/holechart.py
@@ -229,6 +232,7 @@ scripts/sheet.py
 scripts/slider.py
 scripts/solid.py
 scripts/solver_records.py
+scripts/spur.py
 scripts/stack.py
 scripts/stepped_beam.py
 scripts/stlcheck.py

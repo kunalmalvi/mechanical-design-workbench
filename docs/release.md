@@ -2,6 +2,12 @@
 
 Use this procedure to distribute a tested revision to a controlled engineering workspace. Assign separate responsibility for product acceptance, physical validation and manufacturing authorization.
 
+## Upgrading from 6.19
+
+Keep prior receipts with their original implementation. Replan changed cases, renew host authorizations and use fresh output folders. Existing `transmission` and `rotor` inputs remain valid. Add `spur` and the `roll` mate to any relevant allowlists. Read interface CSV columns by name. Handle `details.gears` and sampled interface records separately from bounded fits.
+
+Rehearse both torque conditions in the [gear exercise](recipes.md#choose-a-spur-pair). Confirm the changed tooth counts, inspect both STEP representations and compare the installed result with the analytical screen. Core replay reads stored measurements. Use the engineering profile for a fresh CAD run.
+
 ## Upgrading from 6.18
 
 Keep prior cases and receipts with the producing version. Replan changed studies, renew host authorizations and write new outputs. Existing `transmission`, `stepped_beam` and `component` inputs are unchanged. Use [rotor](../references/rotor.md) when the actual shaft requires multiple diameter stations or successive torque transfers.
@@ -117,12 +123,12 @@ Open [GitHub Releases](https://github.com/kunalmalvi/mechanical-design-workbench
 
 | File | Use |
 | --- | --- |
-| `mechanical-design-workbench-skill-6.19.0.zip` | Extract the skill folder into an [agent's discovery directory](agents.md#add-the-skill-to-another-project). |
-| `mechanical-design-workbench-source-6.19.0.zip` | Set up a development environment or use the project installer. |
+| `mechanical-design-workbench-skill-6.20.0.zip` | Extract the skill folder into an [agent's discovery directory](agents.md#add-the-skill-to-another-project). |
+| `mechanical-design-workbench-source-6.20.0.zip` | Set up a development environment or use the project installer. |
 | `release.json` | Check the source tree, member hashes and runtime profiles. |
 | `SHA256SUMS` | Check both ZIPs and the inventory for changes. |
 
-Run `sha256sum -c SHA256SUMS` in that folder. Expect three `OK` results. Compare the hashes with a separately trusted record when authenticity matters. Match the `source_tree` field to `git rev-parse 'v6.19.0^{tree}'` in a verified checkout with tags. Use the matching version throughout.
+Run `sha256sum -c SHA256SUMS` in that folder. Expect three `OK` results. Compare the hashes with a separately trusted record when authenticity matters. Match the `source_tree` field to `git rev-parse 'v6.20.0^{tree}'` in a verified checkout with tags. Use the matching version throughout.
 
 ## Verify signed provenance
 
@@ -130,10 +136,10 @@ Starting with 6.2.0, the publication workflow uses GitHub artifact attestations 
 
 ```bash
 repo=kunalmalvi/mechanical-design-workbench
-for f in mechanical-design-workbench-{skill,source}-6.19.0.zip SHA256SUMS release.json; do
+for f in mechanical-design-workbench-{skill,source}-6.20.0.zip SHA256SUMS release.json; do
   gh attestation verify "$f" -R "$repo" || exit 1
 done
-gh attestation verify oci://ghcr.io/kunalmalvi/mechanical-design-workbench:6.19.0 -R "$repo"
+gh attestation verify oci://ghcr.io/kunalmalvi/mechanical-design-workbench:6.20.0 -R "$repo"
 ```
 
 For controlled installations substitute the digest from the release notes for the Docker tag. Review the [publication workflow](https://github.com/kunalmalvi/mechanical-design-workbench/actions/workflows/publish.yml), the linked verification run and the release tree. GitHub-generated source archives are outside this procedure. See the [verification reference](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).
@@ -145,7 +151,7 @@ The [GitHub Container Registry package](https://github.com/kunalmalvi/mechanical
 Run these commands in Bash on Linux from a writable directory. The bind mount keeps your report after the container exits.
 
 ```bash
-image=ghcr.io/kunalmalvi/mechanical-design-workbench:6.19.0
+image=ghcr.io/kunalmalvi/mechanical-design-workbench:6.20.0
 docker pull "$image"
 docker run --rm --network none "$image" doctor
 out=$(mktemp -d "$PWD/study.XXXXXXXX")

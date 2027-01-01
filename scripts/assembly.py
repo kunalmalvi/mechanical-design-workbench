@@ -33,6 +33,10 @@ def primitive(f, files):
     op = f["shape"]
     from features import SPEC, solid
 
+    if op == "spur":
+        from gear_profile import solid as gear_solid
+
+        return gear_solid(f)
     if op == "rotor":
         from rotor_profile import solid as rotor_solid
 
@@ -152,7 +156,7 @@ def select(surfaces, mate, side):
     return choices[0]
 
 
-def audit(parts, requirements, measurements=None):
+def audit(parts, requirements, measurements=None, gears=None):
     checks, seen, cache = [], set(), {}
 
     def surface(m, key, side):
@@ -164,7 +168,11 @@ def audit(parts, requirements, measurements=None):
         key = unique(m["id"], seen)
         a, b = m["a"], m["b"]
         check(a in parts and b in parts and a != b, "two distinct occurrences required")
-        if m["kind"] == "distance":
+        if m["kind"] == "roll":
+            from gear_profile import roll
+
+            facts = roll(m, gears, parts)
+        elif m["kind"] == "distance":
             facts = dict(id=key, gap_mm=parts[a].distance(parts[b]))
         else:
             check(m["kind"] == "fit", "invalid constraint")
@@ -184,7 +192,7 @@ def audit(parts, requirements, measurements=None):
             )
             if m.get("joint_axis"):
                 facts.update(shaft_origin_mm=p.tolist(), shaft_direction=u.tolist())
-        checks.append(assess(m, facts))
+        checks.append(assess(m, facts, gears))
         if measurements is not None:
             measurements.append(facts)
     return checks
@@ -328,11 +336,16 @@ def generate(c, out, files):
     rotors = rotor_records(c, cad)
     if rotors:
         cad["rotors"] = rotors
+    from gear_profile import records as gear_records
+
+    gears = gear_records(c, cad, verified)
+    if gears:
+        cad["gears"] = gears
     reopened = verified["assembly"]
     check(isinstance(c["mates"], list), "mates must be a list")
     measurements = {"assembly": [], "parts": []}
-    mates = audit(reopened, c["mates"], measurements["assembly"])
-    part_mates = audit(verified["parts"], c["mates"], measurements["parts"])
+    mates = audit(reopened, c["mates"], measurements["assembly"], gears)
+    part_mates = audit(verified["parts"], c["mates"], measurements["parts"], gears)
     if mates:
         output(out, "mates.csv", mates)
         output(out, "part_mates.csv", part_mates)

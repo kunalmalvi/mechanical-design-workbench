@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 440" width="1000" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">Two selected gear sets at the same scale</title>
+  <desc id="desc">At 8 newton metres an 18 and 27 tooth pair passes. At 12 newton metres the same pair exceeds the illustrative pressure limit. A 20 and 30 tooth pair retains the speed ratio at five millimetres more centre distance. Each bore and nominal tooth outline comes from its selected geometry.</desc>
+  <rect width="1000" height="440" rx="14" fill="#0d2030"/>
+  <path d="M500 25V415 M28 70H472 M528 70H972" stroke="#456071"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#f1f8ff">
+    <text x="29" y="46" font-size="22" fill="#f1f8ff" font-weight="bold" text-anchor="start">8 N·m</text>
+    <text x="471" y="46" font-size="16" fill="#b4cddc" font-weight="normal" text-anchor="end">45 mm between centres</text>
+    <g transform="translate(145.240 213) scale(3.88 -3.88) rotate(0.000000)" fill="#4fc5d5">
+      <defs><path id="gear18" d="M15.38485 -1.88586 A0.34 0.34 0 0 0 15.75644 -1.58894 L16.82911 -1.69711 L16.83750 -1.69778 L16.86272 -1.69908 L16.90480 -1.69995 L16.96371 -1.69932 L17.03940 -1.69613 L17.13174 -1.68934 L17.24056 -1.67787 L17.36564 -1.66070 L17.50672 -1.63678 L17.66347 -1.60508 L17.83553 -1.56461 L18.02249 -1.51437 L18.22388 -1.45338 L18.43921 -1.38069 L18.66790 -1.29536 L18.90937 -1.19648 L19.16297 -1.08317 L19.42801 -0.95457 L19.70378 -0.80985 L19.98949 -0.64822 A20.0 20.0 0 0 1 19.98949 0.64822 L19.70378 0.80985 L19.42801 0.95457 L19.16297 1.08317 L18.90937 1.19648 L18.66790 1.29536 L18.43921 1.38069 L18.22388 1.45338 L18.02249 1.51437 L17.83553 1.56461 L17.66347 1.60508 L17.50672 1.63678 L17.36564 1.66070 L17.24056 1.67787 L17.13174 1.68934 L17.03940 1.69613 L16.96371 1.69932 L16.90480 1.69995 L16.86272 1.69908 L16.83750 1.69778 L16.82911 1.69711 L15.75644 1.58894 A0.34 0.34 0 0 0 15.38485 1.88586 L14.98782 1.83719 L14.98782 -1.83719 Z"/></defs>
+      <circle r="15.5"/>
+      <use xlink:href="#gear18" transform="rotate(0.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(20.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(40.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(60.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(80.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(100.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(120.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(140.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(160.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(180.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(200.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(220.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(240.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(260.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(280.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(300.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(320.000000)"/>
+      <use xlink:href="#gear18" transform="rotate(340.000000)"/>
+      <circle r="6.0" fill="#0d2030"/>
+      <circle r="18.0" fill="none" stroke="#0d2030" opacity=".7" stroke-width=".3" stroke-dasharray="1 1"/>
+    </g>
+    <text x="145" y="220" font-size="20" fill="#f1f8ff" font-weight="bold" text-anchor="middle">18</text>
+    <g transform="translate(319.840 213) scale(3.88 -3.88) rotate(173.333333)" fill="#f1ad58">
+      <defs><path id="gear27" d="M24.41017 -2.09608 A0.34 0.34 0 0 0 24.77337 -1.78605 L25.30602 -1.82445 L25.31572 -1.82497 L25.34487 -1.82581 L25.39346 -1.82590 L25.46147 -1.82416 L25.54882 -1.81952 L25.65538 -1.81090 L25.78099 -1.79725 L25.92543 -1.77749 L26.08845 -1.75058 L26.26975 -1.71549 L26.46897 -1.67117 L26.68575 -1.61661 L26.91965 -1.55082 L27.17020 -1.47280 L27.43688 -1.38159 L27.71916 -1.27624 L28.01642 -1.15582 L28.32805 -1.01944 L28.65336 -0.86619 L28.99167 -0.69524 A29.0 29.0 0 0 1 28.99167 0.69524 L28.65336 0.86619 L28.32805 1.01944 L28.01642 1.15582 L27.71916 1.27624 L27.43688 1.38159 L27.17020 1.47280 L26.91965 1.55082 L26.68575 1.61661 L26.46897 1.67117 L26.26975 1.71549 L26.08845 1.75058 L25.92543 1.77749 L25.78099 1.79725 L25.65538 1.81090 L25.54882 1.81952 L25.46147 1.82416 L25.39346 1.82590 L25.34487 1.82581 L25.31572 1.82497 L25.30602 1.82445 L24.77337 1.78605 A0.34 0.34 0 0 0 24.41017 2.09608 L24.01164 2.06186 L24.01164 -2.06186 Z"/></defs>
+      <circle r="24.5"/>
+      <use xlink:href="#gear27" transform="rotate(0.000000)"/>
+      <use xlink:href="#gear27" transform="rotate(13.333333)"/>
+      <use xlink:href="#gear27" transform="rotate(26.666667)"/>
+      <use xlink:href="#gear27" transform="rotate(40.000000)"/>
+      <use xlink:href="#gear27" transform="rotate(53.333333)"/>
+      <use xlink:href="#gear27" transform="rotate(66.666667)"/>
+      <use xlink:href="#gear27" transform="rotate(80.000000)"/>
+      <use xlink:href="#gear27" transform="rotate(93.333333)"/>
+      <use xlink:href="#gear27" transform="rotate(106.666667)"/>
+      <use xlink:href="#gear27" transform="rotate(120.000000)"/>
+      <use xlink:href="#gear27" transform="rotate(133.333333)"/>
+      <use xlink:href="#gear27" transform="rotate(146.666667)"/>
+      <use xlink:href="#gear27" transform="rotate(160.000000)"/>
+      <use xlink:href="#gear27" transform="rotate(173.333333)"/>
+      <use xlink:href="#gear27" transform="rotate(186.666667)"/>
+      <use xlink:href="#gear27" transform="rotate(200.000000)"/>
+      <use xlink:href="#gear27" transform="rotate(213.333333)"/>
+      <use xlink:href="#gear27" transform="rotate(226.666667)"/>
+      <use xlink:href="#gear27" transform="rotate(240.000000)"/>
+      <use xlink:href="#gear27" transform="rotate(253.333333)"/>
+      <use xlink:href="#gear27" transform="rotate(266.666667)"/>
+      <use xlink:href="#gear27" transform="rotate(280.000000)"/>
+      <use xlink:href="#gear27" transform="rotate(293.333333)"/>
+      <use xlink:href="#gear27" transform="rotate(306.666667)"/>
+      <use xlink:href="#gear27" transform="rotate(320.000000)"/>
+      <use xlink:href="#gear27" transform="rotate(333.333333)"/>
+      <use xlink:href="#gear27" transform="rotate(346.666667)"/>
+      <circle r="8.0" fill="#0d2030"/>
+      <circle r="27.0" fill="none" stroke="#0d2030" opacity=".7" stroke-width=".3" stroke-dasharray="1 1"/>
+    </g>
+    <text x="320" y="220" font-size="20" fill="#f1f8ff" font-weight="bold" text-anchor="middle">27</text>
+    <text x="250" y="373" font-size="19" fill="#f1f8ff" font-weight="bold" text-anchor="middle">18 / 27 teeth    ·    1.5 to 1</text>
+    <text x="250" y="407" font-size="16" fill="#b4cddc" font-weight="normal" text-anchor="middle">Peak pressure   1,128 MPa   /   1,200 MPa limit</text>
+    <text x="529" y="46" font-size="22" fill="#f1f8ff" font-weight="bold" text-anchor="start">12 N·m</text>
+    <text x="971" y="46" font-size="16" fill="#b4cddc" font-weight="normal" text-anchor="end">50 mm between centres</text>
+    <g transform="translate(633.600 213) scale(3.88 -3.88) rotate(0.000000)" fill="#4fc5d5">
+      <defs><path id="gear20" d="M17.39229 -1.93858 A0.34 0.34 0 0 0 17.76142 -1.63768 L18.71447 -1.72555 L18.72315 -1.72617 L18.74922 -1.72734 L18.79270 -1.72799 L18.85359 -1.72706 L18.93180 -1.72349 L19.02721 -1.71624 L19.13965 -1.70425 L19.26892 -1.68648 L19.41474 -1.66191 L19.57681 -1.62950 L19.75476 -1.58825 L19.94820 -1.53717 L20.15668 -1.47528 L20.37970 -1.40162 L20.61672 -1.31526 L20.86716 -1.21529 L21.13040 -1.10080 L21.40577 -0.97094 L21.69257 -0.82487 L21.99004 -0.66178 A22.0 22.0 0 0 1 21.99004 0.66178 L21.69257 0.82487 L21.40577 0.97094 L21.13040 1.10080 L20.86716 1.21529 L20.61672 1.31526 L20.37970 1.40162 L20.15668 1.47528 L19.94820 1.53717 L19.75476 1.58825 L19.57681 1.62950 L19.41474 1.66191 L19.26892 1.68648 L19.13965 1.70425 L19.02721 1.71624 L18.93180 1.72349 L18.85359 1.72706 L18.79270 1.72799 L18.74922 1.72734 L18.72315 1.72617 L18.71447 1.72555 L17.76142 1.63768 A0.34 0.34 0 0 0 17.39229 1.93858 L16.99476 1.89427 L16.99476 -1.89427 Z"/></defs>
+      <circle r="17.5"/>
+      <use xlink:href="#gear20" transform="rotate(0.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(18.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(36.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(54.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(72.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(90.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(108.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(126.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(144.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(162.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(180.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(198.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(216.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(234.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(252.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(270.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(288.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(306.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(324.000000)"/>
+      <use xlink:href="#gear20" transform="rotate(342.000000)"/>
+      <circle r="6.0" fill="#0d2030"/>
+      <circle r="20.0" fill="none" stroke="#0d2030" opacity=".7" stroke-width=".3" stroke-dasharray="1 1"/>
+    </g>
+    <text x="634" y="220" font-size="20" fill="#f1f8ff" font-weight="bold" text-anchor="middle">20</text>
+    <g transform="translate(827.600 213) scale(3.88 -3.88) rotate(174.000000)" fill="#f1ad58">
+      <defs><path id="gear30" d="M27.41536 -2.15591 A0.34 0.34 0 0 0 27.77683 -1.84331 L28.12891 -1.86667 L28.13906 -1.86717 L28.16955 -1.86791 L28.22038 -1.86782 L28.29152 -1.86580 L28.38287 -1.86077 L28.49433 -1.85162 L28.62571 -1.83729 L28.77680 -1.81670 L28.94736 -1.78878 L29.13707 -1.75247 L29.34560 -1.70672 L29.57257 -1.65051 L29.81754 -1.58282 L30.08005 -1.50263 L30.35959 -1.40896 L30.65562 -1.30085 L30.96754 -1.17735 L31.29473 -1.03753 L31.63653 -0.88049 L31.99223 -0.70534 A32.0 32.0 0 0 1 31.99223 0.70534 L31.63653 0.88049 L31.29473 1.03753 L30.96754 1.17735 L30.65562 1.30085 L30.35959 1.40896 L30.08005 1.50263 L29.81754 1.58282 L29.57257 1.65051 L29.34560 1.70672 L29.13707 1.75247 L28.94736 1.78878 L28.77680 1.81670 L28.62571 1.83729 L28.49433 1.85162 L28.38287 1.86077 L28.29152 1.86580 L28.22038 1.86782 L28.16955 1.86791 L28.13906 1.86717 L28.12891 1.86667 L27.77683 1.84331 A0.34 0.34 0 0 0 27.41536 2.15591 L27.01659 2.12455 L27.01659 -2.12455 Z"/></defs>
+      <circle r="27.5"/>
+      <use xlink:href="#gear30" transform="rotate(0.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(12.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(24.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(36.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(48.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(60.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(72.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(84.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(96.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(108.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(120.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(132.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(144.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(156.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(168.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(180.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(192.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(204.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(216.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(228.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(240.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(252.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(264.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(276.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(288.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(300.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(312.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(324.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(336.000000)"/>
+      <use xlink:href="#gear30" transform="rotate(348.000000)"/>
+      <circle r="8.0" fill="#0d2030"/>
+      <circle r="30.0" fill="none" stroke="#0d2030" opacity=".7" stroke-width=".3" stroke-dasharray="1 1"/>
+    </g>
+    <text x="828" y="220" font-size="20" fill="#f1f8ff" font-weight="bold" text-anchor="middle">30</text>
+    <text x="750" y="373" font-size="19" fill="#f1f8ff" font-weight="bold" text-anchor="middle">20 / 30 teeth    ·    1.5 to 1</text>
+    <text x="750" y="407" font-size="16" fill="#b4cddc" font-weight="normal" text-anchor="middle">Peak pressure   1,093 MPa   /   1,200 MPa limit</text>
+  </g>
+</svg>

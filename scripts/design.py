@@ -52,6 +52,7 @@ STUDY = {
     "stepped_beam",
     "member",
     "rotor",
+    "spur",
     "convergence",
 }
 GEOMETRY = {"articulation", "modal", "solid", "sweep", "service", "plate"}
@@ -199,6 +200,15 @@ def analysis_inputs(a, env, geometry):
                     expected = a["case"]["currency"] + ("/h" if key == "rate_per_h" else "")
                     check(unit(item[key]["unit"]) == unit(expected), "wrong route cost unit")
     params = resolve(a["case"], env)
+    if solver == "spur":
+        from spur import METRICS
+        from gear_profile import bind as bind_gears
+
+        for path in [v[0] for v in a["read"].values()] + list(a.get("capacities", {})):
+            check(path in METRICS, "use a top-level spur decision metric")
+        if "occurrences" in params:
+            return bind_gears(params, geometry)
+        check("phase_rad" not in params, "bind occurrences for an installed mesh phase")
     if solver == "rotor":
         from rotor import METRICS
         from rotor_profile import bind as bind_rotor
@@ -553,6 +563,7 @@ def validate(c):
             if (
                 a["solver"] in GEOMETRY
                 or (a["solver"] in ("member", "rotor") and "occurrence" in a["case"])
+                or (a["solver"] == "spur" and "occurrences" in a["case"])
                 or (a["solver"] == "convergence" and a["case"]["solver"] == "solid")
             ):
                 check(

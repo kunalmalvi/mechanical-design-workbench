@@ -1,5 +1,12 @@
 # Change history
 
+## 6.20.0
+
+- Size unshifted external spur pairs across tooth counts and face widths. Check backlash over centre and tooth thickness bounds, interference, contact continuity, Lewis bending and full-load Hertz pressure.
+- Generate involute STEP teeth with tangent root blends. Measure both exports, compare contours over one pitch and repeat the load check using the mounted parts.
+- Preserve candidate rejections and report the governing contact point, member ratings and sampled gaps. Add 24 tests and a [worked torque comparison](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.20.0/docs/recipes.md#choose-a-spur-pair).
+- Review [model limits](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.20.0/references/spur.md) and [upgrade guidance](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.20.0/docs/release.md#upgrading-from-619).
+
 ## 6.19.0
 
 - Size stepped shafts on two radial bearings with overhangs, simultaneous forces and balanced steady torques. Generate shoulder fillets and closed keyways on the same profile used for analysis.

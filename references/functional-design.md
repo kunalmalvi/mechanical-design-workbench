@@ -7,6 +7,7 @@ Start with the decision. The examples in this guide use different models. Treat 
 | Where do the forces and moments go? | `loadpath` | Core | [Three connected interfaces](../assets/cases/loadpath.json) |
 | Which combination carries every declared load? | `transmission` | Core | [Drive study](../assets/cases/design-drive.json) and [catalogue](../assets/cases/stage-catalog.json) |
 | Can the actual mounting pattern carry load and admit tools? | `assembly.mounts` and `loadpath` | Engineering | [Through bolts](../assets/cases/design-mount.json) and [exercise kits](../assets/cases/mount-kits.json) |
+| Will a gear pair meet speed, play and strength limits in its installed position? | [Involute gears](spur.md) | Core with dimensions, engineering with CAD | [Spur pair](../assets/cases/design-gear.json) |
 | Which shaft size meets fatigue, key transfer, bearing life and speed limits? | [Rotating shaft](rotor.md) | Core with dimensions, engineering with CAD | [Keyed drive](../assets/cases/design-rotor.json) |
 | Can a cantilever carry changing forces without excessive damage or loss of stability? | [Member checks](member.md) | Core for direct dimensions, engineering for STEP or CalculiX | [Five stock sections](../assets/cases/design-member.json) |
 | Can a joint stay closed and resist slip when the load reverses? | [Paired joint checks](preloaded-joints.md) | Engineering | [Fastener selection](../assets/cases/design-fastener.json) and [kits](../assets/cases/fastener-kits.json) |
@@ -78,7 +79,7 @@ The access model assumes a straight approach and a coaxial tool. It does not cov
 
 ## Size a supported drive
 
-Use `workbench.py seed drive drive` or run the [drive case](../assets/cases/design-drive.json) beside its catalogue. `transmission` models one unshifted external spur pair on parallel Z shafts. The pinion center is at X = 0. The wheel center is at positive X equal to the nominal center distance. Both have Y = 0. `mesh_z_mm` is the common gear mid-plane.
+Use [spur](spur.md) for actual teeth, centre tolerances and installed phase. Use `workbench.py seed drive drive` or run the [drive case](../assets/cases/design-drive.json) beside its catalogue. `transmission` models one unshifted external spur pair on parallel Z shafts. The pinion center is at X = 0. The wheel center is at positive X equal to the nominal center distance. Both have Y = 0. `mesh_z_mm` is the common gear mid-plane.
 
 | Inputs | Interpretation |
 | --- | --- |

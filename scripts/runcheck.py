@@ -189,6 +189,9 @@ def verify_interfaces(folder, model, cad, *, allow_rejected=False):
     from rotor_profile import records as rotor_records
 
     check(exact(rotor_records(model, cad), cad.get("rotors", {})), "rotor profile mismatch")
+    from gear_profile import records as gear_records
+
+    check(exact(gear_records(model, cad), cad.get("gears", {})), "gear profile mismatch")
     expected = model["mates"]
     check(isinstance(expected, list), "missing mate list")
     ids = set()
@@ -246,7 +249,7 @@ def verify_interfaces(folder, model, cad, *, allow_rejected=False):
     for source, key in (("assembly", "mates"), ("parts", "part_mates")):
         facts = records[source]
         check(len(facts) == len(expected), "incomplete interface measurements")
-        replay = [assess(m, f) for m, f in zip(expected, facts, strict=True)]
+        replay = [assess(m, f, cad.get("gears")) for m, f in zip(expected, facts, strict=True)]
         check(exact(replay, cad[key]), "interface check mismatch")
         if replay:
             table(folder / (key + ".csv"), replay)
@@ -277,7 +280,14 @@ def verify_interfaces(folder, model, cad, *, allow_rejected=False):
         "assembly verification count mismatch",
     )
     return [
-        {k: row[k] for k in ("id", "kind", "basis", "limiting", "margin_mm")} | {"source": source}
+        {
+            k: row[k]
+            for k in (
+                "id", "kind", "basis", "limiting", "margin_mm",
+                "stations", "expected_gap_mm", "max_difference_mm", "min_gap_mm",
+            )
+            if k in row and (k != "min_gap_mm" or row["kind"] == "roll")
+        } | {"source": source}
         for source, key in (("assembly", "mates"), ("parts", "part_mates"))
         for row in cad[key]
     ]
@@ -530,13 +540,19 @@ def decision(folder, case, result, details=None, *, source_dir=None):
             details["analyses"] = proof
             for phase in ("screen", "validation"):
                 for spec in case.get(phase, {}).get("analyses", []):
-                    if spec["solver"] != "rotor":
+                    if spec["solver"] == "rotor":
+                        from rotor import summary
+
+                        group = "rotors"
+                    elif spec["solver"] == "spur":
+                        from spur import summary
+
+                        group = "gears"
+                    else:
                         continue
                     for label in labels:
                         data = load(trial / phase / label / spec["id"] / "output.json")
-                        from rotor import summary
-
-                        details.setdefault("rotors", []).append(
+                        details.setdefault(group, []).append(
                             dict(phase=phase, analysis=spec["id"], load=label, **summary(data))
                         )
             for label in labels:

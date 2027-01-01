@@ -2,6 +2,38 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Choose a spur pair
+
+Can a compact drive carry 50% more torque while keeping its output speed? The [gear study](../assets/cases/design-gear.json) compares 50 combinations of tooth counts and face width. It minimizes ratio error first, centre distance second and width third. The [model guide](../references/spur.md) explains the inputs and verification limits.
+
+![Two selected nominal spur pairs at the same scale, with tooth counts, centre distances and predicted contact pressure](media/gear-pairs.svg)
+
+Use the engineering profile. Keep each manifest digest separately and substitute it for `DIGEST` when verifying the corresponding run.
+
+```bash
+python scripts/machine.py preflight assets/cases/design-gear.json
+python scripts/machine.py run assets/cases/design-gear.json runs/gears --details
+python scripts/machine.py verify assets/cases/design-gear.json runs/gears --sha256 DIGEST --details
+```
+
+At 8 N·m and 1,500 rpm, 41 combinations fail screening. Of the nine that reach ranking, the leading pair passes the assembly and mounted checks. The 18-tooth driver turns the 27-tooth wheel at 1,000 rpm in the opposite direction.
+
+| Candidate | Face width | Centre distance | Peak pressure at 8 N·m | Decision |
+| --- | ---: | ---: | ---: | --- |
+| D0001 | 12 mm | 45 mm | 1,302 MPa | Exceeds the example limit of 1,200 MPa |
+| D0002 | 16 mm | 45 mm | 1,128 MPa | Selected |
+
+Open `runs/gears/search/D0002/assembly/viewer.html`. Both gears and the two journals have individual STEP files. The journal fits check alignment and diametral clearance. Retention, bearings and torque connections need separate design.
+
+Compare two measurements that are easy to confuse.
+
+- **Total backlash** ranges from 0.08179 to 0.15832 mm with centre distance varying by ±0.025 mm and each tooth thickness by ±0.01 mm. The minimum contact ratio is 1.567.
+- **One-sided normal gap** at the nominal, centred position is approximately 0.05638 mm. This is half the nominal circumferential play multiplied by the cosine of 20 degrees. Compare the 16 readings for each STEP representation in `assembly/output.json` with the `Mesh` row of `mates.csv` and `part_mates.csv`.
+
+Copy the JSON to a new file and change only `loads.running.drive` to `[12,"Nm"]`. Preflight, run and verify in a fresh folder. D0002 now reaches 1,381 MPa. The new leader D0026 uses 20 and 30 teeth at 50 mm centres with the same 16 mm face. It predicts 1,093 MPa. **The second pair needs 5 mm more housing space between shafts.** If the existing centres are fixed, restrict the study to those centres and check feasibility again.
+
+Inspect `details.gears` for both passes. The governing site here is approach at the tight centre limit. The material ratings and duty are illustrative. Obtain real tooth factors, profile tolerances, lubrication data and independent load and durability evidence before release.
+
 ## Size a keyed shaft
 
 How much does a small load change matter when a shaft already passes its static strength check? This [study](../assets/cases/design-rotor.json) compares five body diameters on the same 20 mm bearing seats. It minimizes circular stock area. See the [shaft model](../references/rotor.md) for assumptions, equations and input fields.

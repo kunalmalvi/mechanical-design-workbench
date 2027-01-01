@@ -88,6 +88,7 @@ Examples exercise the same interface across unrelated domains.
 | [Spring](../assets/cases/design-spring.json) | Guided compression, stress and travel with uncertain dimensions and stiffness | Core |
 | [Brace](../assets/cases/design-brace.json) | Column stability, tool access, shrinkage, scrap and cost per good part | Core |
 | [Bearing substitution](../assets/cases/design-bearing.json) | Manufacturer records, fit envelope, clearance class, seals, speed and radial life | Core |
+| [Spur pair](../assets/cases/design-gear.json) | [Choose tooth counts and width, check backlash, bending and contact pressure, then roll the STEP teeth](spur.md) | CadQuery |
 | [Keyed shaft](../assets/cases/design-rotor.json) | [Steady torque, overhung loads, fatigue, bearing life and first bending speed](rotor.md) | CadQuery |
 | [Combined loading](../assets/cases/design-member.json) | [Rectangular cantilever under changing forces](member.md), fatigue and two independent mesh comparisons | CadQuery and CalculiX |
 | [Fastener selection](../assets/cases/design-fastener.json) | [Thread engagement, preload, joint opening, slip and axial fatigue at both ends of a cycle](preloaded-joints.md) | Engineering |
