@@ -2,6 +2,34 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Compare machining cost and accuracy
+
+Can a cheaper blank make the part more expensive? Try a case where the holder needs extra reach to clear a raised edge. Extra reach increases bar deflection. Changing the stock changes the load on the same bar.
+
+The [receiver study](../assets/cases/design-boring.json) applies a single finish cut to each of two holes. It compares two materials, two nominal diameters, two bar projections and three feeds. All [stock data](../assets/cases/boring-stock.json), tooling, rates, limits and yields are synthetic. The price covers the receiver blank and the listed operation. It excludes initial machining and the mating pins.
+
+Use the engineering profile. Inspect preflight before running and keep the returned manifest digest separately. Replace `DIGEST` below with that value.
+
+```bash
+python scripts/machine.py preflight assets/cases/design-boring.json
+python scripts/machine.py run assets/cases/design-boring.json runs/receiver --details
+python scripts/machine.py verify assets/cases/design-boring.json runs/receiver --sha256 DIGEST --details
+```
+
+Open `runs/receiver/report.html`. Twelve options pass the numerical screen. Seven of those fail CAD checks before the eighth, D0021, qualifies. Four later options remain screened only. Compare these trials at a common 10.08 mm bore and 0.055 mm/rev feed.
+
+| Trial | Material | Projection | Predicted motion | Diameter reserve | INR per good receiver | Decision |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| D0016 | Carbon steel | 16 mm | 2.28 µm | +1.45 µm | 29.47 | Holder hits the raised edge |
+| D0022 | Carbon steel | 21 mm | 4.48 µm | −2.95 µm | 29.47 | Diameter budget exceeded in the screen |
+| D0021 | Light alloy | 21 mm | 2.12 µm | +1.76 µm | 33.60 | First option to meet every modeled limit |
+
+**Check the cut.** Open `search/D0021/validation/installed/asDrawn/boring_passes.csv` under the run directory. The highest target diameter is 10.092 mm and the smallest incoming diameter is 9.45 mm. The maximum radial cut is half their difference, 0.321 mm. Multiply by 0.055 mm/rev and 900 N/mm² to get 15.8895 N tangential force. Deduct 1 µm of measurement uncertainty, 3 µm of residual error and twice 2.121 µm of motion from a 10 µm half band. Only 1.758 µm remains. Keep this margin separate from the assembled pin clearance.
+
+**Check the price.** Two 15 mm travels at 176 mm/min take 10.23 seconds. Handling, indexing and expected edge changes bring the cycle to 23.57 seconds per start. For 200 good receivers at 98% yield, `boring_costs.csv` shows INR 5,124.49 in stock, 92.76 in edges and 1,502.46 in machine time including setup. The alternatives labeled `plan`, `assembly` and `parts` each estimate the same batch.
+
+**Challenge the result.** Restrict `choices[0].allow` to `["Carbon"]` in a copy beside its catalogue. Preserve every other limit and run into a new folder. Expect exit 3 and no selection. Inspect the failed cutting limits and the holder sweep before proposing a different setup. Use the [calculation and input guide](../references/boring.md) for multiple passes, evidence requirements and limits. No physical capability data is included.
+
 ## Check a production fit
 
 Two pins locate a guide. Both bores are larger than the pins. Will they still slide together when the pins get hot and the guide gets cold? Can the boring bar reach the far face without running the holder into the raised edge?

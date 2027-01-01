@@ -20,6 +20,12 @@ ROUTES = [
         "Loading basis, corrected fatigue strength, geometry, derating and material evidence",
     ),
     (
+        "boring",
+        r"boring bars?|single.point boring|finish boring|rough boring|pre.?bores?|bore machining",
+        ["boring"],
+        "Controlled through bores, stock limits, bar stiffness, cutting data, machine limits and shop rates",
+    ),
+    (
         "production",
         r"shrinkage|production yield|process yield|scrap|machining|bending allowance|unit cost|tool reach",
         ["route"],

@@ -1,0 +1,607 @@
+{
+  "machine": "Finish boring a two-pin guide",
+  "component": "CUT01",
+  "configuration": "single station, two holes",
+  "revision": "01",
+  "component_revision": "A",
+  "basis": "Synthetic cost and machining study for one receiver. All limits and tool data are illustrative. Pins, initial stock preparation, fixture design and component qualification are outside the estimate. Upper approach only.",
+  "parameters": {
+    "bore": [
+      "mm",
+      10.06,
+      10.08
+    ],
+    "stickout": [
+      "mm",
+      16,
+      21
+    ],
+    "feed": [
+      "mm",
+      0.04,
+      0.055,
+      0.09
+    ]
+  },
+  "constants": {
+    "shaft": [
+      10,
+      "mm"
+    ]
+  },
+  "loads": {
+    "installed": {}
+  },
+  "screen": {
+    "analyses": [
+      {
+        "id": "estimate",
+        "solver": "boring",
+        "case": {
+          "workpiece": "Receiver",
+          "basis": "Synthetic single-point through boring on the isolated finished receiver. Constant upper force coefficients for the two grades with one specified insert.",
+          "stock": {
+            "material": {
+              "grade_index": {
+                "calc": "blank_grade",
+                "unit": "1"
+              },
+              "grades": [
+                "Study light alloy",
+                "Study medium carbon steel"
+              ]
+            },
+            "basis": "CUT01, exercise only",
+            "density_kg_m3": {
+              "calc": "blank_rho",
+              "unit": "kg/m^3"
+            },
+            "ppm_K": {
+              "calc": "blank_alpha",
+              "unit": "ppm/K"
+            },
+            "blank_volume_mm3": 30000,
+            "kc_MPa": {
+              "calc": "blank_kc",
+              "unit": "MPa"
+            },
+            "speed_m_min": [
+              {
+                "calc": "blank_vmin",
+                "unit": "m/min"
+              },
+              {
+                "calc": "blank_vmax",
+                "unit": "m/min"
+              }
+            ],
+            "radial_ratio": 0.45,
+            "axial_ratio": 0.3
+          },
+          "machine": {
+            "basis": "Synthetic derated limits throughout the speed range",
+            "max_rpm": 4200,
+            "efficiency": 0.8,
+            "max_input_kW": 0.6,
+            "max_torque_Nm": 1.2,
+            "max_thrust_N": 60,
+            "max_feed_mm_min": 280
+          },
+          "tool": {
+            "basis": "Illustrative 8 mm bar with one edge",
+            "section_mm": 7.4,
+            "E_MPa": 210000,
+            "allowable_MPa": 250,
+            "nose_mm": 0.8,
+            "max_projection_ratio": 4,
+            "feed_mm_rev": [
+              0.025,
+              0.1
+            ],
+            "radial_cut_mm": [
+              0.06,
+              0.38
+            ],
+            "fixture_um_N": 0.012,
+            "residual_diameter_mm": 0.003,
+            "extra_ra_um": 0.13,
+            "edge_life_s": 1800
+          },
+          "bores": [
+            {
+              "fit": "Left",
+              "depth_mm": 12,
+              "prebore_mm": [
+                9.45,
+                9.55
+              ]
+            },
+            {
+              "fit": "Right",
+              "depth_mm": 12,
+              "prebore_mm": [
+                9.45,
+                9.55
+              ]
+            }
+          ],
+          "passes": [
+            {
+              "rpm": 3200,
+              "feed_mm_rev": {
+                "calc": "feed",
+                "unit": "mm"
+              },
+              "approach_mm": 2
+            }
+          ],
+          "batch": {
+            "currency": "INR",
+            "good_units": 200,
+            "yield_ratio": 0.98,
+            "setup_s": 1200,
+            "handling_s": 10,
+            "index_s": 1.5,
+            "edge_change_s": 60,
+            "price_per_kg": {
+              "calc": "blank_price",
+              "unit": "INR/kg"
+            },
+            "rate_per_h": 900,
+            "edge_price": 80
+          }
+        },
+        "read": {
+          "cost": [
+            "unit_cost",
+            "INR"
+          ],
+          "cycle": [
+            "cycle_s",
+            "s"
+          ],
+          "bend": [
+            "max_deflection_mm",
+            "mm"
+          ]
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "cycleTime",
+        "expr": "cycle",
+        "unit": "s",
+        "op": "<=",
+        "limit": 30
+      },
+      {
+        "id": "barMotion",
+        "expr": "bend",
+        "unit": "mm",
+        "op": "<=",
+        "limit": 0.004
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "price",
+      "expr": "cost",
+      "unit": "INR",
+      "sense": "min"
+    },
+    {
+      "id": "smallBore",
+      "expr": "bore",
+      "unit": "mm",
+      "sense": "min"
+    },
+    {
+      "id": "shortBar",
+      "expr": "stickout",
+      "unit": "mm",
+      "sense": "min"
+    }
+  ],
+  "assembly": {
+    "definitions": [
+      {
+        "id": "Bridge",
+        "revision": "A",
+        "material": "Steel exercise",
+        "density_kg_m3": 7850,
+        "features": [
+          {
+            "shape": "box",
+            "size_mm": [
+              72,
+              24,
+              6
+            ],
+            "at_mm": [
+              -36,
+              -12,
+              -7
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": {
+              "calc": "shaft",
+              "unit": "mm"
+            },
+            "length_mm": 14.5,
+            "at_mm": [
+              -20,
+              0,
+              -1.5
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": {
+              "calc": "shaft",
+              "unit": "mm"
+            },
+            "length_mm": 14.5,
+            "at_mm": [
+              20,
+              0,
+              -1.5
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Guide",
+        "revision": "A",
+        "material": {
+          "grade_index": {
+            "calc": "blank_grade",
+            "unit": "1"
+          },
+          "grades": [
+            "Study light alloy",
+            "Study medium carbon steel"
+          ]
+        },
+        "density_kg_m3": {
+          "calc": "blank_rho",
+          "unit": "kg/m^3"
+        },
+        "features": [
+          {
+            "shape": "box",
+            "size_mm": [
+              72,
+              24,
+              12
+            ],
+            "at_mm": [
+              -36,
+              -12,
+              0
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "action": "cut",
+            "diameter_mm": {
+              "calc": "bore",
+              "unit": "mm"
+            },
+            "length_mm": 14,
+            "at_mm": [
+              -20,
+              0,
+              -1
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "action": "cut",
+            "diameter_mm": {
+              "calc": "bore",
+              "unit": "mm"
+            },
+            "length_mm": 14,
+            "at_mm": [
+              20,
+              0,
+              -1
+            ]
+          },
+          {
+            "shape": "box",
+            "size_mm": [
+              9,
+              24,
+              6
+            ],
+            "at_mm": [
+              -36,
+              -12,
+              11
+            ]
+          }
+        ]
+      }
+    ],
+    "occurrences": [
+      {
+        "id": "Tool",
+        "part": "Bridge",
+        "color": "#315ed1",
+        "explode_mm": [
+          0,
+          0,
+          -24
+        ]
+      },
+      {
+        "id": "Receiver",
+        "part": "Guide",
+        "color": "#9bb3c6",
+        "at_mm": [
+          0.004,
+          0,
+          0
+        ]
+      }
+    ],
+    "mates": [
+      {
+        "id": "Left",
+        "kind": "fit",
+        "a": "Tool",
+        "b": "Receiver",
+        "shaft_mm": {
+          "calc": "shaft",
+          "unit": "mm"
+        },
+        "bore_mm": {
+          "calc": "bore",
+          "unit": "mm"
+        },
+        "shaft_axis_mm": [
+          -20,
+          0,
+          5
+        ],
+        "bore_axis_mm": [
+          -19.996,
+          0,
+          5
+        ],
+        "max_offset_mm": 0.03,
+        "min_overlap_mm": 11.5,
+        "clearance_mm": [
+          0.02,
+          0.105
+        ],
+        "manufacturing": {
+          "basis": "Exercise fixture at 20 deg C. Include independent pitch change in the datum bound. Both holes share a setup.",
+          "shaft": {
+            "process": "Finish grind",
+            "datum_frame": "A B C",
+            "deviation_mm": [
+              -0.004,
+              0.006
+            ],
+            "condition": "RFS",
+            "position_diameter_mm": 0.006,
+            "form_radial_mm": 0.001,
+            "ppm_K": 12,
+            "delta_K": [
+              0,
+              50
+            ],
+            "ra_limit_um": 0.8,
+            "ra_process_max_um": 0.55,
+            "ra_uncertainty_um": 0.1,
+            "size_uncertainty_mm": 0.001,
+            "position_uncertainty_mm": 0.001,
+            "inspection": "Compare at reference temperature on fixture ABC using a CMM and a stylus profilometer under the study method"
+          },
+          "bore": {
+            "process": "Finish bore",
+            "datum_frame": "A B C",
+            "deviation_mm": [
+              -0.008,
+              0.012
+            ],
+            "condition": "MMC",
+            "position_diameter_mm": 0.008,
+            "form_radial_mm": 0.001,
+            "ppm_K": {
+              "calc": "blank_alpha",
+              "unit": "ppm/K"
+            },
+            "delta_K": [
+              -20,
+              10
+            ],
+            "ra_limit_um": 0.8,
+            "ra_process_max_um": 0.65,
+            "ra_uncertainty_um": 0.1,
+            "size_uncertainty_mm": 0.001,
+            "position_uncertainty_mm": 0.001,
+            "inspection": "Compare at reference temperature on fixture ABC using a CMM and a stylus profilometer under the study method"
+          },
+          "datum_shift_mm": 0.002,
+          "axial_shift_mm": 0.5,
+          "min_radial_gap_mm": 0.008,
+          "boring": {
+            "direction": [
+              0,
+              0,
+              -1
+            ],
+            "bar_diameter_mm": 8,
+            "holder_diameter_mm": 20,
+            "usable_mm": {
+              "calc": "stickout",
+              "unit": "mm"
+            },
+            "overtravel_mm": 1,
+            "setup_radial_mm": 0.04,
+            "setup_axial_mm": 0.1,
+            "min_gap_mm": 0.2
+          }
+        }
+      },
+      {
+        "id": "Right",
+        "kind": "fit",
+        "a": "Tool",
+        "b": "Receiver",
+        "shaft_mm": {
+          "calc": "shaft",
+          "unit": "mm"
+        },
+        "bore_mm": {
+          "calc": "bore",
+          "unit": "mm"
+        },
+        "shaft_axis_mm": [
+          20,
+          0,
+          5
+        ],
+        "bore_axis_mm": [
+          20.004,
+          0,
+          5
+        ],
+        "max_offset_mm": 0.03,
+        "min_overlap_mm": 11.5,
+        "clearance_mm": [
+          0.02,
+          0.105
+        ],
+        "manufacturing": {
+          "basis": "Exercise fixture at 20 deg C. Include independent pitch change in the datum bound. Both holes share a setup.",
+          "shaft": {
+            "process": "Finish grind",
+            "datum_frame": "A B C",
+            "deviation_mm": [
+              -0.004,
+              0.006
+            ],
+            "condition": "RFS",
+            "position_diameter_mm": 0.006,
+            "form_radial_mm": 0.001,
+            "ppm_K": 12,
+            "delta_K": [
+              0,
+              50
+            ],
+            "ra_limit_um": 0.8,
+            "ra_process_max_um": 0.55,
+            "ra_uncertainty_um": 0.1,
+            "size_uncertainty_mm": 0.001,
+            "position_uncertainty_mm": 0.001,
+            "inspection": "Compare at reference temperature on fixture ABC using a CMM and a stylus profilometer under the study method"
+          },
+          "bore": {
+            "process": "Finish bore",
+            "datum_frame": "A B C",
+            "deviation_mm": [
+              -0.008,
+              0.012
+            ],
+            "condition": "MMC",
+            "position_diameter_mm": 0.008,
+            "form_radial_mm": 0.001,
+            "ppm_K": {
+              "calc": "blank_alpha",
+              "unit": "ppm/K"
+            },
+            "delta_K": [
+              -20,
+              10
+            ],
+            "ra_limit_um": 0.8,
+            "ra_process_max_um": 0.65,
+            "ra_uncertainty_um": 0.1,
+            "size_uncertainty_mm": 0.001,
+            "position_uncertainty_mm": 0.001,
+            "inspection": "Compare at reference temperature on fixture ABC using a CMM and a stylus profilometer under the study method"
+          },
+          "datum_shift_mm": 0.002,
+          "axial_shift_mm": 0.5,
+          "min_radial_gap_mm": 0.008,
+          "boring": {
+            "direction": [
+              0,
+              0,
+              -1
+            ],
+            "bar_diameter_mm": 8,
+            "holder_diameter_mm": 20,
+            "usable_mm": {
+              "calc": "stickout",
+              "unit": "mm"
+            },
+            "overtravel_mm": 1,
+            "setup_radial_mm": 0.04,
+            "setup_axial_mm": 0.1,
+            "min_gap_mm": 0.2
+          }
+        }
+      }
+    ]
+  },
+  "catalog_file": "boring-stock.json",
+  "catalog_issue": "CUT01",
+  "choices": [
+    {
+      "id": "blank",
+      "allow": [
+        "Light",
+        "Carbon"
+      ],
+      "basis": [
+        "exercise"
+      ]
+    }
+  ],
+  "validation": {
+    "analyses": [
+      {
+        "id": "asDrawn",
+        "solver": "boring",
+        "case": {
+          "from_screen": "estimate"
+        },
+        "read": {
+          "requoted": [
+            "unit_cost",
+            "INR"
+          ],
+          "spare": [
+            "min_size_margin_mm",
+            "mm"
+          ]
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "budget",
+        "expr": "requoted",
+        "unit": "INR",
+        "op": "<=",
+        "limit": 40
+      },
+      {
+        "id": "sizeMargin",
+        "expr": "spare",
+        "unit": "mm",
+        "op": ">=",
+        "limit": 0
+      }
+    ]
+  }
+}

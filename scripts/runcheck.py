@@ -571,6 +571,10 @@ def decision(folder, case, result, details=None, *, source_dir=None):
                         from rotor import summary
 
                         group = "rotors"
+                    elif spec["solver"] == "boring":
+                        from boring import summary
+
+                        group = "boring"
                     elif spec["solver"] == "drivetrain":
                         from drivetrain import summary
 

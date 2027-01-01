@@ -13,6 +13,7 @@
 | Automate calculations | [Operations](../references/operations.md) | Separate outcomes for selection, infeasibility, execution failure and evidence failure |
 | Solve motion and improve a design | [Mechanisms and redesign](../references/mechanisms.md) | Joint closure, effort, STEP clearance, machining features and approved adjustments |
 | Design a new product or mechanism | [General design](../references/general-design.md) | Model limits, alternatives and verification plan |
+| Compare machining plans | [Cutting forces, stiffness and cost](../references/boring.md) | [A choice between two grades and three feeds](recipes.md#compare-machining-cost-and-accuracy) |
 | Check production fits | [Position, finish and inspection limits](../references/production-fits.md) | [Two bores, a raised edge and a tool change](recipes.md#check-a-production-fit) |
 | Inspect a removable connection | [Machined shaft interfaces](../references/couplings.md) | [Key, spline, rings and service routes](recipes.md#check-a-removable-hub) |
 | Compare coupled applications | [Machine studies](../references/machine-studies.md) | Trial records, governing loads and independent checks |

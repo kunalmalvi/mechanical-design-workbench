@@ -6,48 +6,9 @@ from dfx_common import rows, unique, txt, nn
 from engineering_math import name
 import gear_profile, rotor_profile, couplings
 
+from study_links import expand as expand, links as links
+
 SIDES = ("input", "output")
-
-
-def expand(a, study):
-    """Make assembly and reused screen inputs visible to dependency and challenge tracking."""
-    if a["solver"] != "drivetrain":
-        return a
-    spec = a["case"]
-    if "from_screen" in spec:
-        fields(spec, "from_screen")
-        matches = [
-            x
-            for x in study["screen"]["analyses"]
-            if x["id"] == spec["from_screen"] and x["solver"] == "drivetrain"
-        ]
-        check(len(matches) == 1, "require one drivetrain screen")
-        spec = matches[0]["case"]
-    check(
-        "model" not in spec and "measured" not in spec,
-        "assembly and measurement overrides prohibited",
-    )
-    return dict(a, case=dict(spec, model=study["assembly"]))
-
-
-def links(c):
-    screens = []
-    installed = []
-    for phase in ("screen", "validation"):
-        for a in c.get(phase, {}).get("analyses", []):
-            if a["solver"] != "drivetrain":
-                continue
-            check("assembly" in c, "drivetrain needs an assembly")
-            if phase == "screen":
-                check("from_screen" not in a["case"], "screen defines the duty")
-                screens.append(a["id"])
-            else:
-                fields(a["case"], "from_screen")
-                installed.append(a["case"]["from_screen"])
-    check(
-        len(set(screens)) == len(screens) and sorted(screens) == sorted(installed),
-        "pair each drivetrain screen with one installed validation",
-    )
 
 
 def components(c):

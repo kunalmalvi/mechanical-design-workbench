@@ -1,0 +1,81 @@
+{
+  "issue": "CUT01",
+  "items": [
+    {
+      "id": "Light",
+      "family": "BoringBlank",
+      "manufacturer": "Exercise",
+      "mpn": "Blank1",
+      "source": "Study light alloy. Synthetic blank, force envelope and tooling data for the exercise only.",
+      "basis": "exercise",
+      "data": {
+        "grade": [
+          1,
+          "1"
+        ],
+        "rho": [
+          2700,
+          "kg/m^3"
+        ],
+        "alpha": [
+          20,
+          "ppm/K"
+        ],
+        "kc": [
+          900,
+          "MPa"
+        ],
+        "vmin": [
+          70,
+          "m/min"
+        ],
+        "vmax": [
+          140,
+          "m/min"
+        ],
+        "price": [
+          310,
+          "INR/kg"
+        ]
+      }
+    },
+    {
+      "id": "Carbon",
+      "family": "BoringBlank",
+      "manufacturer": "Exercise",
+      "mpn": "Blank2",
+      "source": "Study medium carbon steel. Synthetic blank, force envelope and tooling data for the exercise only.",
+      "basis": "exercise",
+      "data": {
+        "grade": [
+          2,
+          "1"
+        ],
+        "rho": [
+          7800,
+          "kg/m^3"
+        ],
+        "alpha": [
+          12,
+          "ppm/K"
+        ],
+        "kc": [
+          1900,
+          "MPa"
+        ],
+        "vmin": [
+          45,
+          "m/min"
+        ],
+        "vmax": [
+          110,
+          "m/min"
+        ],
+        "price": [
+          90,
+          "INR/kg"
+        ]
+      }
+    }
+  ]
+}

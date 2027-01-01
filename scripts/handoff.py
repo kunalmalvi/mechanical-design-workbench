@@ -167,6 +167,9 @@ def prepare(root, run, *, source_review=None):
                 links["Boring access"] = link(asm / "bore_access.csv")
                 if any(not r["has_reading"] for r in detail["assembly"]["fit_limits"]):
                     holds.append("Obtain paired dimensional, position and surface finish readings.")
+            if "boring" in detail:
+                result["boring"] = detail["boring"]
+                holds.append("Confirm cutting data, tool and fixture clearance, measured capability and cost basis.")
             result["drawing"] = sheet.solve(
                 dict(
                     step="assembly.step",

@@ -1,5 +1,12 @@
 # Change history
 
+## 6.24.0
+
+- Compare single-point through-boring options by material, geometry, tool projection, pass schedule, feed and expected cost per conforming workpiece.
+- Check cutter loads, spindle limits, bar deflection, diameter budget, finish and incoming stock clearance. Recheck the process against the reopened assembly and individual STEP files.
+- Preserve failed screens, per-pass limits and batch costs for independent review. Replay the calculation and its three evidence tables with the core profile.
+- Add 16 regression tests, a [24-option exercise](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.24.0/docs/recipes.md#compare-machining-cost-and-accuracy), [calculation guide](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.24.0/references/boring.md) and [upgrade notes](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.24.0/docs/release.md#upgrading-from-623). The exercise uses synthetic data. Physical process qualification remains open.
+
 ## 6.23.0
 
 - Combine position at MMC or RFS, signed size limits, form, datum error and independent temperature changes on each measured pin and bore. Keep all 20 corner records per interface and STEP source.

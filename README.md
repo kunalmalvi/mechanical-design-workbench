@@ -70,6 +70,8 @@ Place a bolt pattern once. The same coordinates drill both plates, position the 
 
 **Will it still fit when it gets hot?** Follow each bore from the drawing to the shop floor. Combine size, position, temperature and surface form. [See the tool holder catch a raised edge](docs/recipes.md#check-a-production-fit) and inspect the measurement limits for the passing setup.
 
+**Which material actually costs less to machine?** A cheaper blank can need a slower cut. A longer tool may reach the work and bend too far to hold size. [Compare 24 choices](docs/recipes.md#compare-machining-cost-and-accuracy) and trace each estimate back to the cut and the drawing.
+
 [Try a service study](docs/recipes.md#design-for-service-access) · [Design for X](references/dfx.md) · [Cost and assembly](references/dfx-tools.md)
 
 </td></tr>
@@ -244,6 +246,7 @@ These twenty exercises show how to ask different engineering questions. [Explore
 | [Spring travel](assets/cases/design-spring.json) | Does the design still work when dimensions and material stiffness vary together? | Core |
 | [Bearing replacement](assets/cases/design-bearing.json) | Do two parts of the same size meet the same speed, seal and clearance requirements? | Core |
 | [Removable brace](assets/cases/design-brace.json) | What is the cost per good part after machining, joining, assembly and scrap? | Core |
+| [Machining cost and accuracy](assets/cases/design-boring.json) | Which stock, feed and tool projection can hold the bore size? [Inspect cutting loads, available tolerance and cost per good part](references/boring.md). | Engineering |
 | [Precision fits](assets/cases/design-machining.json) | Can every pin enter and can the boring tool reach? [Trace a failure to a tolerance corner or a physical obstruction](docs/recipes.md#check-a-production-fit). | Engineering |
 | [Removable hub](assets/cases/design-coupling.json) | Which end lets the wheel slide off? [Check the key, spline, ring grooves and removal order](docs/recipes.md#check-a-removable-hub). | Engineering |
 | [Integrated drive](assets/cases/design-drivetrain.json) | The teeth pass. Will the gear slip on its shaft? [Follow the load through two shafts and four bearings](docs/recipes.md#follow-a-drive-from-torque-to-bearing-loads). | Engineering |

@@ -18,6 +18,7 @@ COUNTED = {
     "rotor": "CHECKED",
     "spur": "CHECKED",
     "drivetrain": "CHECKED",
+    "boring": "CHECKED",
     "route": "CHECKED",
     "transmission": None,
     "loadpath": None,
@@ -190,6 +191,7 @@ def verdict(kind, c, r):
             "rotor",
             "spur",
             "drivetrain",
+            "boring",
             "loadpath",
             "transmission",
             "route",
@@ -211,6 +213,10 @@ def verdict(kind, c, r):
                 reasons.extend(s["id"] for s in r["scenarios"] if not s["passed"])
             if not reasons:
                 reasons.append("solver check failed")
+    if kind == "boring":
+        from boring import validate_checks
+
+        validate_checks(c, r)
     if kind == "drivetrain":
         from drivetrain import validate_checks
 

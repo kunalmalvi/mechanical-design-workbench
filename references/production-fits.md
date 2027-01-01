@@ -2,6 +2,8 @@
 
 Use this check for straight, complete cylindrical features at a specified assembly pose. Each `fit` mate pairs an external cylinder on occurrence `a` with an internal cylinder on `b`. Use one mate for every critical location. The [two-pin fixture](../assets/cases/design-machining.json) also illustrates a repeated diameter and a nearby wall. Run `seed STUDY machining` in the [workspace](workspace.md). Use the engineering profile for CAD and either profile to replay a preserved study.
 
+To compare machining options, add the [single-point boring analysis](boring.md). Its cut bands and error budget use the same bore specifications. The process check also considers the incoming opening before each cut.
+
 ## Choose the right model
 
 - Use [ordinary fits](general-design.md#fit-and-gap-checks) for nominal checks and simple symmetric budgets. Use [machined connections](couplings.md) for interrupted key or spline seats. Those seats require different measurement and retention models.

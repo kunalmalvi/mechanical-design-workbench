@@ -200,6 +200,27 @@ def resolve(obj, env, target=""):
             ]
         return [resolve(v, env, target) for v in obj]
     if isinstance(obj, dict):
+        if target == "material" and "grade_index" in obj:
+            from dfx_common import rows, txt
+
+            fields(obj, "grade_index grades")
+            index = scalar(resolve(obj["grade_index"], env, "grade_index"))
+            names = [txt(x) for x in rows(obj["grades"])]
+            check(len({n.casefold() for n in names}) == len(names), "duplicate material grade")
+            check(index == int(index) and 1 <= index <= len(names), "invalid material index")
+            return names[int(index) - 1]
+        if target == "batch" and "price_per_kg" in obj:
+            currency = obj["currency"]
+            result = {}
+            for k, v in obj.items():
+                if isinstance(v, dict) and k in ("price_per_kg", "rate_per_h", "edge_price"):
+                    suffix = {"price_per_kg": "/kg", "rate_per_h": "/h", "edge_price": ""}[k]
+                    fields(v, "calc unit")
+                    check(unit(v["unit"]) == unit(currency + suffix), "wrong boring cost unit for " + k)
+                    result[k] = number(calc(v["calc"], env), v["unit"])
+                else:
+                    result[k] = resolve(v, env, k)
+            return result
         if target == "costing" and "shaft_per_kg" in obj:
             currency = obj["currency"]
             result = {}
@@ -222,6 +243,13 @@ def resolve(obj, env, target=""):
                 "lewis_factor": "1",
                 "root_factor": "1",
                 "nut_factor":"1",
+                "grade_index": "1",
+                "feed_mm_rev": "mm",
+                "speed_m_min": "m/min",
+                "max_feed_mm_min": "mm/min",
+                "fixture_um_N": "um/N",
+                "extra_ra_um": "um",
+                "good_units": "1",
                 "ppm_K": "ppm/K",
                 "ra_limit_um": "um",
                 "ra_process_max_um": "um",

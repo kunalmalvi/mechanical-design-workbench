@@ -154,6 +154,7 @@ def evidence_section(c, folder):
                 "rotor",
                 "spur",
                 "drivetrain",
+                "boring",
             ):
                 continue
             for key in c["loads"]:
@@ -187,6 +188,21 @@ def evidence_section(c, folder):
                         )
                         if r["exclusions"]:
                             body.append("<p>Excluded interfaces</p>" + table(r["exclusions"]))
+                if method == "boring":
+                    root = f'search/{folder.name}/{phase}/{key}/{a["id"]}'
+                    body.append(f'<h4>{fmt(r["workpiece"])} · {fmt(r["material"])}</h4>')
+                    body.append("<p>Each row estimates the same job from a different source. Use the longest cycle for the quote.</p>")
+                    body.append(table(r["quotes"]))
+                    keep = ("source", "fit", "cut", "stage", "target_mm", "feed_mm_rev",
+                            "max_cut_mm", "tangential_N", "input_kW", "deflection_mm",
+                            "diameter_error_mm", "available_mm", "size_margin_mm", "finish_um", "cut_s")
+                    body.append("<h4>Passes and remaining tolerance</h4>")
+                    body.append(table([{k: row[k] for k in keep} for row in r["passes"][:40]]))
+                    body.append(
+                        f'<p>Up to 40 rows above. <a href="{root}/boring_passes.csv">All cuts</a> · '
+                        f'<a href="{root}/boring_limits.csv">Every limit and margin</a> · '
+                        f'<a href="{root}/boring_costs.csv">Batch estimates</a></p>'
+                    )
                 if method == "drivetrain":
                     root = f'search/{folder.name}/{phase}/{key}/{a["id"]}'
                     body.append(f'<p>{fmt(r["scope"])}</p>')
@@ -289,6 +305,49 @@ def evidence_section(c, folder):
     return "".join(body)
 
 
+def boring_section(c, out, history):
+    """Show rejected screens even when no candidate qualified for a STEP export."""
+    analyses = [a["id"] for a in c["screen"].get("analyses", []) if a["solver"] == "boring"]
+    if not analyses:
+        return ""
+    body = ["<h2>What does each machining option cost?</h2>",
+            "<p>The screen estimates one workpiece per start. Compare feed, peak bar motion and "
+            "remaining diameter allowance. A negative allowance fails. Fit, tool access and other "
+            "checks can still rule out a low estimate. Follow a trial for its cutting limits.</p>",
+            "<div><table><thead><tr><th>Trial</th><th>Outcome</th><th>Load / analysis</th><th>Stock</th>"
+            "<th>Projection (mm)</th><th>Finish (mm/rev)</th><th>Motion (µm)</th><th>Reserve (µm)</th>"
+            "<th>Seconds/start</th><th>Cost/good unit</th><th>Failed cutting limits</th></tr></thead><tbody>"]
+    shown = 0
+    for trial in history:
+        for label in c["loads"]:
+            for analysis in analyses:
+                root = f'search/{trial["id"]}/screen/{label}/{analysis}'
+                folder = out / root
+                if not (folder / "output.json").is_file():
+                    continue
+                r = load(folder / "output.json")
+                spec = load(folder / "input.json")
+                first = spec["bores"][0]["fit"]
+                mate = next(m for m in spec["model"]["mates"] if m["id"] == first)
+                projection = mate["manufacturing"]["boring"]["usable_mm"]
+                failed = sorted({row["metric"] for row in r["limits"] if not row["passed"]})
+                values = (trial["status"], label + " / " + analysis, r["material"], projection,
+                          spec["passes"][-1]["feed_mm_rev"], 1000*r["max_deflection_mm"],
+                          1000*r["min_size_margin_mm"], r["cycle_s"],
+                          f'{r["unit_cost"]:.6g} {r["currency"]}', ", ".join(failed) or "None")
+                link = f'<a href="{fmt(root)}/boring_limits.csv">{fmt(trial["id"])}</a>'
+                body.append("<tr><td>" + link + "</td>" + "".join(f"<td>{fmt(v)}</td>" for v in values) + "</tr>")
+                shown += 1
+                if shown == 40:
+                    break
+            if shown == 40:
+                break
+        if shown == 40:
+            break
+    body.append("</tbody></table></div><p>Up to 40 completed screens in input order. See candidates.csv for overall decisions.</p>")
+    return "".join(body)
+
+
 def manufacturing_section(out, history):
     """Keep the first failed geometry visible even when the search has no winner."""
     rows = []
@@ -363,6 +422,7 @@ def render(c, out, result, history, base, gates, probes, model_checks, robust=No
     <p>{fmt(c["basis"])}</p><p>{fmt(result["scope"])}</p></article>"""
     ]
     html.append(search_section(c, history))
+    html.append(boring_section(c, out, history))
     if any("manufacturing" in m for m in c.get("assembly", {}).get("mates", [])):
         html.append(manufacturing_section(out, history))
     integrity = result["integrity"]

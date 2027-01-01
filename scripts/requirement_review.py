@@ -1,5 +1,7 @@
 """Conservative checks on design requirements. Never infer an equipment rating from a name."""
 
+import study_links
+
 import ast
 from collections import defaultdict
 from decimal import Decimal, localcontext
@@ -380,10 +382,8 @@ class Review:
         self.pending = metrics
         for a in spec.get("analyses", []):
             owner = phase + "." + a["id"]
-            if a["solver"] == "drivetrain":
-                from drive_model import expand
-
-                a = expand(a, self.c)
+            if a["solver"] in study_links.COUPLED:
+                a = study_links.expand(a, self.c)
             refs = self.sources(references(a["case"]), a["id"])
             if (
                 phase == "validation"
@@ -397,7 +397,7 @@ class Review:
                 )
             ):
                 refs.append("assembly")
-            if a["solver"] == "drivetrain":
+            if a["solver"] in study_links.COUPLED:
                 refs.append("assembly")
             self.dependencies[owner] = refs
             for path, specification in a.get("capacities", {}).items():

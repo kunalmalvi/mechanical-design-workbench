@@ -123,6 +123,7 @@ The [admission policy](../scripts/acceptance.py) covers every study adapter. Nat
 | `stack` | Signed worst-case margin agrees with the limits verdict | Sensitivities, distributions and dependencies |
 | `variation` | Bound failures and response status | Input ranges and dependencies |
 | `component` | Component demand checks and failure list | Fatigue basis, environment and supplier applicability |
+| [`boring`](boring.md) | Stock and cut bands, load, bar motion, finish, diameter budget, CAD access and cost per good workpiece | Actual stock and fixture, machine curves, runout, chatter, edge life, yield, rates and capability trials |
 | `route` | Process, access and yield rules | Rates, stock and measured yield |
 | `transmission` | Recorded shaft, gear, bearing and support failures | Lubrication and actual load spectrum |
 | `loadpath` | Interface and bolt utilization failures | Joint idealization, preload and support stiffness |

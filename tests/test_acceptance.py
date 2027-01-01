@@ -315,7 +315,7 @@ class Policy(unittest.TestCase):
         import acceptance
 
         self.assertEqual(acceptance.ADAPTERS, design.STUDY | design.GEOMETRY)
-        self.assertEqual(len(acceptance.ADAPTERS), 31)
+        self.assertEqual(len(acceptance.ADAPTERS), 32)
         for solver in sorted(acceptance.ADAPTERS):
             with self.subTest(solver=solver), self.assertRaises(ValueError):
                 acceptance.verdict(solver, {}, {})
