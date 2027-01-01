@@ -5,7 +5,7 @@ from caseio import check, count, fields, run, scalar
 from dfx_common import nn, txt
 
 
-def rating(c):
+def rating(c, *, integral=False):
     fields(
         c,
         "diameter_mm hub_outer_mm length_mm torque_Nm radial_N connection",
@@ -91,7 +91,8 @@ def rating(c):
         L = scalar(k["engaged_mm"], 0)
         h = scalar(k["shaft_depth_mm"], 0, d / 2)
         hub = scalar(k["hub_depth_mm"], 0, (D - d) / 2)
-        root = d - 2 * h
+        check(not integral or kind == "spline", "integral ribs need a spline")
+        root = d if integral else d - 2 * h
         effective = 1
         if kind == "spline":
             value = scalar(k["teeth"])

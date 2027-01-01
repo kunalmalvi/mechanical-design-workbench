@@ -25,7 +25,7 @@ python scripts/machine.py doctor --profile core
 python tools/suite.py core
 ```
 
-Expect 250 passes and 48 declared engineering skips. The core suite assumes an isolated environment without optional tools on PATH. The container downloads packages at build time. Its test process runs as an unprivileged user with the network disabled.
+The core suite runs the cases marked `both` in the [test plan](../tools/test-plan.txt) and checks the exact set of engineering skips. The core suite assumes an isolated environment without optional tools on PATH. The container downloads packages at build time. Its test process runs as an unprivileged user with the network disabled.
 
 ```bash
 docker build -t machine-core .
@@ -66,7 +66,7 @@ python scripts/machine.py doctor --profile engineering
 python tools/suite.py engineering
 ```
 
-Expect all 298 tests to pass. Confirm the solver distribution, native libraries and material data before applying results to a product. The engineering profile does not provision proprietary suites, physical PLC targets, OpenFOAM, FreeCAD, KiCad, ngspice or firmware toolchains. See [external tool setup](../references/toolchain.md) for the applications your job needs.
+Every entry in the [test plan](../tools/test-plan.txt) must pass without skips. Confirm the solver distribution, native libraries and material data before applying results to a product. The engineering profile does not provision proprietary suites, physical PLC targets, OpenFOAM, FreeCAD, KiCad, ngspice or firmware toolchains. See [external tool setup](../references/toolchain.md) for the applications your job needs.
 
 ## Acceptance and other platforms
 

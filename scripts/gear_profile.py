@@ -167,16 +167,27 @@ def measure(solid, at):
     return arcs
 
 
-def verify_arcs(p, at, phase, arcs):
+def verify_arcs(p, at, phase, arcs, seat=None):
     """One bore, one tip arc and one intervening root arc per pitch."""
     from math import dist
 
     g = describe(p)
     z = g["teeth"]
-    expected = {("bore", 0)}
+    expected = {("bore", 0)} if not seat else set()
+    if seat:
+        from math import asin
+
+        bore = [a for a in arcs if abs(a["radius_mm"] - seat["R"]) < 1e-5]
+        target = seat["R"] * (tau - 2 * seat["n"] * asin(seat["W"] / (2 * seat["R"])))
+        check(
+            all(dist(at, a["center_mm"]) < 1e-5 for a in bore)
+            and abs(sum(scalar(a["length_mm"], 0) for a in bore) - target) < 1e-5,
+            "machined gear bore mismatch",
+        )
+        arcs = [a for a in arcs if a not in bore]
     for i in range(z):
         expected.update({("tip", i), ("root", i)})
-    check(isinstance(arcs, list) and len(arcs) == 2 * z + 1, "missing gear arcs")
+    check(isinstance(arcs, list) and len(arcs) == len(expected), "missing gear arcs")
     for arc in arcs:
         x, y, h = arc["middle_mm"]
         a = atan2(y - at[1], x - at[0]) - radians(phase)
@@ -226,12 +237,11 @@ def records(model, cad, verified=None):
         at = o.get("at_mm", [0, 0, 0])
         facts = cad["parts"][key]
         x, y, h = at
+        seat = next((v for v in cad.get("couplings", {}).values() if v["hub"] == key), None)
+        center = seat["hub_center"] if seat else [x, y, h + p["face_mm"] / 2]
         check(
-            isclose(facts["volume_mm3"], volume(p), rel_tol=2e-7)
-            and all(
-                abs(a - b) < 1e-5
-                for a, b in zip([x, y, h + p["face_mm"] / 2], facts["center_mm"], strict=True)
-            )
+            isclose(facts["volume_mm3"], seat["hub_volume"] if seat else volume(p), rel_tol=2e-7)
+            and all(abs(a - b) < 1e-5 for a, b in zip(center, facts["center_mm"], strict=True))
             and abs(facts["bounds_mm"][0][2] - h) < 1e-5
             and abs(facts["bounds_mm"][1][2] - h - p["face_mm"]) < 1e-5,
             "gear volume or position mismatch",
@@ -243,9 +253,11 @@ def records(model, cad, verified=None):
                 if verified is not None
                 else cad["gears"][key]["arcs"][src]
             )
-            verify_arcs(p, at, phase, arcs)
+            verify_arcs(p, at, phase, arcs, seat)
             observations[src] = arcs
         gears[key] = dict(profile=p, at_mm=at, phase_deg=phase, arcs=observations)
+        if seat:
+            gears[key]["bore_envelope_mm"] = seat["root"] - seat["rim_mm"]
     return gears
 
 
@@ -300,6 +312,11 @@ def roll(mate, gears, parts):
             if abs(e.BoundingBox().zmax - h) < 1e-5
             and abs(e.BoundingBox().zmin - h) < 1e-5
             and not e.IsClosed()
+            and (
+                "bore_envelope_mm" not in record
+                or hypot(e.positionAt(0.5).x - x, e.positionAt(0.5).y - y)
+                > record["bore_envelope_mm"] + 1e-5
+            )
         ]
         z = record["profile"]["teeth"]
         check(len(edges) in (6 * z, 8 * z), "incomplete STEP tooth contour")

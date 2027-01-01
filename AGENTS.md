@@ -14,6 +14,8 @@ For a natural-language brief or a multi-file review, use [the workspace workflow
 - For [linked briefs](references/workspace.md#check-a-brief-against-a-study) preserve strict limits and check shared units, operating conditions, unmatched numbers and omissions. Match the original text digest. Keep draft changes separate until reviewed and replan after editing.
 
 - For [through joints](references/functional-design.md#generate-a-through-bolted-interface), connect the exported hardware to the validation load tree. Check both tool corridors and trace the critical site to its signed reaction. Preserve the access failures for rejected alternatives.
+- For [machined connections](references/couplings.md), use `coupling`. Reconcile both STEP measurements and machined masses. Inspect flank engagement, ring grooves, constraint rank, thermal fit and a common withdrawal direction. Report components that must come off first.
+
 - For a [coupled drive](references/drivetrain.md), preserve signed duty blocks. Check loaded backlash, reactions, minimum bearing load, speed, life and retention. Compare the measured mates with the screen and distinguish installed diameters from free-part interference.
 - For an [external spur pair](references/spur.md), establish the allowed ratio and centre distances. Check the governing contact and bending demands, backlash bounds and both STEP rolling measurements. Confirm retention and torque transfer separately.
 - For a [stepped rotating shaft](references/rotor.md), confirm the axial datum and torque path. Check the governing notch on both sides, bearing life, displacement and critical-speed separation. Trace the selected profile to the exported solid.

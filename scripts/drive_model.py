@@ -4,7 +4,7 @@ from math import atan2, dist, isclose, fsum
 from caseio import check, fields, scalar
 from dfx_common import rows, unique, txt, nn
 from engineering_math import name
-import gear_profile, rotor_profile
+import gear_profile, rotor_profile, couplings
 
 SIDES = ("input", "output")
 
@@ -52,6 +52,7 @@ def links(c):
 
 def components(c):
     model = c["model"]
+    _, plans = couplings.expand(model)
     specs = {}
     seen = set()
     for part in rows(model["definitions"]):
@@ -101,12 +102,31 @@ def components(c):
         )
         rho = scalar(stock["density_kg_m3"], 0)
         mass = rotor_profile.volume(profile) * rho * 1e-9
+        connection = side["connection"]
+        plan = None
+        if "coupling" in connection:
+            plan = plans[connection["coupling"]]
+            check(
+                (plan["shaft"], plan["hub"]) == (shaft, gear),
+                "connection belongs to another shaft or hub",
+            )
+            connection = couplings.bind(plan, connection)
+            mass = plan["shaft_mass"]
+        else:
+            check(
+                not any(v["shaft"] == shaft or v["hub"] == gear for v in plans.values()),
+                "bind the machined coupling in the drive connection",
+            )
         masses.append(dict(id=shaft, kind="shaft", mass_kg=mass))
         item, p, at, phase = get(gear, "spur")
         check(abs(phase) <= 360, "gear phase outside one turn")
         gears[gear] = dict(profile=p, at_mm=at, phase_deg=phase)
         metrics = gear_profile.describe(p)
         mass = gear_profile.volume(p) * scalar(item["density_kg_m3"], 0) * 1e-9
+        if plan:
+            mass = plan["hub_mass"]
+            for hw in plan["aux"]:
+                masses.append(dict(id=hw["id"], kind="hardware", mass_kg=hw["mass_kg"]))
         masses.append(dict(id=gear, kind="gear", mass_kg=mass))
         occupied = []
 
@@ -122,6 +142,20 @@ def components(c):
             return lo + width / 2
 
         z = seat(gear, at, p["face_mm"], p["bore_mm"])
+        if plan:
+            occupied.append((plan["near"] - origin[2], plan["far"] + plan["groove"] - origin[2]))
+        thermal_fit = None
+        for mate in model.get("mates", []):
+            if (
+                mate.get("kind") == "fit"
+                and mate.get("a") == shaft
+                and mate.get("b") == gear
+                and "thermal" in mate
+            ):
+                from interfaces import thermal
+
+                check(thermal_fit is None, "duplicate thermal fit")
+                thermal_fit = thermal(mate["thermal"], p["bore_mm"], p["bore_mm"])
         seats = []
         limits = []
         for spec in rows(side["bearings"]):
@@ -152,9 +186,22 @@ def components(c):
             bearings=seats,
             disks=[dict(id=gear, z_mm=z, mass_kg=mass)],
         )
+        if plan:
+            for hw in plan["aux"]:
+                site = z
+                if hw["id"].endswith(("Left", "Right")):
+                    site = (
+                        plan["near" if hw["id"].endswith("Left") else "far"]
+                        + plan["groove"] / 2
+                        - origin[2]
+                    )
+                base["disks"].append(dict(id=hw["id"], z_mm=site, mass_kg=hw["mass_kg"]))
         supports.append(
             dict(
                 tag=tag,
+                plan=plan,
+                connection=connection,
+                thermal_fit=thermal_fit,
                 shaft=shaft,
                 gear=gear,
                 origin=origin,
@@ -165,6 +212,10 @@ def components(c):
                 port=0 if side["port"] == "start" else lands[-1]["end"],
             )
         )
+    check(
+        {s["plan"]["id"] for s in supports if s["plan"]} == plans.keys(),
+        "unrated coupling in drive model",
+    )
     keys = [s["gear"] for s in supports]
     pair = gear_profile.bind(dict(c["mesh"], occurrences=keys), dict(gears=gears))
     check(
@@ -191,6 +242,15 @@ def bind(c, cad):
     installed = gear_profile.bind(dict(c["mesh"], occurrences=keys), cad)
     check(installed == pair, "gear installation differs from screen")
     for s in supports:
+        if s["plan"]:
+            from runcheck import exact
+
+            key = s["plan"]["id"]
+            check(
+                exact(s["plan"], cad["couplings"][key])
+                and any(x["id"] == key and x["passed"] for x in cad["coupling_checks"]),
+                "unverified machined coupling",
+            )
         r = cad["rotors"][s["shaft"]]
         check(
             all(r[k] == s["base"][k] for k in ("profile", "density_kg_m3")),
@@ -228,7 +288,7 @@ def estimate(spec, masses):
     check(spec["currency"] in ("USD", "INR", "EUR", "GBP", "JPY"), "use supported currency")
     for row in masses:
         row["variable_cost"] = row["mass_kg"] * (
-            nn(spec[row["kind"] + "_per_kg"]) if row["kind"] != "bearing" else 0
+            nn(spec[row["kind"] + "_per_kg"]) if row["kind"] not in ("bearing", "hardware") else 0
         )
     return dict(
         mass_kg=fsum(m["mass_kg"] for m in masses),

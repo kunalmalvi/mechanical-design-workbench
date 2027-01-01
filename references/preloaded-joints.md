@@ -12,7 +12,7 @@ Start with the [worked case](../assets/cases/design-fastener.json) and [exercise
 4. Check preflight `coverage.mounts`. The `paired_cycle` list identifies assessed mount IDs. The `support_limits_only` list identifies groups with only the existing site load ratings. A mount must receive an applied load path in both states. Each resolved configuration uses its own hardware, support plane and STEP-linked sites.
 5. Read `peak_bolt_ratio` for the worst support utilization over both states. Set a separate study requirement on `minimum_preload_reserve_N` for any additional installation reserve. Both endpoints must meet the existing support limits. Failed joint gates reject a candidate even when the study requirements omit a particular mechanism.
 
-Keep load splits and stiffness assumptions explicit. The model uses one slip plane, centered linear axial springs, rigid support plates and equal site stiffness within a group. It assumes the interface remains closed and that friction transmits the shear. It evaluates force states, without predicting the tightening torque needed to achieve a given preload.
+Keep load splits and stiffness assumptions explicit. The model uses one slip plane, centered linear axial springs, rigid support plates and equal site stiffness within a group. It assumes the interface remains closed and that friction transmits the shear. With an optional calibration it also checks whether tightening can deliver the assumed installed range.
 
 ## Required evidence
 
@@ -49,6 +49,24 @@ Provide a specific `joint.basis` and `joint.thread.basis`. The exercise numbers 
 **Fatigue.** Pair the two forces by node, site and occurrence. Use one fixed preload per cycle. For stress area A and installed upper bound U, the alternating stress is `C |P₁ − P₂| / (2A)` and the mean stress is `[U + C (P₁ + P₂)/2] / A`. The modified Goodman utilization is the fatigue factor times the sum of alternating stress divided by corrected endurance and mean stress divided by ultimate strength. Require utilization below one. Solving this inequality for U supplies another upper bound. The report withholds fatigue stresses and utilization for a site if its elastic, no-slip prerequisites fail. In that case the calculated bounds are hypothetical constraints for redesign.
 
 **Installation decision.** Take the highest lower bound and the lowest upper bound over all sites in each group. Both limits are exclusive. Installed endpoints must clear the respective limits by more than 10⁻⁹ N to avoid rounding a boundary into acceptance. A nonpositive width leaves no preload choice under these assumptions. With positive width, the specified band can still be too wide or misplaced. The reported minimum reserve is the smallest signed distance of either installed endpoint from its corresponding limit across all groups. Never turn an interval into a torque instruction without a qualified installation process.
+
+## Check tightening scatter
+
+Use `joint.tightening` only with an independently established process for the selected bolt, nut, lubrication, surface finish and reuse condition. For example, the following synthetic calibration exercises the calculation.
+
+```json
+{
+  "basis": "Exercise calibration with independent torque and friction bounds",
+  "target_Nm": 6,
+  "error_ratio": 0.05,
+  "nut_factor": [0.18, 0.21],
+  "prevailing_Nm": [0.1, 0.2]
+}
+```
+
+Use the [nut factor approximation](https://ntrs.nasa.gov/api/citations/20170003491/downloads/20170003491.pdf#page=9) on the torque remaining after prevailing drag. With shank diameter d in metres, target T in N·m, relative error e and drag P, the lower force is `max(0, T(1−e)−Pmax)/(Kmax d)` and the upper force is `max(0, T(1+e)−Pmin)/(Kmin d)`. K must exclude any drag subtracted separately. Do not use a default friction coefficient as K.
+
+Every possible predicted force must fit inside `preload_range_N`. The inverse target interval is `(Fmin Kmax d + Pmax)/(1−e)` through `(Fmax Kmin d + Pmin)/(1+e)`. An inverted interval means that no target covers the stated scatter. The example with an 8 mm shank gives about 3,274 to 4,306 N. Check `tightening_passed`, `target_min_Nm`, `target_max_Nm` and `torque_reserve_Nm` separately from the elastic force window. A failed tightening check rejects the joint and blocks the closed-contact fatigue claim. Verify real preload by an approved method.
 
 ## Inspect and verify
 

@@ -7,6 +7,7 @@ Start with the decision. The examples in this guide use different models. Treat 
 | Where do the forces and moments go? | `loadpath` | Core | [Three connected interfaces](../assets/cases/loadpath.json) |
 | Which combination carries every declared load? | `transmission` | Core | [Drive study](../assets/cases/design-drive.json) and [catalogue](../assets/cases/stage-catalog.json) |
 | Can the actual mounting pattern carry load and admit tools? | `assembly.mounts` and `loadpath` | Engineering | [Through bolts](../assets/cases/design-mount.json) and [exercise kits](../assets/cases/mount-kits.json) |
+| Will the hub fit, transfer torque and come off again? | [Machined connections](couplings.md) | Engineering with CAD, core replay | [Key and spline](../assets/cases/design-coupling.json) |
 | Will the assembled drive hold its ratio and transfer the peak torque? | [Coupled drive](drivetrain.md) | Engineering with CAD, core replay | [Drive and fits](../assets/cases/design-drivetrain.json) |
 | Will a gear pair meet speed, play and strength limits in its installed position? | [Involute gears](spur.md) | Core with dimensions, engineering with CAD | [Spur pair](../assets/cases/design-gear.json) |
 | Which shaft size meets fatigue, key transfer, bearing life and speed limits? | [Rotating shaft](rotor.md) | Core with dimensions, engineering with CAD | [Keyed drive](../assets/cases/design-rotor.json) |

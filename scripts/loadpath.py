@@ -201,7 +201,7 @@ def trace(c, out):
     first["scope"] = (
         "Both endpoints use rigid equal-stiffness support groups. Only listed joint sites "
         "include the preload, slip, thread and two-state axial fatigue checks. "
-        "Windows assume closed elastic contact. No prying, torque, fatigue life or post-slip prediction."
+        "Windows assume closed elastic contact. Optional torque bounds require measured nut factors. No prying, torsional stress, fatigue life or post-slip prediction."
     )
     if out is not None:
         for k in fasteners.TABLES:

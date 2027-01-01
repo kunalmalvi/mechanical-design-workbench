@@ -6,7 +6,7 @@ import rotor
 from rotor_beam import reactions, response, bending_speed
 
 
-def localize(spans, sites, seat, depth):
+def localize(spans, sites, seat, depth, label="HubRoot", major=0):
     """Use the inscribed core across keyed/splined seats. Keep the gross inertia mass."""
     left, right = seat
     sections = []
@@ -15,8 +15,10 @@ def localize(spans, sites, seat, depth):
         cuts = sorted({a, b, *[x for x in seat if a < x < b]})
         for start, end in zip(cuts, cuts[1:]):
             inside = left <= start and end <= right
-            sections.append((start, end, d - 2 * depth if inside else d, dm))
-            locations.append((site[0], "HubRoot", d - 2 * depth) if inside else site)
+            sections.append(
+                (start, end, d - 2 * depth if inside else d, max(dm, major) if inside else dm)
+            )
+            locations.append((site[0], label, d - 2 * depth) if inside else site)
     return sections, locations
 
 
@@ -42,7 +44,26 @@ def prepare(s, connection, max_F, torques, rpm):
         k = scalar(connection["root_factor"])
         check(k >= 1 and "HubRoot" not in base["notches"], "invalid or duplicate root factor")
         c["notches"] = dict(base["notches"], HubRoot=dict(Kt=k, Kf=k, Kts=k))
-        spans, sites = localize(spans, sites, (center - half, center + half), depth)
+        plan = s.get("plan")
+        if plan:
+            start = plan["z"] - s["origin"][2]
+            major = 0
+            if plan["n"] > 1:
+                depth = 0
+                major = 2 * hypot(plan["R"] + plan["h"], plan["w"] / 2)
+            spans, sites = localize(
+                spans, sites, (start, start + plan["length"]), depth, major=major
+            )
+            for label, pos in (("RingLeft", plan["near"]), ("RingRight", plan["far"])):
+                check(label not in c["notches"], "reserved ring notch name")
+                f = plan["ring"]["root_factor"]
+                c["notches"][label] = dict(Kt=f, Kf=f, Kts=f)
+                lo = pos - s["origin"][2]
+                spans, sites = localize(
+                    spans, sites, (lo, lo + plan["groove"]), plan["R"] - plan["gr"], label
+                )
+        else:
+            spans, sites = localize(spans, sites, (center - half, center + half), depth)
         inertia = spans
     points = {}
     trace = response(spans, forces, A, B, c["E_MPa"], c["G_MPa"], stations=points)

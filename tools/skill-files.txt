@@ -29,6 +29,7 @@ assets/cases/design-brace.json
 assets/cases/design-cam.json
 assets/cases/design-channel.json
 assets/cases/design-cooling.json
+assets/cases/design-coupling.json
 assets/cases/design-drive.json
 assets/cases/design-drivetrain.json
 assets/cases/design-fastener.json
@@ -109,6 +110,7 @@ assets/schemas/design.schema.json
 engineering.lock
 references/analysis.md
 references/cad.md
+references/couplings.md
 references/decision-checks.md
 references/design.md
 references/dfx-tools.md
@@ -156,6 +158,8 @@ scripts/commission.py
 scripts/component.py
 scripts/condition.py
 scripts/convergence.py
+scripts/coupling_cad.py
+scripts/couplings.py
 scripts/cutcheck.py
 scripts/decision_integrity.py
 scripts/design.py

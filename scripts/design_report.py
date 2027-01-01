@@ -601,6 +601,21 @@ def render(c, out, result, history, base, gates, probes, model_checks, robust=No
             ]
         if "viewer" in a:
             html += ["<h2>Assembly articles</h2>", table(read(folder / "assembly/articles.csv"))]
+            if (folder / "assembly/coupling_checks.csv").exists():
+                html.append(
+                    "<h2>Machined shaft connections</h2><p>Only use a removal direction that clears both STEP exports. Left is −Z and right is +Z. The opposite ring and any key stay fitted during hub service. Constraint rank assumes seated contact. Confirm ring expansion, access and applied loads before service.</p>"
+                )
+                for k, label in (
+                    ("coupling_checks", "Engagement and retention"),
+                    ("constraint_stages", "Relative motion after clearance take-up"),
+                    ("service_routes", "Axial removal and refitting"),
+                    ("coupling_dimensions", "Measured features"),
+                ):
+                    html.append(
+                        f'<h3>{label}</h3><a href="{a["folder"]}/assembly/{k}.csv">All records</a>'
+                    )
+                    if k != "coupling_dimensions":
+                        html.append(table(read(folder / ("assembly/" + k + ".csv"))))
             if (folder / "assembly/mount_checks.csv").exists():
                 html += [
                     "<h2>Through bolts and tool access</h2>",

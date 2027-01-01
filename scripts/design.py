@@ -693,6 +693,7 @@ def explore(c, out, base, records):
                             if not v["passed"]
                         ]
                         + ["/".join(v["pair"]) for v in cad["interference_mm3"]]
+                        + [f"coupling.{v['id']}({v['failed']})" for v in cad.get("coupling_checks",[]) if not v["passed"]]
                         + [
                             f"mount.{v['bolt']}({v['failed']})"
                             for v in cad.get("mount_checks", [])

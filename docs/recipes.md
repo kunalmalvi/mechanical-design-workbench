@@ -2,6 +2,34 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Check a removable hub
+
+The wheel can turn freely but a bearing on the neighboring shaft can still block its removal. This [eight-option search](../assets/cases/design-coupling.json) uses a removable key on the input shaft and eight parallel-sided ribs on the output shaft. The [interface guide](../references/couplings.md) describes the input contract and modeling limits.
+
+![Cross-section of the exported key, splines, shafts and gears. The wheel can leave toward positive Z after removing the bearing and retaining ring.](media/coupling.svg)
+
+Use the engineering profile. Review the input, preserve the returned manifest digest independently and substitute it for `DIGEST`.
+
+```bash
+python scripts/machine.py preflight assets/cases/design-coupling.json
+python scripts/machine.py run assets/cases/design-coupling.json runs/seats --details
+python scripts/machine.py verify assets/cases/design-coupling.json runs/seats --sha256 DIGEST --details
+```
+
+Open `runs/seats/report.html` and the 3D viewer. Inspect `search/D0006/assembly`. Both STEP representations should give the same service decision.
+
+| Observation | Result to reproduce |
+| --- | --- |
+| Search | One configuration passes screening. It uses 20 mm pilots, a 72 mm support span and 16 mm faces. The governing model check is input shaft fatigue at about 97.37% of its limit. |
+| Assembly | 13 solids. Two gears, two shafts, four bearing envelopes, four split rings and one key. The spline is integral with the shaft. |
+| Load transfer | The 14.5 mm key loses 5 mm of straight engagement to the two rounded ends. At 12.1 N·m factored torque, 12,100 N·mm divided by 7.5 mm gives 1,613 N per key. Dividing by 9.5 × 2 mm² gives 84.91 MPa of contact pressure. |
+| Free fit | The 6 to 12 µm reference interval becomes 2.4 to 19.2 µm across the specified independent temperature changes. Installed nominal diameters coincide in CAD. |
+| Maintenance | `Driven` clears toward +Z after `DrivenFar` and `DrivenLockRight` come off. The opposite route collides with `DriverNear`. This assumes the input train stays in place. |
+
+**Reproduce the failure.** In a new file change only the outside diameter of `DriverFarPart` from 34 to 40 mm. Keep the other illustrative data fixed to isolate geometry. Rerun in a fresh folder. Inspect the rejected wheel routes in `service_routes.csv`. Both directions now intersect the neighboring bearings and no candidate qualifies. For an actual change, update the bearing ratings, mass, housing, removal process and evidence together.
+
+This exercise uses synthetic dimensions and limits. Audit the key end clearance, groove rating, ring tool and bearing pull before committing to hardware. A passing geometry check leaves the independent reference and physical qualification open.
+
 ## Follow a drive from torque to bearing loads
 
 A gear can meet the tooth stress limit and still slip on its shaft. This [worked drive](../assets/cases/design-drivetrain.json) compares 32 combinations of shaft diameter, support spacing, face width and press-fit tolerance. It ranks feasible alternatives by estimated cost, mass and then span. See the [coupled drive model](../references/drivetrain.md) for geometry, force signs, duty weighting and limitations.

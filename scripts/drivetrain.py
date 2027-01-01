@@ -125,7 +125,7 @@ def compute(c, evidence=None):
         mounted=c.get("measured", False),
         **{k: [] for k in TABLES},
         scope="Parallel unshifted external pair. Ideal radial supports, rigid gear faces, linear shaft bending and steady signed duty blocks. "
-        "Bearing rings and keyed or splined seats are envelopes. No housing flexibility, motor transients, shock, lubrication or operating authorization.",
+        "Bearing envelopes. Detailed positive seats require explicit assembly couplings. No housing flexibility, motor transients, shock, lubrication or operating authorization.",
     )
     r["masses"] = masses
     r.update(drive_model.estimate(c["costing"], masses))
@@ -185,7 +185,32 @@ def compute(c, evidence=None):
     for i, s in enumerate(sides):
         base = s["base"]
         key = s["shaft"]
-        connection = c[s["tag"]]["connection"]
+        connection = s["connection"]
+        if s["plan"]:
+            p = s["plan"]
+            limit("connection", key, "flank_lash", p["lash_deg"] / p["max_lash_deg"])
+            limit("connection", key, "endplay", p["endplay_mm"] / p["max_float_mm"])
+            limit(
+                "connection",
+                key,
+                "machined_rim",
+                max(p["min_rim_mm"], pair["min_rim_mm"]) / p["rim_mm"],
+            )
+        if s["thermal_fit"]:
+            t = s["thermal_fit"]
+            if (
+                t["hot_min_mm"] < t["allowed_min_mm"] - 1e-9
+                or t["hot_max_mm"] > t["allowed_max_mm"] + 1e-9
+            ):
+                limit("connection", key, "thermal_fit")
+            if connection["kind"] == "interference":
+                if (
+                    -t["hot_max_mm"] < connection["min_interference_mm"] - 1e-9
+                    or -t["hot_min_mm"] > connection["max_interference_mm"] + 1e-9
+                ):
+                    limit("connection", key, "pressure_range")
+            elif t["hot_min_mm"] < -1e-9:
+                limit("connection", key, "pilot_interference")
         mat = spec[("pinion", "wheel")[i] + "_material"]
         E, G = base["E_MPa"], base["G_MPa"]
         joint = dict(
@@ -232,7 +257,17 @@ def compute(c, evidence=None):
                     eccentricity_mm=abs(s["plane"] - s["base"]["disks"][0]["z_mm"]),
                     bending_Nmm=beams[i]["max_moment"] * F / peak_F,
                 )
-            result = drive_joint.rating(joint)
+            p = s["plan"]
+            result = drive_joint.rating(joint, integral=bool(p and p["n"] > 1))
+            if s["thermal_fit"]:
+                result.update(s["thermal_fit"])
+            if p:
+                result.update(
+                    coupling=p["id"],
+                    lash_deg=p["lash_deg"],
+                    rim_mm=p["rim_mm"],
+                    endplay_mm=p["endplay_mm"],
+                )
             r["connections"].append(dict(shaft=shaft, block=block, **result))
             limit(
                 "connection", block + "." + shaft, result["governing"], result["connection_ratio"]

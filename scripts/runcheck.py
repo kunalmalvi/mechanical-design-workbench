@@ -183,8 +183,24 @@ def verify_interfaces(folder, model, cad, *, allow_rejected=False):
     from engineering_math import name
 
     import mounts
+    import couplings
 
+    model, seats = couplings.expand(model)
     model, plans = mounts.expand(model)
+    check(exact(seats, cad.get("couplings", {})), "coupling specification mismatch")
+    if seats:
+        evidence = couplings.assess(model, seats, cad, cad["coupling_measurements"])
+        for k, data in evidence.items():
+            check(exact(cad[k], data), "coupling evidence mismatch")
+            table(folder / (k + ".csv"), data)
+    else:
+        check(
+            "coupling_measurements" not in cad
+            and all(
+                k not in cad and not (folder / (k + ".csv")).exists() for k in couplings.TABLES
+            ),
+            "unexpected coupling evidence",
+        )
     check(exact(plans, cad.get("mounts", {})), "mount specification mismatch")
     from rotor_profile import records as rotor_records
 
@@ -569,6 +585,14 @@ def decision(folder, case, result, details=None, *, source_dir=None):
                         )
         if "assembly" in case:
             details["assembly"]["interfaces"] = interfaces
+            if "couplings" in case["assembly"]:
+                from couplings import TABLES
+
+                installed = load(trial / "assembly/output.json")
+                for key in ("coupling_checks", "service_routes", "constraint_stages"):
+                    details["assembly"][key] = installed[key]
+                for key in TABLES:
+                    details["evidence"][key] = a["folder"] + "/assembly/" + key + ".csv"
             if "mounts" in case["assembly"]:
                 for key in ("mount_checks", "access"):
                     details["evidence"][key] = a["folder"] + "/assembly/" + key + ".csv"

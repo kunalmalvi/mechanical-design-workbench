@@ -66,6 +66,8 @@ Place a bolt pattern once. The same coordinates drill both plates, position the 
 
 ### See what it takes to make and maintain
 
+**It fits. Can you get it back out?** Cut a real keyway, clock a spline and place the retaining rings. Trace the removal path through the surrounding parts. [Inspect the section and both exits](docs/recipes.md#check-a-removable-hub).
+
 Test the cut profile, removal order and tool path against exported parts. When a part is too weak, a hole too small or an extraction path blocked, the search records why and tries the next eligible option.
 
 [Try a service study](docs/recipes.md#design-for-service-access) · [Design for X](references/dfx.md) · [Cost and assembly](references/dfx-tools.md)
@@ -242,6 +244,7 @@ These twenty exercises show how to ask different engineering questions. [Explore
 | [Spring travel](assets/cases/design-spring.json) | Does the design still work when dimensions and material stiffness vary together? | Core |
 | [Bearing replacement](assets/cases/design-bearing.json) | Do two parts of the same size meet the same speed, seal and clearance requirements? | Core |
 | [Removable brace](assets/cases/design-brace.json) | What is the cost per good part after machining, joining, assembly and scrap? | Core |
+| [Removable hub](assets/cases/design-coupling.json) | Which end lets the wheel slide off? [Check the key, spline, ring grooves and removal order](docs/recipes.md#check-a-removable-hub). | Engineering |
 | [Integrated drive](assets/cases/design-drivetrain.json) | The teeth pass. Will the gear slip on its shaft? [Follow the load through two shafts and four bearings](docs/recipes.md#follow-a-drive-from-torque-to-bearing-loads). | Engineering |
 | [Involute gears](assets/cases/design-gear.json) | Can a drive carry 50% more torque at the same output speed? [See which teeth fit and why the first pair fails](docs/recipes.md#choose-a-spur-pair). | Engineering |
 | [Stepped shaft](assets/cases/design-rotor.json) | How much extra load can a shaft take before it needs a larger diameter? [Follow the force through the keyway and bearings](docs/recipes.md#size-a-keyed-shaft). | Engineering |

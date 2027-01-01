@@ -9,6 +9,7 @@ def failure_count(cad, mates, part_mates):
     return (
         sum(not r["passed"] for r in cad.get("tooling", []))
         + len(cad["interference_mm3"])
+        + sum(not r["passed"] for r in cad.get("coupling_checks", []))
         + sum(not x["passed"] for x in cad.get("mount_checks", []))
         + len({(x["bolt"], x["side"]) for x in cad.get("access", []) if not x["passed"]})
         + sum(

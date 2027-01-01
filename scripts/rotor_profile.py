@@ -163,17 +163,37 @@ def records(model, cad):
         r = max(s["d"] for s in lands) / 2
         x, y, z = o.get("at_mm", [0, 0, 0])
         bounds = [[x - r, y - r, z], [x + r, y + r, z + lands[-1]["end"]]]
+        machined = next(
+            (v for v in cad.get("couplings", {}).values() if v["shaft"] == o["id"]), None
+        )
+        if machined and machined["n"] > 1:
+            from itertools import product
+
+            for i, j in product(range(machined["n"]), (-1, 1)):
+                t = machined["angle"] + math.tau * i / machined["n"]
+                v = complex(machined["R"] + machined["h"], j * machined["w"] / 2) * complex(
+                    math.cos(t), math.sin(t)
+                )
+                for axis, ext in enumerate((x + v.real, y + v.imag)):
+                    bounds[0][axis] = min(bounds[0][axis], ext)
+                    bounds[1][axis] = max(bounds[1][axis], ext)
         check(
             all(
                 math.isclose(a, b, rel_tol=0, abs_tol=1e-5)
                 for side, actual in zip(bounds, facts["bounds_mm"], strict=True)
                 for a, b in zip(side, actual, strict=True)
             )
-            and math.isclose(volume(p), facts["volume_mm3"], rel_tol=2e-7)
+            and math.isclose(
+                machined["shaft_volume"] if machined else volume(p),
+                facts["volume_mm3"],
+                rel_tol=2e-7,
+            )
             and facts["face_types"].get("TORUS", 0) == len(ends),
             "shaft STEP does not match profile",
         )
         result[o["id"]] = dict(profile=p, density_kg_m3=rho)
+        if machined:
+            result[o["id"]]["coupling"] = machined["id"]
     return result
 
 
@@ -183,5 +203,9 @@ def bind(params, geometry):
     check(
         not {"profile", "density_kg_m3"}.intersection(params),
         "do not override CAD dimensions or density",
+    )
+    check(
+        "coupling" not in geometry["rotors"][key],
+        "use drivetrain for a shaft with coupled machining",
     )
     return {**params, **geometry["rotors"][key]}

@@ -13,6 +13,7 @@
 | Automate calculations | [Operations](../references/operations.md) | Separate outcomes for selection, infeasibility, execution failure and evidence failure |
 | Solve motion and improve a design | [Mechanisms and redesign](../references/mechanisms.md) | Joint closure, effort, STEP clearance, machining features and approved adjustments |
 | Design a new product or mechanism | [General design](../references/general-design.md) | Model limits, alternatives and verification plan |
+| Inspect a removable connection | [Machined shaft interfaces](../references/couplings.md) | [Key, spline, rings and service routes](recipes.md#check-a-removable-hub) |
 | Compare coupled applications | [Machine studies](../references/machine-studies.md) | Trial records, governing loads and independent checks |
 | Hand over a complete system | [Evidence identity](../references/evidence-identity.md) and [project reviews](../references/project.md) | Controlled criteria, source records and a refreshed ledger |
 | Maintain a deployed copy | [Architecture](architecture.md) and [release procedure](release.md) | Rebuildable packages and a recovery plan |

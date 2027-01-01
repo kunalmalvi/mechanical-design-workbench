@@ -23,6 +23,43 @@ def limits(record, margins):
     return record
 
 
+def thermal(t, d, D):
+    """First-order free diametral gap. Manufacturing bounds already include size tolerances."""
+    from dfx_common import txt
+
+    fields(
+        t, "basis shaft_delta_K bore_delta_K shaft_ppm_K bore_ppm_K free_clearance_mm allowed_mm"
+    )
+    txt(t["basis"])
+
+    def band(k):
+        values = t[k]
+        check(
+            isinstance(values, list)
+            and len(values) == 2
+            and scalar(values[0]) <= scalar(values[1]),
+            "need ordered thermal bounds",
+        )
+        return values
+
+    def shifts(side, diameter):
+        scale = scalar(t[side + "_ppm_K"]) * 1e-6
+        strains = [scalar(dt * scale, -1) for dt in band(side + "_delta_K")]
+        return sorted(diameter * v for v in strains)
+
+    a, b = shifts("shaft", d)
+    x, y = shifts("bore", D)
+    lo, hi = band("free_clearance_mm")
+    minimum, maximum = band("allowed_mm")
+    check(lo > -d and hi < D, "nonphysical free diametral bounds")
+    return dict(
+        hot_min_mm=scalar(lo + x - b),
+        hot_max_mm=scalar(hi + y - a),
+        allowed_min_mm=minimum,
+        allowed_max_mm=maximum,
+    )
+
+
 def assess(m, measured, gears=None):
     """Evaluate extremes for a rigid, parallel cylindrical fit or a surface gap budget."""
     key = m["id"]
@@ -53,7 +90,7 @@ def assess(m, measured, gears=None):
     fields(
         m,
         "id a b kind shaft_mm bore_mm max_offset_mm min_overlap_mm clearance_mm",
-        "shaft_axis_mm bore_axis_mm variation joint_axis",
+        "shaft_axis_mm bore_axis_mm variation joint_axis thermal",
     )
     joint = m.get("joint_axis", False)
     check(type(joint) is bool, "joint_axis must be boolean")
@@ -134,9 +171,18 @@ def assess(m, measured, gears=None):
         min_radial_gap_mm=radial_gap,
         required_radial_gap_mm=required,
     )
+    extra = {}
+    if "thermal" in m:
+        t = thermal(m["thermal"], d, D)
+        result.update(t, basis="installed_and_thermal")
+        extra.update(
+            thermal_minimum=t["hot_min_mm"] - t["allowed_min_mm"],
+            thermal_maximum=t["allowed_max_mm"] - t["hot_max_mm"],
+        )
     limits(
         result,
         {
+            **extra,
             "minimum_diametral": g_min - low,
             "maximum_diametral": high - g_max,
             "axis_offset": nn(m["max_offset_mm"]) - max_offset,

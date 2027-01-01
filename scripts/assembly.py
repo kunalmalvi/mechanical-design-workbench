@@ -8,7 +8,7 @@ import numpy as np
 from OCP.BRepAdaptor import BRepAdaptor_Surface
 from cad import export, inspect_step, metrics
 from caseio import run, check, scalar, fields
-from dfx_common import rows, unique, output, txt, nn
+from dfx_common import rows, unique, output, txt
 from engineering_math import resources, name
 from viewer import render
 from interfaces import MATCH_MM, assess
@@ -33,6 +33,10 @@ def primitive(f, files):
     op = f["shape"]
     from features import SPEC, solid
 
+    if op == "split_ring":
+        from coupling_cad import ring
+
+        return ring(f)
     if op == "spur":
         from gear_profile import solid as gear_solid
 
@@ -156,13 +160,32 @@ def select(surfaces, mate, side):
     return choices[0]
 
 
-def audit(parts, requirements, measurements=None, gears=None):
+def audit(parts, requirements, measurements=None, gears=None, couplings=None):
     checks, seen, cache = [], set(), {}
 
     def surface(m, key, side):
+        mate = m
+        for p in (couplings or {}).values():
+            if m["id"] == p["fit"]:
+                from coupling_cad import seat
+
+                d, base, width = seat(parts[key], p, side == "shaft")
+                if side + "_axis_mm" in m:
+                    point = vec(m[side + "_axis_mm"])
+                    check(
+                        math.dist(point[:2], base[:2]) < MATCH_MM
+                        and base[2] - MATCH_MM <= point[2] <= base[2] + width + MATCH_MM,
+                        "axis selector misses the coupling",
+                    )
+                return d, np.array(base), np.array([0.0, 0.0, 1.0]), width
+            if side == "shaft" and key == p["shaft"] and "shaft_axis_mm" not in m:
+                # Two ring grooves can split one journal into three. Locate the bearing first.
+                _, q, v, length = surface(m, m["b"], "bore")
+                mate = dict(m, shaft_axis_mm=(q + v * length / 2).tolist())
+                break
         if key not in cache:
             cache[key] = list(cylinders(parts[key]))
-        return select(cache[key], m, side)
+        return select(cache[key], mate, side)
 
     for m in requirements:
         key = unique(m["id"], seen)
@@ -278,7 +301,9 @@ def tool_gaps(plans, parts):
 
 def generate(c, out, files):
     import mounts
+    import couplings
 
+    c, seats = couplings.expand(c)
     c, plans = mounts.expand(c)
     fields(c, "definitions occurrences mates")
     definitions = {}
@@ -320,6 +345,11 @@ def generate(c, out, files):
         "invalid color",
     )
     rgb = {k: tuple(int(v[i : i + 2], 16) / 255 for i in (1, 3, 5)) for k, v in colors.items()}
+    if seats:
+        from coupling_cad import machine
+
+        for p in seats.values():
+            machine(parts, p)
     verified = {}
     cad = export(
         parts,
@@ -333,6 +363,8 @@ def generate(c, out, files):
     )
     from rotor_profile import records as rotor_records
 
+    if seats:
+        cad["couplings"] = seats
     rotors = rotor_records(c, cad)
     if rotors:
         cad["rotors"] = rotors
@@ -344,8 +376,8 @@ def generate(c, out, files):
     reopened = verified["assembly"]
     check(isinstance(c["mates"], list), "mates must be a list")
     measurements = {"assembly": [], "parts": []}
-    mates = audit(reopened, c["mates"], measurements["assembly"], gears)
-    part_mates = audit(verified["parts"], c["mates"], measurements["parts"], gears)
+    mates = audit(reopened, c["mates"], measurements["assembly"], gears, seats)
+    part_mates = audit(verified["parts"], c["mates"], measurements["parts"], gears, seats)
     if mates:
         output(out, "mates.csv", mates)
         output(out, "part_mates.csv", part_mates)
@@ -358,7 +390,6 @@ def generate(c, out, files):
         if "profile_axis" in part
     }
     output(out, "articles.csv", bom)
-    render(reopened, out / "viewer.html", offsets, colors)
     from features import plan
 
     cad["tooling"] = plan(c)
@@ -366,12 +397,22 @@ def generate(c, out, files):
         output(out, "tooling.csv", cad["tooling"])
     if plans:
         for facts in measurements.values():
-            mounts.check_positions(plans,facts)
+            mounts.check_positions(plans, facts)
         observed = {src: tool_gaps(plans, verified[src]) for src in ("assembly", "parts")}
         checks, access = mounts.assess(plans, cad["parts"], observed)
         cad.update(mounts=plans, mount_measurements=observed, mount_checks=checks, access=access)
         output(out, "mount_checks.csv", checks)
         output(out, "access.csv", access)
+    if seats:
+        from coupling_cad import observe
+
+        facts = {src: observe(c, seats, verified[src]) for src in ("assembly", "parts")}
+        tables = couplings.assess(c, seats, cad, facts)
+        cad.update(coupling_measurements=facts, **tables)
+        for k, data in tables.items():
+            output(out, k + ".csv", data)
+    # Tessellation can enlarge OCC bounding boxes. Measure exact surfaces first.
+    render(reopened, out / "viewer.html", offsets, colors)
     failures = failure_count(cad, mates, part_mates)
     return dict(
         cad,

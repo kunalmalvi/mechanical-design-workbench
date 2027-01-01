@@ -24,18 +24,18 @@ The `screen` analysis defines `basis`, `mesh`, `input`, `output`, `duty`, `initi
 }
 ```
 
-The solver derives profiles and positions from `assembly` before screening. During validation, it reconciles the resolved profiles with the recorded assembly, including both shafts, both gears and all eight component masses. It requires compliant fit and rolling measurements from **both** the assembly STEP and the occurrence files. Substituting a second duty, editing a shaft dimension in validation or claiming a geometric measurement in the study is prohibited.
+The solver derives profiles and positions from `assembly` before screening. During validation, it reconciles the resolved profiles with the recorded assembly, including both shafts, both gears and all component masses, including any generated keys and rings. It requires compliant fit and rolling measurements from **both** the assembly STEP and the occurrence files. Substituting a second duty, editing a shaft dimension in validation or claiming a geometric measurement in the study is prohibited.
 
 | Record | Inputs and assumptions |
 | --- | --- |
 | `mesh` | The [spur pair limits and materials](spur.md#pair-and-material-inputs). Omit gear profiles, placement, torque, speed and phase. The solver supplies these. `load_factor` multiplies the actual torque once when computing the design load. The supplied shaft factor and connection factor are separate strength margins. |
 | `input`, `output` | Each identifies a `shaft` and `gear` occurrence, torque `port` at `start` or `end`, two ordered `bearings`, `rotor` ratings and one `connection`. All axes are parallel to global +Z. The line of centres may have any XY direction. |
-| Shaft and gear | Each shaft is one solid `rotor` feature with straight lands, optional shoulder fillets and no cut keyways. Each gear is a complete `spur` feature. Supply `density_kg_m3` on all four definitions. The model includes distributed shaft inertia and the calculated mass of the gear at its own mid-plane. |
+| Shaft and gear | Each shaft is one solid `rotor` feature with straight lands, optional shoulder fillets and no pre-cut keyways. Each gear is a complete `spur` feature. Supply `density_kg_m3` on all four definitions. The model includes distributed shaft inertia and the calculated mass of the gear at its own mid-plane. |
 | `rotor` | The [shaft material, notch and acceptance fields](rotor.md) including `notches` for all actual shoulders. Omit density, profile, speed, loads, bearings and disks. The load path supplies these. |
 | Bearing geometry | Use one annular `boss` per bearing with `diameter_mm`, `bore_mm` and `height_mm`. Specify supplier `unit_kg` and `source` on the definition. The envelope represents installed size and rated mass. Internal raceways and rolling elements are outside the CAD model. |
 | Bearing ratings | `id` matches the occurrence. Supply `basis`, `kind` of `ball` or `roller`, `dynamic_N`, `static_N`, `limiting_rpm`, `min_radial_N` and `max_slope_rad`. Update catalogue data when bore or operating conditions change. |
 | Interfaces | Provide one `fit` per shaft to each of its three mounted components and a `roll` mate ordered input gear then output gear. Use assembled common diameters. Nominal line contact in CAD is distinct from free-part tolerances. Each seat must be coaxial, fully supported on one straight land and clear of other seats. Verify shoulder access, axial locking, bearing fits and housing separately. |
-| `costing` | `basis`, `currency` (INR, EUR, USD, GBP or JPY), `shaft_per_kg`, `gear_per_kg` and `fixed_cost`. Supply rates per net kilogram. Include bought bearings, process costs and connection hardware in the fixed term. Mass and cost cover the named eight components only. |
+| `costing` | `basis`, `currency` (INR, EUR, USD, GBP or JPY), `shaft_per_kg`, `gear_per_kg` and `fixed_cost`. Supply rates per net kilogram. Include bought bearings, process costs and connection hardware in the fixed term. Mass covers the named components and generated connection hardware. |
 | `duty` | Each block has a unique `id`, signed `torque_Nm`, signed `rpm` and positive `hours`. Both signs must match. Negative pairs describe reverse motoring. Zero-speed stall, braking and regenerative operation require a different model. Represent low-speed starting loads as specified snapshots. Acceleration torque must already be included. |
 
 Every outer study load is a separate scenario, each with its own complete repeating duty. Keep all blocks simultaneous within a scenario's history. Use the `hours` entries as relative durations. Zero-speed dwell needs separate static checks. Adjust the interpretation of running hours when downtime is material.
@@ -79,7 +79,9 @@ Use $p=3$ for balls and $10/3$ for rollers. Each block contributes once. Static 
 
 ## Check a torque connection
 
-All connections need `kind`, `basis`, a `factor` of at least one and positive `retention_N`. This is a required simultaneous holding capacity at the hub. Axial thrust through the bearing arrangement is outside the model.
+For a [machined key or spline with two retainers](couplings.md), reference the assembly coupling by ID and supply only the strength fields described there. Keep the following standalone interface for press fits and strength-only comparisons.
+
+All standalone connections need `kind`, `basis`, a `factor` of at least one and positive `retention_N`. This is a required simultaneous holding capacity at the hub. Axial thrust through the bearing arrangement is outside the model.
 
 ### Interference
 
@@ -100,7 +102,7 @@ Minimum traction capacity is $\mu p_{low}\pi dL$. Required traction is the conne
 
 Use `kind` of `key` or `spline`. Specify `engaged_mm` of straight load-carrying length, `width_mm`, `shaft_depth_mm`, `hub_depth_mm`, `shear_limit_MPa`, `contact_limit_MPa`, `root_shear_limit_MPa`, `root_factor` and independent `retention_capacity_N`. For splines give integer `teeth` and `sharing_ratio` so that at least one tooth participates. Use the minimum effective flank dimensions and a justified load-sharing bound.
 
-The solver uses root diameter $d_r=d-2h_s$, effective tooth count $N$ and force per participating flank $2|T_{seat}|/(N d_r)$. It checks rectangular shear area, bearing area, torsional root shear and the separate retainer. For a key, the curved shaft surface reduces effective contact height. The shaft model uses the inscribed core across the full face, gross inertia mass and the specified root factor on bending and torsion. The nominal CAD seat remains a smooth envelope. These are strength estimates. Detail the actual cuts, teeth, flank fit, centring method and retainer before releasing a drawing. For a machined shaft keyway use the separate [rotor feature](rotor.md#define-geometry-once).
+The solver uses root diameter $d_r=d-2h_s$, effective tooth count $N$ and force per participating flank $2|T_{seat}|/(N d_r)$. It checks rectangular shear area, bearing area, torsional root shear and the separate retainer. For a key, the curved shaft surface reduces effective contact height. The shaft model uses the inscribed core across the full face, gross inertia mass and the specified root factor on bending and torsion. Without an explicit coupling the nominal CAD seat remains a smooth envelope. These are strength estimates. Detail the actual cuts, teeth, flank fit, centring method and retainer before releasing a drawing. For a machined shaft keyway use the separate [rotor feature](rotor.md#define-geometry-once).
 
 For a separate connection run `python scripts/drive_joint.py INPUT.json NEW_FOLDER`. Supply `diameter_mm`, `hub_outer_mm`, `length_mm`, `torque_Nm`, `radial_N` and the `connection` object. For interference include `shaft_E_MPa`, `shaft_nu`, `hub_E_MPa` and `hub_nu`. Optional `eccentricity_mm` and `bending_Nmm` default to zero. A separate joint calculation provides no bearing or shaft-system assessment.
 

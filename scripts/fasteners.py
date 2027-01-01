@@ -34,6 +34,7 @@ def structure(j):
         + STRENGTH
         + " "
         + STIFFNESS,
+        "tightening",
     )
     txt(j["basis"])
     fields(j["thread"], "basis " + THREAD)
@@ -105,6 +106,45 @@ def reserve_ok(margin):
     return scalar(margin) > 1e-9
 
 
+def tightening(c):
+    """Bound preload with T = K F d + Tprev. Independent extremes, no default K."""
+    j = c["joint"]
+    if "tightening" not in j:
+        return {}
+    t = j["tightening"]
+    fields(t, "basis target_Nm error_ratio nut_factor prevailing_Nm")
+    txt(t["basis"])
+
+    def band(key):
+        v = t[key]
+        check(
+            isinstance(v, list) and len(v) == 2 and nn(v[0]) <= nn(v[1]),
+            "invalid tightening bounds",
+        )
+        return v
+
+    low, high = band("nut_factor")
+    drag_min, drag_max = band("prevailing_Nm")
+    T = scalar(t["target_Nm"], 0)
+    error = nn(t["error_ratio"])
+    check(error < 1 and low > 0, "invalid tool error or nut factor")
+    d = scalar(c["shaft_mm"], 0) / 1000
+    lo, hi = j["preload_range_N"]
+    lower = scalar((lo * d * high + drag_max) / (1 - error))
+    upper = scalar((hi * d * low + drag_min) / (1 + error))
+    small = scalar(max(0, T * (1 - error) - drag_max) / (d * high))
+    large = scalar(max(0, T * (1 + error) - drag_min) / (d * low))
+    return dict(
+        target_Nm=T,
+        target_min_Nm=lower,
+        target_max_Nm=upper,
+        predicted_min_N=small,
+        predicted_max_N=large,
+        torque_reserve_Nm=min(T - lower, upper - T),
+        tightening_passed=lower <= upper and small >= lo - 1e-9 and large <= hi + 1e-9,
+    )
+
+
 def site(node, first, second, c, thread):
     """Intersect lower and upper constraints on installed preload, in newtons."""
     j = c["joint"]
@@ -157,6 +197,9 @@ def site(node, first, second, c, thread):
     failed = [k for k, v in margins.items() if k != "fatigue" and not reserve_ok(v)]
     if retained == 0:
         failed.insert(0, "preload_loss")
+    tool = tightening(c)
+    if tool and not tool["tightening_passed"]:
+        failed.append("tightening")
     # The closed elastic cycle is invalid after slip, opening, unloading or overload.
     applicable = not failed
     if applicable and (not reserve_ok(margins["fatigue"]) or fatigue >= 1):
@@ -166,6 +209,7 @@ def site(node, first, second, c, thread):
         occurrence=first["occurrence"],
         site=first["site"],
         **thread,
+        **tool,
         normal_N=p,
         return_normal_N=q,
         shear_N=shear,
@@ -231,6 +275,7 @@ def evaluate(nodes, forward, reverse):
         windows.append(
             dict(
                 node=key,
+                **tightening(conn),
                 installed_min_N=lo,
                 installed_max_N=hi,
                 lower_exclusive_N=a,

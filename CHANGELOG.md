@@ -1,5 +1,12 @@
 # Change history
 
+## 6.22.0
+
+- Machine a closed keyseat and key or integral parallel-sided splines. Add two grooved split rings and a mating hub or gear. Include the machined mass, groove stresses and working engagement in the coupled drive calculation.
+- Check shaft steps, fitted neighbors, ring tool clearance and axial withdrawal through both STEP exports. Report local constraint rank after clearance take-up and preserve rejected service paths.
+- Bound service fit across temperature changes. Reject tightening procedures that cannot produce the specified preload interval with the declared scatter.
+- Add 30 tests and a [removable hub exercise](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.22.0/docs/recipes.md#check-a-removable-hub). Review the [model limits](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.22.0/references/couplings.md) and [upgrade guidance](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.22.0/docs/release.md#upgrading-from-621).
+
 ## 6.21.0
 
 - Connect external gear forces, both elastic shafts, support reactions, basic bearing life, torque transfer and retention in one assembly-driven study.
