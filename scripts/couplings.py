@@ -61,7 +61,7 @@ def expand(model):
             c,
             "id shaft hub kind basis material revision density_kg_m3 clock_deg width_mm length_mm hub_depth_mm side_gap_mm top_gap_mm max_lash_deg min_rim_mm rings "
             + ("shaft_depth_mm" if kind == "key" else "teeth"),
-            "",
+            "path_allowance",
         )
         if kind == "spline":
             t = scalar(c["teeth"])
@@ -259,6 +259,14 @@ def expand(model):
             hub_mass=volume * hub_rho * 1e-9,
             aux=aux,
         )
+        if "path_allowance" in c:
+            spec = c["path_allowance"]
+            fields(spec, "basis moving_mm obstacle_mm setup_mm min_gap_mm")
+            txt(spec["basis"])
+            scalar(spec["min_gap_mm"], 1e-9)
+            plans[key]["path_reserve_mm"] = scalar(sum(nn(spec[k]) for k in (
+                "moving_mm", "obstacle_mm", "setup_mm", "min_gap_mm"
+            )))
     return out, plans
 
 
@@ -476,11 +484,26 @@ def assess(model, plans, cad, observations):
                 facts = observed["routes"][side]
                 check(facts.keys() == route["obstacles"].keys(), "missing approach")
                 ob = [] if route["shaft_clear"] else ["shaft_step"]
+                gaps = {}
                 for operation, (_, _, targets) in route["obstacles"].items():
                     check(sorted(facts[operation]) == targets, "unexamined obstacle")
-                    ob.extend(
-                        operation + "/" + k for k in targets if nn(facts[operation][k]) > 1e-6
-                    )
+                    for k in targets:
+                        value = facts[operation][k]
+                        pair = operation + "/" + k
+                        if "path_reserve_mm" in p:
+                            fields(value, "intersection_mm3 gap_mm")
+                            gaps[pair] = nn(value["gap_mm"])
+                            if (nn(value["intersection_mm3"]) > 1e-6
+                                    or gaps[pair] < p["path_reserve_mm"] - 1e-9):
+                                ob.append(pair)
+                        elif nn(value) > 1e-6:
+                            ob.append(pair)
+                extra = {}
+                if "path_reserve_mm" in p:
+                    nearest = min(gaps, key=gaps.get) if gaps else None
+                    extra.update(nearest=nearest, closest_mm=gaps.get(nearest),
+                                 required_mm=p["path_reserve_mm"],
+                                 margin_mm=gaps[nearest] - p["path_reserve_mm"] if gaps else None)
                 if ob:
                     blocked.add(side)
                 access.append(
@@ -492,6 +515,7 @@ def assess(model, plans, cad, observations):
                         install=route["install"],
                         failed=" ".join(ob),
                         passed=not ob,
+                        **extra,
                     )
                 )
         row["exit"] = " ".join(s for s in ("Left", "Right") if s not in blocked)

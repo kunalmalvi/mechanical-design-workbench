@@ -161,6 +161,12 @@ def prepare(root, run, *, source_review=None):
             if result["interfaces"]:
                 links["Assembly interfaces"] = link(asm / "mates.csv")
                 links["Part interfaces"] = link(asm / "part_mates.csv")
+            if "fit_limits" in detail["assembly"]:
+                links["Inspection and finish limits"] = link(asm / "fit_limits.csv")
+                links["Service tolerance corners"] = link(asm / "fit_corners.csv")
+                links["Boring access"] = link(asm / "bore_access.csv")
+                if any(not r["has_reading"] for r in detail["assembly"]["fit_limits"]):
+                    holds.append("Obtain paired dimensional, position and surface finish readings.")
             result["drawing"] = sheet.solve(
                 dict(
                     step="assembly.step",

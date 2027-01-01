@@ -1,0 +1,387 @@
+{
+  "machine": "Two locating pins and a guide with a raised fence",
+  "component": "BORE01",
+  "configuration": "fixed datum insertion",
+  "revision": "01",
+  "component_revision": "A",
+  "basis": "Synthetic machining exercise. All limits, process data, inspection uncertainties and temperature bounds are illustrative. The common datum fixture maintains the prescribed orientation. Check actual fixtures, heat distortion and tool ratings independently.",
+  "parameters": {
+    "bore": [
+      "mm",
+      10.04,
+      10.06,
+      10.08,
+      10.1
+    ],
+    "stickout": [
+      "mm",
+      16,
+      21
+    ]
+  },
+  "constants": {
+    "shaft": [
+      10,
+      "mm"
+    ]
+  },
+  "loads": {
+    "installed": {}
+  },
+  "screen": {
+    "requirements": [
+      {
+        "id": "nominalGap",
+        "expr": "bore-shaft",
+        "unit": "mm",
+        "op": ">=",
+        "limit": 0.02
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "compact",
+      "expr": "bore",
+      "unit": "mm",
+      "sense": "min"
+    },
+    {
+      "id": "reach",
+      "expr": "stickout",
+      "unit": "mm",
+      "sense": "min"
+    }
+  ],
+  "assembly": {
+    "definitions": [
+      {
+        "id": "Bridge",
+        "revision": "A",
+        "material": "Steel exercise",
+        "density_kg_m3": 7850,
+        "features": [
+          {
+            "shape": "box",
+            "size_mm": [
+              72,
+              24,
+              6
+            ],
+            "at_mm": [
+              -36,
+              -12,
+              -7
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": {
+              "calc": "shaft",
+              "unit": "mm"
+            },
+            "length_mm": 14.5,
+            "at_mm": [
+              -20,
+              0,
+              -1.5
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "diameter_mm": {
+              "calc": "shaft",
+              "unit": "mm"
+            },
+            "length_mm": 14.5,
+            "at_mm": [
+              20,
+              0,
+              -1.5
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Guide",
+        "revision": "A",
+        "material": "Aluminium exercise",
+        "density_kg_m3": 2700,
+        "features": [
+          {
+            "shape": "box",
+            "size_mm": [
+              72,
+              24,
+              12
+            ],
+            "at_mm": [
+              -36,
+              -12,
+              0
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "action": "cut",
+            "diameter_mm": {
+              "calc": "bore",
+              "unit": "mm"
+            },
+            "length_mm": 14,
+            "at_mm": [
+              -20,
+              0,
+              -1
+            ]
+          },
+          {
+            "shape": "cylinder",
+            "action": "cut",
+            "diameter_mm": {
+              "calc": "bore",
+              "unit": "mm"
+            },
+            "length_mm": 14,
+            "at_mm": [
+              20,
+              0,
+              -1
+            ]
+          },
+          {
+            "shape": "box",
+            "size_mm": [
+              9,
+              24,
+              6
+            ],
+            "at_mm": [
+              -36,
+              -12,
+              11
+            ]
+          }
+        ]
+      }
+    ],
+    "occurrences": [
+      {
+        "id": "Tool",
+        "part": "Bridge",
+        "color": "#315ed1",
+        "explode_mm": [
+          0,
+          0,
+          -24
+        ]
+      },
+      {
+        "id": "Receiver",
+        "part": "Guide",
+        "color": "#9bb3c6",
+        "at_mm": [
+          0.004,
+          0,
+          0
+        ]
+      }
+    ],
+    "mates": [
+      {
+        "id": "Left",
+        "kind": "fit",
+        "a": "Tool",
+        "b": "Receiver",
+        "shaft_mm": {
+          "calc": "shaft",
+          "unit": "mm"
+        },
+        "bore_mm": {
+          "calc": "bore",
+          "unit": "mm"
+        },
+        "shaft_axis_mm": [
+          -20,
+          0,
+          5
+        ],
+        "bore_axis_mm": [
+          -19.996,
+          0,
+          5
+        ],
+        "max_offset_mm": 0.03,
+        "min_overlap_mm": 11.5,
+        "clearance_mm": [
+          0.02,
+          0.105
+        ],
+        "manufacturing": {
+          "basis": "Illustrative steel pins and aluminium guide. Independent residual form bounds and fixture shift. Axis shift includes pitch expansion.",
+          "shaft": {
+            "process": "Finish grind",
+            "datum_frame": "A B C",
+            "deviation_mm": [
+              -0.004,
+              0.006
+            ],
+            "condition": "RFS",
+            "position_diameter_mm": 0.006,
+            "form_radial_mm": 0.001,
+            "ppm_K": 12,
+            "delta_K": [
+              0,
+              50
+            ],
+            "ra_limit_um": 0.8,
+            "ra_process_max_um": 0.55,
+            "ra_uncertainty_um": 0.1,
+            "size_uncertainty_mm": 0.001,
+            "position_uncertainty_mm": 0.001,
+            "inspection": "Compare at reference temperature on fixture ABC using a CMM and a stylus profilometer under the study method"
+          },
+          "bore": {
+            "process": "Finish bore",
+            "datum_frame": "A B C",
+            "deviation_mm": [
+              -0.008,
+              0.012
+            ],
+            "condition": "MMC",
+            "position_diameter_mm": 0.008,
+            "form_radial_mm": 0.001,
+            "ppm_K": 20,
+            "delta_K": [
+              -20,
+              10
+            ],
+            "ra_limit_um": 0.8,
+            "ra_process_max_um": 0.65,
+            "ra_uncertainty_um": 0.1,
+            "size_uncertainty_mm": 0.001,
+            "position_uncertainty_mm": 0.001,
+            "inspection": "Compare at reference temperature on fixture ABC using a CMM and a stylus profilometer under the study method"
+          },
+          "datum_shift_mm": 0.002,
+          "axial_shift_mm": 0.5,
+          "min_radial_gap_mm": 0.008,
+          "boring": {
+            "direction": [
+              0,
+              0,
+              -1
+            ],
+            "bar_diameter_mm": 8,
+            "holder_diameter_mm": 20,
+            "usable_mm": {
+              "calc": "stickout",
+              "unit": "mm"
+            },
+            "overtravel_mm": 1,
+            "setup_radial_mm": 0.04,
+            "setup_axial_mm": 0.1,
+            "min_gap_mm": 0.2
+          }
+        }
+      },
+      {
+        "id": "Right",
+        "kind": "fit",
+        "a": "Tool",
+        "b": "Receiver",
+        "shaft_mm": {
+          "calc": "shaft",
+          "unit": "mm"
+        },
+        "bore_mm": {
+          "calc": "bore",
+          "unit": "mm"
+        },
+        "shaft_axis_mm": [
+          20,
+          0,
+          5
+        ],
+        "bore_axis_mm": [
+          20.004,
+          0,
+          5
+        ],
+        "max_offset_mm": 0.03,
+        "min_overlap_mm": 11.5,
+        "clearance_mm": [
+          0.02,
+          0.105
+        ],
+        "manufacturing": {
+          "basis": "Illustrative steel pins and aluminium guide. Independent residual form bounds and fixture shift. Axis shift includes pitch expansion.",
+          "shaft": {
+            "process": "Finish grind",
+            "datum_frame": "A B C",
+            "deviation_mm": [
+              -0.004,
+              0.006
+            ],
+            "condition": "RFS",
+            "position_diameter_mm": 0.006,
+            "form_radial_mm": 0.001,
+            "ppm_K": 12,
+            "delta_K": [
+              0,
+              50
+            ],
+            "ra_limit_um": 0.8,
+            "ra_process_max_um": 0.55,
+            "ra_uncertainty_um": 0.1,
+            "size_uncertainty_mm": 0.001,
+            "position_uncertainty_mm": 0.001,
+            "inspection": "Compare at reference temperature on fixture ABC using a CMM and a stylus profilometer under the study method"
+          },
+          "bore": {
+            "process": "Finish bore",
+            "datum_frame": "A B C",
+            "deviation_mm": [
+              -0.008,
+              0.012
+            ],
+            "condition": "MMC",
+            "position_diameter_mm": 0.008,
+            "form_radial_mm": 0.001,
+            "ppm_K": 20,
+            "delta_K": [
+              -20,
+              10
+            ],
+            "ra_limit_um": 0.8,
+            "ra_process_max_um": 0.65,
+            "ra_uncertainty_um": 0.1,
+            "size_uncertainty_mm": 0.001,
+            "position_uncertainty_mm": 0.001,
+            "inspection": "Compare at reference temperature on fixture ABC using a CMM and a stylus profilometer under the study method"
+          },
+          "datum_shift_mm": 0.002,
+          "axial_shift_mm": 0.5,
+          "min_radial_gap_mm": 0.008,
+          "boring": {
+            "direction": [
+              0,
+              0,
+              -1
+            ],
+            "bar_diameter_mm": 8,
+            "holder_diameter_mm": 20,
+            "usable_mm": {
+              "calc": "stickout",
+              "unit": "mm"
+            },
+            "overtravel_mm": 1,
+            "setup_radial_mm": 0.04,
+            "setup_axial_mm": 0.1,
+            "min_gap_mm": 0.2
+          }
+        }
+      }
+    ]
+  }
+}

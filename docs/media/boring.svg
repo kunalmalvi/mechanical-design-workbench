@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 472" width="1080" height="472" role="img" aria-labelledby="title desc">
+<title id="title">Boring the guide at the left pin</title>
+<desc id="desc">The 16 mm bar projection leaves the holder 2.1 mm inside the fence. Increasing projection to 21 mm leaves 2.9 mm between them. The boring bar clears both bores.</desc>
+<defs>
+<pattern id="cut" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+<rect width="9" height="9" fill="#304d60"/><path d="M0 0V9" stroke="#567182" stroke-width="2"/>
+</pattern>
+<style>text{font-family:Arial,sans-serif;fill:#f0f6fc} .fine{font-size:15px;fill:#b0c9d6}.code{font:bold 14px monospace;letter-spacing:1.5px}.head{font-size:24px;font-weight:700}</style>
+</defs>
+<rect width="1080" height="472" fill="#0b2030" rx="18"/>
+<path d="M540 28V406 M32 415H1048" stroke="#395164"/>
+<text x="35" y="449" class="fine">LEFT BORE   /   Section at full travel   ·   Dimensions in mm   ·   Gold shows the noncutting tool envelope</text>
+<g transform="translate(0 0)">
+<text x="35" y="44" class="code" style="fill:#ff9285">D0005   /   HOLDER CONTACT</text>
+<text class="head" x="35" y="81">16 mm projection</text>
+<g transform="translate(241 282) scale(8 -8)">
+<path d="M-16 -12V5H-7V0H-5.04V-12Z M5.04 -12V0H16V-12Z" stroke="#b1cfdf" stroke-width=".17" fill="url(#cut)"/>
+<path d="M-4 -13.1H4V2.9H-4Z" fill="#dda653"/>
+<path d="M-10 2.9H10V17H-10Z" fill="#ffd58b"/>
+<path d="M0 -14V19" stroke="#bdbca0" stroke-width=".12" stroke-dasharray="1 .55"/>
+</g>
+<text x="241" y="169" fill="#142c38" style="fill:#443219;font-weight:700;font-size:14px" text-anchor="middle">Ø20 holder</text>
+<text x="241" y="325" text-anchor="middle" style="fill:#30230f;font-size:14px;font-weight:bold">Ø8</text>
+<text x="37" y="225" class="fine">Fence</text><path d="M87 221L115 240" stroke="#b0c9d6" fill="none"/>
+<path d="M320 258.8H351 M186 242H351" opacity=".7" stroke="#ff9285" stroke-dasharray="3 4"/>
+<path d="M347 258.8V242M341 258.8H353M341 242H353" stroke="#ff9285" stroke-width="2"/>
+<text x="362" y="235" style="fill:#ff9285;font-weight:bold;font-size:21px">2.10 mm</text>
+<text x="362" y="257" class="fine">overlap</text>
+<rect x="161" y="242" width="24" height="16.8" fill="#ff6354"/><path d="M173 250L153 274H49" stroke="#ff9285" stroke-width="2" fill="none"/>
+</g>
+<g transform="translate(540 0)">
+<text x="35" y="44" class="code" style="fill:#6ee1ce">D0006   /   HOLDER CLEAR</text>
+<text class="head" x="35" y="81">21 mm projection</text>
+<g transform="translate(241 282) scale(8 -8)">
+<path d="M-16 -12V5H-7V0H-5.04V-12Z M5.04 -12V0H16V-12Z" stroke="#b1cfdf" stroke-width=".17" fill="url(#cut)"/>
+<path d="M-4 -13.1H4V7.9H-4Z" fill="#dda653"/>
+<path d="M-10 7.9H10V17H-10Z" fill="#ffd58b"/>
+<path d="M0 -14V19" stroke="#bdbca0" stroke-width=".12" stroke-dasharray="1 .55"/>
+</g>
+<text x="241" y="169" fill="#142c38" style="fill:#443219;font-weight:700;font-size:14px" text-anchor="middle">Ø20 holder</text>
+<text x="241" y="325" text-anchor="middle" style="fill:#30230f;font-size:14px;font-weight:bold">Ø8</text>
+<text x="37" y="225" class="fine">Fence</text><path d="M87 221L115 240" stroke="#b0c9d6" fill="none"/>
+<path d="M320 218.8H351 M186 242H351" opacity=".7" stroke="#6ee1ce" stroke-dasharray="3 4"/>
+<path d="M347 218.8V242M341 218.8H353M341 242H353" stroke="#6ee1ce" stroke-width="2"/>
+<text x="362" y="235" style="fill:#6ee1ce;font-weight:bold;font-size:21px">2.90 mm</text>
+<text x="362" y="257" class="fine">free gap</text>
+</g>
+</svg>

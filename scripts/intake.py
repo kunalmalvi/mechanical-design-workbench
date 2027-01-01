@@ -63,7 +63,7 @@ ROUTES = [
     ),
     (
         "fit",
-        r"shims?|gaps?|fit|toleranc\w*|clearance|interference|gd&t|stack\w*",
+        r"shims?|gaps?|fit|through bores?|boring bars?|surface finish|position zones?|datum frames?|mmc|rfs|toleranc\w*|clearance|interference|gd&t|stack\w*",
         ["stack"],
         "Datums, signed dimensions, tolerance bounds and allowable gap",
     ),

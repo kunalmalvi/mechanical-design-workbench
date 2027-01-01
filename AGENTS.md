@@ -14,6 +14,8 @@ For a natural-language brief or a multi-file review, use [the workspace workflow
 - For [linked briefs](references/workspace.md#check-a-brief-against-a-study) preserve strict limits and check shared units, operating conditions, unmatched numbers and omissions. Match the original text digest. Keep draft changes separate until reviewed and replan after editing.
 
 - For [through joints](references/functional-design.md#generate-a-through-bolted-interface), connect the exported hardware to the validation load tree. Check both tool corridors and trace the critical site to its signed reaction. Preserve the access failures for rejected alternatives.
+- For a [production fit](references/production-fits.md), verify each repeated feature in both STEP exports. Use one set of size and temperature bounds. Inspect `fit_corners.csv`, `fit_limits.csv` and `bore_access.csv`. Preserve the inspection hold when readings are missing.
+
 - For [machined connections](references/couplings.md), use `coupling`. Reconcile both STEP measurements and machined masses. Inspect flank engagement, ring grooves, constraint rank, thermal fit and a common withdrawal direction. Report components that must come off first.
 
 - For a [coupled drive](references/drivetrain.md), preserve signed duty blocks. Check loaded backlash, reactions, minimum bearing load, speed, life and retention. Compare the measured mates with the screen and distinguish installed diameters from free-part interference.

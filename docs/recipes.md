@@ -2,6 +2,34 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Check a production fit
+
+Two pins locate a guide. Both bores are larger than the pins. Will they still slide together when the pins get hot and the guide gets cold? Can the boring bar reach the far face without running the holder into the raised edge?
+
+![Section of the same guide with two tool lengths. A 16 mm projection brings the holder into the raised edge. With 21 mm the holder has a 2.90 mm gap.](media/boring.svg)
+
+Use the engineering profile with the [machining case](../assets/cases/design-machining.json). Open the [input guide](../references/production-fits.md) before adapting the example. Keep the returned manifest digest independently and substitute it for `DIGEST`.
+
+```bash
+python scripts/machine.py preflight assets/cases/design-machining.json
+python scripts/machine.py run assets/cases/design-machining.json runs/guide --details
+python scripts/machine.py verify assets/cases/design-machining.json runs/guide --sha256 DIGEST --details
+```
+
+Read `runs/guide/report.html`. Compare trials D0004 to D0006. The search ranks eight combinations by bore, then tool projection. It stops at the first acceptable option. The final two reach only the initial screen.
+
+| Trial | Basic bore | Tool projection | Worst radial gap | What decides it |
+| --- | ---: | ---: | ---: | --- |
+| D0004 | 10.06 mm | 21 mm | 2.984 µm | Below the 8 µm minimum |
+| D0005 | 10.08 mm | 16 mm | 12.980 µm | The holder touches the raised edge at the left bore |
+| D0006 | 10.08 mm | 21 mm | 12.980 µm | Both locations meet the modeled checks |
+
+**Check the controlling corner by hand.** Under `search/D0006/assembly` open `fit_corners.csv`. For either pin, corner 16 combines the 10.006 mm pin at +50 K with the 10.092 mm bore at −20 K. The pin grows to 10.0120036 mm and the bore contracts to 10.0879632 mm. Half the difference is 37.9798 µm. Subtract 4 µm of measured offset, 2 µm of datum shift, 3 µm of pin position, 14 µm of bore position and 2 µm of combined form. This leaves **12.9798 µm** and a **4.9798 µm reserve**. The widest bore can govern because its position zone gains 20 µm of diametral bonus under MMC.
+
+**Check the shop setup.** In `bore_access.csv` the 21 mm projection leaves 7.90 mm above the work face after allowing for 12 mm of bore, 1 mm of overtravel and 0.10 mm of axial setup error. The fence rises 5 mm, leaving 2.90 mm. Deduct 0.20 mm required clearance and 0.04 mm setup allowance for 2.66 mm of holder reserve. In a separate copy try the opposite cut direction `[0,0,1]` for both bores. Recheck the fixture and clamping before considering that alternative.
+
+**Keep inspection open.** The example supplies synthetic limits and no physical readings. See `fit_limits.csv` for the allowable indicated size, position and Ra. The review holds for paired inspection data. Actual work also needs approved drawings, qualified process data, thermal and load evidence, machine access and a physical trial.
+
 ## Check a removable hub
 
 The wheel can turn freely but a bearing on the neighboring shaft can still block its removal. This [eight-option search](../assets/cases/design-coupling.json) uses a removable key on the input shaft and eight parallel-sided ribs on the output shaft. The [interface guide](../references/couplings.md) describes the input contract and modeling limits.

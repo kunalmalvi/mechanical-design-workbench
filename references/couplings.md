@@ -52,3 +52,17 @@ The split bands omit lugs. The key pocket has semicircular ends and a flat floor
 Add `thermal` to any `fit` mate for a free-state diametral clearance check. Supply a `basis`, signed `free_clearance_mm` interval including size variation, service `allowed_mm` interval, `shaft_ppm_K` and `bore_ppm_K` expansion coefficients, and independent `shaft_delta_K` and `bore_delta_K` bounds relative to the reference state. All intervals use two ordered numbers. For calculated coefficients use `ppm/K`. Positive clearance means the bore is larger. Negative clearance means interference.
 
 The linear model adds bore expansion and subtracts shaft expansion at the measured diameters. Take independent extremes, including negative changes. `hot_min_mm` and `hot_max_mm` report the resulting service range. Keep installed alignment and overlap checks separate. For a press drive the declared effective interference band used in the pressure calculation must cover the thermal result. A machined positive drive rejects predicted interference at the pilot. Check [bearing fit effects](https://www.skf.com/africa/en/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/bearing-interfaces/selecting-fits), gradients, elastic distortion, axial expansion, bedding and loss of internal clearance independently.
+
+## Allow for variation during service
+
+Add `path_allowance` to a `couplings` entry to check distances as well as intersections. For example, put this object inside the connection.
+
+```json
+{"path_allowance":{"basis":"Illustrative transverse and axial envelope bounds for one setup","moving_mm":0.01,"obstacle_mm":0.01,"setup_mm":0.01,"min_gap_mm":0.01}}
+```
+
+Set nonnegative bounds on the maximum spatial displacement of each moving surface and each remaining obstacle, plus the relative setup error. Include the effects of rotation at the furthest relevant point, temperature, manufacturing and deflection as appropriate. Use the largest applicable bound for each group over the entire path and a positive residual gap. Their sum is the minimum nominal separation for every checked pair. The triangle inequality bounds the loss. The rule can be conservative when errors correlate.
+
+Both STEP sources must leave the same route open. Inspect `nearest`, `closest_mm`, `required_mm` and `margin_mm` in `service_routes.csv`. An empty nearest entry means no external obstacle was present. A blocked shaft step remains a separate failure. See `coupling_measurements` in `output.json` for each measured pair. Detailed distance checks on teeth can be slow. Without this option the existing intersection test applies.
+
+The check applies to external obstacles on the bearing, tool and hub sweeps. It excludes the intentional mating surfaces, the shaft and the connection's own hardware. Check working spline and key fits, ring removal, bearing pull force, tool actuation, angular phase and the actual disassembly sequence separately.

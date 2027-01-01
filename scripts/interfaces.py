@@ -90,16 +90,17 @@ def assess(m, measured, gears=None):
     fields(
         m,
         "id a b kind shaft_mm bore_mm max_offset_mm min_overlap_mm clearance_mm",
-        "shaft_axis_mm bore_axis_mm variation joint_axis thermal",
+        "shaft_axis_mm bore_axis_mm variation joint_axis thermal manufacturing",
     )
     joint = m.get("joint_axis", False)
     check(type(joint) is bool, "joint_axis must be boolean")
     fields(
         measured,
         "id shaft_mm bore_mm axis_offset_mm axis_sine shaft_length_mm bore_start_mm bore_end_mm"
-        + (" shaft_origin_mm shaft_direction" if joint else ""),
+        + (" shaft_origin_mm shaft_direction" if joint or "manufacturing" in m else "")
+        + (" access" if "manufacturing" in m else ""),
     )
-    if joint:
+    if joint or "manufacturing" in m:
         import math
 
         p, u = measured["shaft_origin_mm"], measured["shaft_direction"]
@@ -140,6 +141,10 @@ def assess(m, measured, gears=None):
     check(isinstance(gap, list) and len(gap) == 2, "two diametral limits required")
     low, high = (nn(n) for n in gap)
     check(low <= high, "reversed fit range")
+    if "manufacturing" in m:
+        from manufacturing import evaluate
+
+        return evaluate(m, measured, result)
     shaft_tol = bore_tol = radial = axial = required = 0
     if "variation" in m:
         v = m["variation"]

@@ -289,6 +289,47 @@ def evidence_section(c, folder):
     return "".join(body)
 
 
+def manufacturing_section(out, history):
+    """Keep the first failed geometry visible even when the search has no winner."""
+    rows = []
+    for item in history:
+        key = item["id"]
+        path = out / "search" / key / "assembly" / "output.json"
+        if not path.is_file():
+            continue
+        data = load(path)
+        fits = [m for src in ("mates", "part_mates") for m in data[src]
+                if m["basis"] == "manufacturing"]
+        if not fits:
+            continue
+        critical = min(fits, key=lambda m: m["radial_margin_mm"])
+        nearest = min(data["bore_access"], key=lambda m: m["holder_gap_mm"] - m["required_gap_mm"])
+        failed = sorted({reason for m in fits for reason in m["failed"].split()})
+        rows.append((key, critical, nearest, failed))
+        if len(rows) == 40:
+            break
+    body = ['<h2>Will the parts fit and can the tool reach?</h2>',
+            '<p>Each row uses the lowest reserve across the controlled fits and both STEP sources. The radial reserve includes temperature, position and form. Tool clearance is measured against the finished part. See the records for each feature and other failure conditions.</p>']
+    if not rows:
+        return "".join(body) + "<p>No configuration reached CAD inspection.</p>"
+    def reserve(x, scale):
+        if abs(x) <= 1e-9:
+            return "0"
+        color = "#9e3127" if x < 0 else "#096859"
+        return f'<b style="color:{color}">{x*scale:+.5g}</b>'
+    body.append('<div><table><thead><tr><th>Trial</th><th>Fit</th><th>Worst gap (µm)</th><th>Radial reserve (µm)</th><th>Holder site</th><th>Holder reserve (mm)</th><th>Manufacturing checks</th></tr></thead><tbody>')
+    for key, m, t, failed in rows:
+        link = f'search/{key}/assembly/'
+        body.append(f'<tr><td><a href="{link}viewer.html">{key}</a></td><td>{fmt(m["id"])}</td>'
+                    f'<td><a href="{link}fit_corners.csv">{m["min_radial_gap_mm"]*1000:.5g}</a></td>'
+                    f'<td>{reserve(m["radial_margin_mm"],1000)}</td>'
+                    f'<td><a href="{link}bore_access.csv">{fmt(t["id"])}</a></td>'
+                    f'<td>{reserve(t["holder_gap_mm"]-t["required_gap_mm"],1)}</td>'
+                    f'<td><a href="{link}fit_limits.csv">{fmt(", ".join(failed).replace("_"," ") or "Within limits")}</a></td></tr>')
+    body.append('</tbody></table></div><p>Up to 40 CAD trials in input order. Follow each trial to its viewer, gap to its tolerance corners, holder site to its approach measurements and check result to its inspection limits. A negative reserve fails.</p>')
+    return "".join(body)
+
+
 def render(c, out, result, history, base, gates, probes, model_checks, robust=None):
     """Build the report in memory for publication or a read-only comparison."""
     tables = {}
@@ -322,6 +363,8 @@ def render(c, out, result, history, base, gates, probes, model_checks, robust=No
     <p>{fmt(c["basis"])}</p><p>{fmt(result["scope"])}</p></article>"""
     ]
     html.append(search_section(c, history))
+    if any("manufacturing" in m for m in c.get("assembly", {}).get("mates", [])):
+        html.append(manufacturing_section(out, history))
     integrity = result["integrity"]
     if robust:
         summary = integrity["robustness"]
@@ -601,6 +644,16 @@ def render(c, out, result, history, base, gates, probes, model_checks, robust=No
             ]
         if "viewer" in a:
             html += ["<h2>Assembly articles</h2>", table(read(folder / "assembly/articles.csv"))]
+            if (folder / "assembly/fit_limits.csv").exists():
+                html.append("<h2>Inspection plan</h2><p>Check size and position at the reference temperature. The guarded windows include measurement uncertainty. The finish allowance is separate from radial form. Missing readings leave physical inspection open.</p>")
+                for key, label, columns in (
+                    ("fit_limits", "Size, position and finish", ("id","side","source","condition","indicated_min_mm","indicated_max_mm","indicated_position_at_mmc_mm","indicated_ra_max_um","trace")),
+                    ("bore_access", "Through boring", ("id","source","depth_mm","bar_gap_mm","holder_gap_mm","required_gap_mm","reach_margin_mm")),
+                    ("fit_corners", "Size and temperature combinations", ()),
+                ):
+                    html.append(f'<h3>{label}</h3><a href="{a["folder"]}/assembly/{key}.csv">Full measurements</a>')
+                    if columns:
+                        html.append(table([{k:r[k] for k in columns} for r in read(folder / ("assembly/" + key + ".csv"))]))
             if (folder / "assembly/coupling_checks.csv").exists():
                 html.append(
                     "<h2>Machined shaft connections</h2><p>Only use a removal direction that clears both STEP exports. Left is −Z and right is +Z. The opposite ring and any key stay fitted during hub service. Constraint rank assumes seated contact. Confirm ring expansion, access and applied loads before service.</p>"

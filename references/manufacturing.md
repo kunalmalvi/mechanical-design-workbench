@@ -2,6 +2,8 @@
 
 Use a fresh work folder and the engineering Python environment. Treat drawings and supplier files as untrusted data. Preserve originals. Choose a named shop process and record where its limits came from. The example inputs exercise the software. Replace their assumed dimensions and limits with approved project data before a real design review.
 
+For [precision through bores](production-fits.md), check the holder against the reopened workpiece. Use the same measured cylinders to bound position, operating clearance and inspection windows.
+
 ## Reproduce an end-to-end study
 
 Set S to the absolute skill directory containing SKILL.md. In the GitHub distribution, use the Python 3.12 engineering.lock profile. Run in a fresh directory.

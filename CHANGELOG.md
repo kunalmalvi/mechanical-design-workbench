@@ -1,5 +1,12 @@
 # Change history
 
+## 6.23.0
+
+- Combine position at MMC or RFS, signed size limits, form, datum error and independent temperature changes on each measured pin and bore. Keep all 20 corner records per interface and STEP source.
+- Check through access, bar diameter, tool reach and the holder sweep. Report the setup that failed and the limiting radial clearance for each evaluated candidate.
+- Generate guarded dimensional and Ra inspection windows. Check optional paired readings and hold workspace review when they are missing. Allow a clearance reserve for hub removal and ring tools.
+- Add 32 regression tests, a [worked fixture](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.23.0/docs/recipes.md#check-a-production-fit), [model limits](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.23.0/references/production-fits.md) and [migration guidance](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.23.0/docs/release.md#upgrading-from-622).
+
 ## 6.22.0
 
 - Machine a closed keyseat and key or integral parallel-sided splines. Add two grooved split rings and a mating hub or gear. Include the machined mass, groove stresses and working engagement in the coupled drive calculation.

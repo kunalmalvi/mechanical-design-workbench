@@ -128,6 +128,8 @@ Feature actions are add, cut and intersect. Use transformations on both features
 
 ## Fit and gap checks
 
+For straight cylindrical fits with machining limits, follow [Production fits and bore access](production-fits.md). The optional `manufacturing` block replaces the simple variation and temperature budgets on that fit.
+
 Define a separate `mates` entry for each critical interface. Give it a unique `id` and name two positioned occurrences `a` and `b`. Check both STEP exports. A clean interference check alone says nothing about the remaining working clearance. Use the [two-pin case](../assets/cases/design-pattern.json) for a complete example.
 
 ### Select the intended surfaces

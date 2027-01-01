@@ -269,6 +269,16 @@ def verify_interfaces(folder, model, cad, *, allow_rejected=False):
         check(exact(replay, cad[key]), "interface check mismatch")
         if replay:
             table(folder / (key + ".csv"), replay)
+    import manufacturing
+
+    reports = manufacturing.evidence(expected, records, seats)
+    for k in manufacturing.TABLES:
+        if k in reports:
+            check(exact(cad[k], reports[k]), "manufacturing evidence mismatch")
+            table(folder / (k + ".csv"), reports[k])
+        else:
+            check(k not in cad and not (folder / (k + ".csv")).exists(),
+                  "unexpected manufacturing evidence")
     from features import plan
 
     tooling = plan(model)
@@ -300,6 +310,7 @@ def verify_interfaces(folder, model, cad, *, allow_rejected=False):
             k: row[k]
             for k in (
                 "id", "kind", "basis", "limiting", "margin_mm",
+                "governing_corner", "radial_margin_mm", "inspection",
                 "stations", "expected_gap_mm", "max_difference_mm", "min_gap_mm",
             )
             if k in row and (k != "min_gap_mm" or row["kind"] == "roll")
@@ -585,6 +596,14 @@ def decision(folder, case, result, details=None, *, source_dir=None):
                         )
         if "assembly" in case:
             details["assembly"]["interfaces"] = interfaces
+            if any("manufacturing" in m for m in case["assembly"]["mates"]):
+                import manufacturing
+
+                installed = load(trial / "assembly/output.json")
+                for key in manufacturing.TABLES:
+                    details["evidence"][key] = a["folder"] + "/assembly/" + key + ".csv"
+                details["assembly"]["bore_access"] = installed["bore_access"]
+                details["assembly"]["fit_limits"] = installed["fit_limits"]
             if "couplings" in case["assembly"]:
                 from couplings import TABLES
 

@@ -213,7 +213,13 @@ def audit(parts, requirements, measurements=None, gears=None, couplings=None):
                 bore_start_mm=left,
                 bore_end_mm=right,
             )
-            if m.get("joint_axis"):
+            if "manufacturing" in m:
+                from manufacturing import measure_access
+
+                check(not any(plan["fit"] == key for plan in (couplings or {}).values()),
+                      "manufacturing requires complete cylinders")
+                facts["access"] = measure_access(parts[b], q, v, depth, m["manufacturing"]["boring"])
+            if m.get("joint_axis") or "manufacturing" in m:
                 facts.update(shaft_origin_mm=p.tolist(), shaft_direction=u.tolist())
         checks.append(assess(m, facts, gears))
         if measurements is not None:
@@ -378,6 +384,11 @@ def generate(c, out, files):
     measurements = {"assembly": [], "parts": []}
     mates = audit(reopened, c["mates"], measurements["assembly"], gears, seats)
     part_mates = audit(verified["parts"], c["mates"], measurements["parts"], gears, seats)
+    from manufacturing import evidence
+
+    for key, data in evidence(c["mates"], measurements, seats).items():
+        cad[key] = data
+        output(out, key + ".csv", data)
     if mates:
         output(out, "mates.csv", mates)
         output(out, "part_mates.csv", part_mates)

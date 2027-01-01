@@ -221,7 +221,11 @@ def observe(model, plans, parts):
                 for q in obstacles:
                     hit = shape.intersect(parts[q])
                     check(hit.isValid(), "invalid service intersection")
-                    values[q] = sum(abs(s.Volume()) for s in hit.Solids())
+                    volume = sum(abs(s.Volume()) for s in hit.Solids())
+                    values[q] = (
+                        dict(intersection_mm3=volume, gap_mm=shape.distance(parts[q]))
+                        if "path_reserve_mm" in p else volume
+                    )
                 facts[operation] = values
             paths[route["side"]] = facts
         output[key] = dict(dimensions=measure(parts, p), routes=paths)
