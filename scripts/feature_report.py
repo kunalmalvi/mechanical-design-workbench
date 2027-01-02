@@ -250,6 +250,15 @@ li {
     padding: 8px 10px;
   }
 }
+input[type=range] {
+  width: 100%;
+  accent-color: #00775e;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: .45;
+  cursor: default;
+}
 @media print {
   section {
     display: block;
@@ -289,6 +298,56 @@ const $ = (id) => document.getElementById(id),
   ctx = canvas.getContext('2d');
 const assembly = Boolean(report.occurrences);
 const ids = Object.keys(mesh);
+const plan = report.service;
+let fraction = 0;
+function serviceRecords(records) {
+  const names = id => components.get(id)?.names.at(-1) || id;
+  const count = [];
+  function add(section, list) {
+    if (!list.length) return;
+    count.push([section, list.length]);
+    for (const [i, m] of list.entries()) {
+      const trial = section === 'Routes';
+      const r = plan.routes.find(x=>x.id===m.route);
+
+      const action = m.action[0].toUpperCase() + m.action.slice(1);
+      const caption = action + ' ' + names(m.moving) + (m.moving === r.part ? '' : ' for '+names(r.part));
+      const review = trial ? [
+        r.selected ? 'Selected after earlier removals.' : 'Candidate in the original assembly.',
+        r.blocked_by.length ? 'Blocked by ' + r.blocked_by.join(', ') + '.' : '',
+        r.unresolved.length ? 'Unresolved against ' + r.unresolved.join(', ') + '.' : '',
+        r.after.length ? 'Remove first by requirement · ' + r.after.join(', ') + '.' : '',
+        r.fixed_blockers.length ? 'Fixed blockers · ' + r.fixed_blockers.join(', ') + '.' : '',
+        ...r.issues
+      ].filter(Boolean).join(' ') : (m.absent.length ? 'Already out · '+m.absent.join(', ') : 'No other parts removed.');
+      const why = trial ? plan.segments.filter(x=>x.route===r.id && x.moving===m.moving && x.status!=='CLEAR') : [];
+      records.push({
+        section, kind:'motion', motion:m, id:(trial?'V':section[0])+String(i+1).padStart(3,'0'),
+        faces:ids.filter(k=>k.startsWith(m.moving+'.')), label:caption,
+        description:r.id+' · '+Number(m.travel_mm.toFixed(3))+' mm · '+(trial ?
+          (why.length ? 'Check '+why.map(x=>x.against).join(', ') : m.outside ? 'Review route' : 'Incomplete exit') :
+          'Step '+(i+1)+' of '+list.length),
+        flagged:trial && Boolean(why.length || r.issues.length), blocks:why.map(x=>x.against), review,
+        detail:m.path_mm.map(p=>'('+p.map(x=>Number(x.toFixed(4))).join(', ')+')').join(' → ')+' mm'
+      });
+    }
+  }
+  add('Disassembly',plan.sequence);
+  add('Installation',plan.installation);
+  add('Routes',plan.routes.flatMap(r=>r.motions.map(m=>({...m,absent:[],route:r.id,
+    action:m.moving===r.part ? 'remove' : 'withdraw'}))));
+  return count;
+}
+function displacement(m, u) {
+  let d = u*m.travel_mm;
+  const path = m.path_mm;
+  for(let i=1;i<path.length;i++) {
+    const a=path[i-1], delta=path[i].map((x,j)=>x-a[j]), len=Math.hypot(...delta);
+    if(d<=len) return a.map((x,j)=>x+delta[j]*d/len);
+    d -= len;
+  }
+  return path.at(-1);
+}
 const components = new Map();
 let exploded = false;
 if (assembly) {
@@ -310,6 +369,7 @@ function checkLabel(r) {
 function assemblyRecords() {
   const records = [], features = [], operations = [], checks = new Map(report.checks.map(r=>[r.id,r]));
   const mm = v => Number(v.toFixed(6));
+  const motions = plan ? serviceRecords(records) : [];
   for (const m of report.interfaces) {
     const fit = m.kind === 'fit', blocked = m.blocked_by?.length;
     const r = checks.get(m.id);
@@ -342,7 +402,7 @@ function assemblyRecords() {
     review:p.interferes ? 'Reconcile the overlapping material before using any local clearance.' :
       'A static distance does not establish assembly access or motion clearance.'});
   return {features:[...records,...features],planes:[],route_candidates:operations,
-    groups:[['Interfaces',report.interfaces.length],['Parts',components.size],
+    groups:[...motions,['Interfaces',report.interfaces.length],['Parts',components.size],
       ['Pairs',report.pairs.length],['Features',features.length],['Unresolved',report.unresolved.length]]};
 }
 const view = assembly ? assemblyRecords() : report;
@@ -413,6 +473,34 @@ if (assembly) {
       'Drag to rotate · Select a face · Dimensions in mm';
     request();
   };
+  if (plan) {
+    document.title = 'Service access · Mechanical Design Workbench';
+    document.querySelector('h1').textContent = 'Service access';
+    $('summary').textContent = plan.status.replaceAll('_',' ')+' · Targets '+plan.targets.join(', ')+' · '+plan.clearance_mm+' mm clearance';
+    text('h2', 'Service plan', $('route'));
+    text('p','Use the register to switch between removal steps, installation and candidate routes. The slider shows the selected motion, including blocked trials.',$('route'));
+    text('p', plan.basis, $('route'));
+    text('p', plan.removals.length ? 'Remove '+plan.removals.join(' → ')+' · Install '+[...plan.removals].reverse().join(' → ') :
+      'No verified sequence. Open Routes to inspect blocked or incomplete paths.', $('route'));
+    text('p','Stays installed · '+plan.remaining.join(', ')+' · Fixed · '+plan.fixed.join(', '),$('route'));
+    const g=plan.governing_segment;
+    if(g) text('p','Lowest running clearance bound · '+g.bound_mm+' mm · '+g.moving+' against '+g.against+' on '+g.route+
+      ' · Excludes '+plan.seat_releases+' starting seat releases',$('route'));
+    for (const r of plan.routes) {
+      const el = text('details','',$('route'));
+      text('summary',r.id+' · '+r.part+(r.selected?' · Selected':'')+
+        (r.requires.length?' · Requires prior removal of '+r.requires.join(', '):'')+
+        (r.issues.length?' · '+r.issues.join(', '):''),el);
+      for(const m of r.motions) {
+        if(m.envelope) text('p',m.moving+' · '+m.envelope.shape+' · Working distance '+fmt(m.working_gap_mm)+' mm · Reach '+m.reach_mm+' mm',el);
+      }
+      for(const x of plan.segments.filter(x=>x.route===r.id)) {
+        text('p', x.moving+' against '+x.against+' · Segment '+x.segment+' · '+x.status+' · '+x.method.replaceAll('_',' ')+
+          (x.bound_mm!=null?' · Lower bound '+fmt(x.bound_mm)+' mm':'')+
+          (x.at_mm!=null?' · Sample '+fmt(x.sample_mm)+' mm at '+fmt(x.at_mm)+' mm':''),el);
+      }
+    }
+  }
   const c = report.counts;
   text('h2', 'Drawing checks', $('route'));
   text('p', c.checked + ' checked · ' + c.failed + ' failed · ' + c.unbound +
@@ -491,7 +579,7 @@ function list() {
     const b = text('button', '', root);
     b.id = f.id;
     b.setAttribute('aria-pressed', String(selected === f));
-    if (assembly && (report.failed.includes(f.id) || report.interferences.includes(f.id))) b.className = 'flagged';
+    if (assembly && (f.flagged || report.failed.includes(f.id) || report.interferences.includes(f.id))) b.className = 'flagged';
     text('small', f.id, b);
     text('span', desc(f), text('div', title(f), b));
     b.onclick = () => choose(f);
@@ -499,6 +587,14 @@ function list() {
 }
 function choose(f, reveal = false) {
   selected = f;
+  if (plan) {
+    fraction=0;
+    if (f.motion && exploded) $('explode').onclick();
+    $('explode').disabled=Boolean(f.motion);
+    $('view').querySelector('p').textContent = f.motion ?
+      'Green · Moving   /   Orange · Obstruction or unresolved   /   Drag to rotate' :
+      (exploded ? 'Exploded view only' : 'Drag to rotate · Select a face · Dimensions in mm');
+  }
   if ($('filter').value !== group(f)) {
     $('filter').value = group(f);
     list();
@@ -518,6 +614,21 @@ function choose(f, reveal = false) {
     text('code', 'Centroid (' + vec(f.center_mm) + ') · Normal (' + vec(f.normal) + ')', el);
   const profile = f.outline || f;
   if (profile.length_axis) text('code', 'Long edge (' + vec(profile.length_axis) + ')', el);
+  if (f.motion) {
+    const slider = text('input','',el);
+    slider.type='range';
+    slider.min='0';
+    slider.max='1000';
+    slider.value='0';
+    slider.setAttribute('aria-label','Travel along the selected path');
+    const readout = text('p','',el);
+    slider.oninput=()=>{
+      fraction=Number(slider.value)/1000;
+      readout.textContent=fmt(fraction*f.motion.travel_mm)+' mm · Offset ('+vec(displacement(f.motion,fraction))+') mm';
+      request();
+    };
+    slider.oninput();
+  }
   text('p', f.review, el);
   $('tag').textContent = f.id + '  /  ' + title(f).toUpperCase();
   request();
@@ -564,12 +675,16 @@ function draw() {
       offset.set(p.id, norm > 1e-6 ? v.map(x=>x * spread / norm) : [0,0,0]);
     }
   }
+  const motion=selected.motion;
+  if(motion) offset.set(motion.moving,displacement(motion,fraction));
   const parts = [];
   let l = Infinity,
     r = -Infinity,
     b = Infinity,
     t = -Infinity;
   ids.forEach((id, i) => {
+    const partId = id.split('.')[0];
+    if (plan && ((!components.has(partId) && partId!==motion?.moving) || motion?.absent.includes(partId))) return;
     if (solo && !active.has(id)) return;
     const [nodes, cells] = mesh[id];
     const shift = offset.get(id.split('.')[0]);
@@ -588,7 +703,7 @@ function draw() {
     const owner = ids[id].split('.')[0];
     const color = active.has(ids[id])
       ? (selected.b === owner ? [255,199,106] : [47,245,193])
-      : (assembly ? palette[components.get(owner).i % palette.length] : [191,211,225]);
+      : selected.blocks?.includes(owner) ? [255,153,67] : (assembly ? palette[components.get(owner).i % palette.length] : [191,211,225]);
     for (const p of vs) {
       p[0] = W / 2 + (p[0] - (l + r) / 2) * ratio;
       p[1] = H / 2 - (p[1] - (b + t) / 2) * ratio;
@@ -657,7 +772,7 @@ canvas.onpointerup = (e) => {
       x = Math.floor(((e.clientX - rect.left) * canvas.width) / rect.width),
       y = Math.floor(((e.clientY - rect.top) * canvas.height) / rect.height);
     const key = ids[idMap[y * canvas.width + x]],
-      f = all.find(item => group(item) === $('filter').value && item.faces.includes(key)) ||
+      f = (selected.motion && selected.faces.includes(key) && selected) || all.find(item => group(item) === $('filter').value && item.faces.includes(key)) ||
           all.find((item) => item.faces.includes(key));
     if (f) choose(f, true);
   }

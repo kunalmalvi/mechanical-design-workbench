@@ -55,6 +55,8 @@ For motion, component searches, machining features and minimal changes use [Mech
 
 For a redesign preserve the starting configuration. Change only explicitly permitted variables within reviewed increments and limits. Show the smallest passing weighted edit, why earlier candidates failed, its governing margin, and any checks still due. Keep a failed study when no option qualifies. For purchased parts verify the exact variant and duty against primary evidence. Use `impact.csv` for a revision review and revisit the whole recheck list.
 
+For [service planning on imported STEP](references/service-plan.md), pin the assembly inspection and supply permitted exits, targets, tools, starting seats and a sourced running clearance. Run `step_assembly.py` with `service`. Check the governing bound, parts removed for access and the reversed installation. Keep rejected routes and unverified intervals visible. Escalate rotations, supports and tool engagement for independent review.
+
 For [imported STEP assemblies](references/step-assembly.md), run `step_assembly.py` on the installed solids. Reconcile occurrence paths, pair interferences, projected contact areas and cylindrical engagement. Review missing and blocked interfaces before applying sourced fit and gap limits. Pin the STEP and register, replay both reports and keep unbound checks open.
 
 For [STEP feature recognition](references/step-features.md), run `step_features.py` on one solid. Check IDs, axes and unresolved geometry. Replay with the manifest digest. Compare only reviewed groups to a pinned route. Verify drawing intent and capability separately.
