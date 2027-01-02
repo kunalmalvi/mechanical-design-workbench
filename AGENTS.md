@@ -14,6 +14,7 @@ For a natural-language brief or a multi-file review, use [the workspace workflow
 - For [linked briefs](references/workspace.md#check-a-brief-against-a-study) preserve strict limits and check shared units, operating conditions, unmatched numbers and omissions. Match the original text digest. Keep draft changes separate until reviewed and replan after editing.
 
 - For [through joints](references/functional-design.md#generate-a-through-bolted-interface), connect the exported hardware to the validation load tree. Check both tool corridors and trace the critical site to its signed reaction. Preserve the access failures for rejected alternatives.
+- For [manufacturing routes](references/routing.md), keep the same drawing, quantity and quality requirements across choices. Verify inherited pilot ranges, operation order, stage losses and a cost per good unit. Separate calculated times from measured rates. Retain the evaluated routes when none qualifies.
 - For [single-point boring](references/boring.md), review the material and tooling sources, the incoming bore interval and every pass. Compare cost per good workpiece on a consistent yield basis. Keep fixture, capability and inspection holds visible.
 - For a [production fit](references/production-fits.md), verify each repeated feature in both STEP exports. Use one set of size and temperature bounds. Inspect `fit_corners.csv`, `fit_limits.csv` and `bore_access.csv`. Preserve the inspection hold when readings are missing.
 

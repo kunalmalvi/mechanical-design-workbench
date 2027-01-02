@@ -32,6 +32,7 @@ TABLES = {
         "member_cycles.csv",
         "member_fea.csv",
     ],
+    "routing": ["routing_operations.csv", "routing_process.csv", "routing_limits.csv"],
     "stack": [],
     "process": ["cycle.csv", "passes.csv", "segments.csv"],
     "wireline": ["transitions.csv", "schedule.csv"],

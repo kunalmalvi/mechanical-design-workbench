@@ -2,6 +2,8 @@
 
 Use this study when stock choice, bar projection or feed might change whether a straight through bore can meet its drawing limits. Start with the [study](../assets/cases/design-boring.json) and its [two synthetic catalogue entries](../assets/cases/boring-stock.json). Keep them together. In a [workspace](workspace.md), `seed job boring` copies both. Use the engineering profile to generate the CAD. The core profile can replay the archived calculations and compare the recorded evidence.
 
+For competing machining and fabrication methods see [route selection](routing.md). Keep unrelated process costs separate from the boring estimate.
+
 ## Decide what the estimate covers
 
 Estimate **one workpiece** with one setup direction, one bar and one fixed-speed pass schedule applied to every listed bore. Each pass has its own speed. The bar rotates relative to the workpiece. Use the [production fit](production-fits.md) checks for isolated part access, inspection and assembly clearance. For wider routing, use `route` and reconcile the stock, setup, time, tooling and yield accounts to avoid charging an item twice.

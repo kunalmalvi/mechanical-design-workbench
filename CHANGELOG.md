@@ -1,5 +1,12 @@
 # Change history
 
+## 6.25.0
+
+- Compare complete production routes across milling, turning, through drilling, synchronous tapping, cylindrical plunge grinding, sheet profiling and air bending, and single-pass fillet welding.
+- Reuse drawing requirements across alternatives. Check the selected drill against the tap, guard surface and diameter limits and include tool changes, setup, stage losses and stock in the quote.
+- Review failed alternatives in `routes.csv`. Replay the process, limit and stage records with the core profile. Keep actual tooling, capability and process qualification open.
+- Add 21 regression tests, [two batch-size studies](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.25.0/docs/recipes.md#choose-a-production-route), [calculation references](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.25.0/references/routing.md) and [migration notes](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.25.0/docs/release.md#upgrading-from-624).
+
 ## 6.24.0
 
 - Compare single-point through-boring options by material, geometry, tool projection, pass schedule, feed and expected cost per conforming workpiece.

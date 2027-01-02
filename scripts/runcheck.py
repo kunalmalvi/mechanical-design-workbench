@@ -469,6 +469,7 @@ def replay_search(folder, case, result, source_dir):
         "requirement-probes.csv",
         "model-checks.csv",
         "redesign.csv",
+        "routes.csv",
         *robustness.TABLES,
     ):
         if filename in tables:
@@ -571,6 +572,10 @@ def decision(folder, case, result, details=None, *, source_dir=None):
                         from rotor import summary
 
                         group = "rotors"
+                    elif spec["solver"] == "routing":
+                        from routing import summary
+
+                        group = "routing"
                     elif spec["solver"] == "boring":
                         from boring import summary
 

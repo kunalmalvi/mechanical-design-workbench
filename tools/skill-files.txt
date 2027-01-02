@@ -34,6 +34,7 @@ assets/cases/design-cooling.json
 assets/cases/design-coupling.json
 assets/cases/design-drive.json
 assets/cases/design-drivetrain.json
+assets/cases/design-fabrication.json
 assets/cases/design-fastener.json
 assets/cases/design-fit.json
 assets/cases/design-force.json
@@ -50,6 +51,7 @@ assets/cases/design-pattern.json
 assets/cases/design-peak.json
 assets/cases/design-robust.json
 assets/cases/design-rotor.json
+assets/cases/design-routing.json
 assets/cases/design-sled.json
 assets/cases/design-sources.json
 assets/cases/design-spring.json
@@ -137,6 +139,7 @@ references/production-fits.md
 references/project.md
 references/robust-design.md
 references/rotor.md
+references/routing.md
 references/spur.md
 references/systems.md
 references/toolchain.md
@@ -241,11 +244,13 @@ scripts/rotor.py
 scripts/rotor_beam.py
 scripts/rotor_profile.py
 scripts/route.py
+scripts/routing.py
 scripts/runcheck.py
 scripts/selected_checks.py
 scripts/service.py
 scripts/servo.py
 scripts/sheet.py
+scripts/shop_process.py
 scripts/slider.py
 scripts/solid.py
 scripts/solver_records.py

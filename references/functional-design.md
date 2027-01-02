@@ -13,6 +13,7 @@ Start with the decision. The examples in this guide use different models. Treat 
 | Which shaft size meets fatigue, key transfer, bearing life and speed limits? | [Rotating shaft](rotor.md) | Core with dimensions, engineering with CAD | [Keyed drive](../assets/cases/design-rotor.json) |
 | Can a cantilever carry changing forces without excessive damage or loss of stability? | [Member checks](member.md) | Core for direct dimensions, engineering for STEP or CalculiX | [Five stock sections](../assets/cases/design-member.json) |
 | Can a joint stay closed and resist slip when the load reverses? | [Paired joint checks](preloaded-joints.md) | Engineering | [Fastener selection](../assets/cases/design-fastener.json) and [kits](../assets/cases/fastener-kits.json) |
+| Which process meets the drawing and budget at this volume? | [Route selection](routing.md) | Core | [Machining](../assets/cases/design-routing.json) and [sheet fabrication](../assets/cases/design-fabrication.json) |
 | Does the exported part meet the process rules? | `plate` | Engineering | [Service study](../assets/cases/design-access.json), validation step `process` |
 | Can an operator withdraw a part or insert a tool along a specified route? | `service` | Engineering | [Service study](../assets/cases/design-access.json), validation step `withdraw` |
 

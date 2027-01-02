@@ -89,6 +89,8 @@ def prepare(root, run, *, source_review=None):
     if grid:
         for path in grid["evidence"]:
             links[path] = "study/" + path
+    if (study / "routes.csv").is_file():
+        links["Production route comparison"] = "study/routes.csv"
     if (study / "model-checks.csv").is_file():
         links["Engineering model checks"] = "study/model-checks.csv"
     if run["status"] == "MODEL_REVIEW_REQUIRED":
@@ -117,6 +119,9 @@ def prepare(root, run, *, source_review=None):
         links["Requirements by load"] = "study/requirements.csv"
         for name, path in detail.get("analyses", {}).items():
             links[name] = "study/" + path
+        if "routing" in detail:
+            result["routing"] = detail["routing"]
+            holds.append("Confirm process capability, tooling, access, rates, stage yields and qualification.")
         evidence = audit(case, study, run, spec.get("checks", []))
         result["checks"] = evidence
         if evidence:

@@ -26,6 +26,12 @@ ROUTES = [
         "Controlled through bores, stock limits, bar stiffness, cutting data, machine limits and shop rates",
     ),
     (
+        "routing",
+        r"manufacturing routes?|milling|turning|drilling|tapping|grinding|sheet[ -]metal|welding|fillet welds?|press brakes?",
+        ["routing"],
+        "Common drawing limits, ordered operations, qualified tools, batch size, yields and rates",
+    ),
+    (
         "production",
         r"shrinkage|production yield|process yield|scrap|machining|bending allowance|unit cost|tool reach",
         ["route"],

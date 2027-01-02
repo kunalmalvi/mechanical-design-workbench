@@ -10,6 +10,35 @@ def cost(x):
     return D(str(nn(x)))
 
 
+def price(qty, currency, stock_cost, ops, records):
+    """Price an ordered, single-stream kit. Every later loss increases earlier demand."""
+    check(len(ops) == len(records), "route accounting stage mismatch")
+    demand = D(qty)
+    setup = recurring = D(0)
+    for op, row in zip(reversed(ops), reversed(records)):
+        demand /= D(str(fraction(op["yield_ratio"])))
+        batch = cost(op["setup_cost"])
+        variable = cost(op["cycle_s"]) * cost(op["rate_per_h"]) / 3600 + cost(op["consumables"])
+        recurring += variable * demand
+        setup += batch
+        row.update(
+            expected_starts=scalar(float(demand)),
+            setup_cost=float(batch),
+            expected_run_cost=scalar(float(variable * demand)),
+        )
+    material = cost(stock_cost) * demand
+    total = setup + recurring + material
+    return dict(
+        currency=currency,
+        unit_cost=scalar(float(total / qty)),
+        total_cost=scalar(float(total)),
+        expected_starts=float(demand),
+        overall_yield_ratio=float(D(qty) / demand),
+        setup_cost=float(setup),
+        material_cost=float(material),
+    )
+
+
 def solve(c, out, base):
     fields(c, "basis currency good_units stock_cost operations")
     txt(c["basis"])
@@ -86,31 +115,11 @@ def solve(c, out, base):
             allow(gap >= cost(op["clearance_mm"]), "tool clearance")
         row["passed"] = len(failures) == before
         records.append(row)
-    demand = D(qty)
-    setup = recurring = D(0)
-    for op, row in zip(reversed(ops), reversed(records)):
-        demand /= D(str(fraction(op["yield_ratio"])))
-        batch = cost(op["setup_cost"])
-        variable = cost(op["cycle_s"]) * cost(op["rate_per_h"]) / 3600 + cost(op["consumables"])
-        recurring += variable * demand
-        setup += batch
-        row.update(
-            expected_starts=scalar(float(demand)),
-            setup_cost=float(batch),
-            expected_run_cost=scalar(float(variable * demand)),
-        )
-    material = cost(c["stock_cost"]) * demand
-    total = setup + recurring + material
+    totals = price(qty, c["currency"], c["stock_cost"], ops, records)
     if out is not None:
         output(out, "route.csv", records)
     return dict(
-        currency=c["currency"],
-        unit_cost=scalar(float(total / qty)),
-        total_cost=scalar(float(total)),
-        expected_starts=float(demand),
-        overall_yield_ratio=float(D(qty) / demand),
-        setup_cost=float(setup),
-        material_cost=float(material),
+        **totals,
         operations=records,
         failed=failures,
         verification_failures=len(failures),

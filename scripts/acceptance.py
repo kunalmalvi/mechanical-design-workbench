@@ -20,6 +20,7 @@ COUNTED = {
     "drivetrain": "CHECKED",
     "boring": "CHECKED",
     "route": "CHECKED",
+    "routing": "CHECKED",
     "transmission": None,
     "loadpath": None,
     "process": None,
@@ -195,6 +196,7 @@ def verdict(kind, c, r):
             "loadpath",
             "transmission",
             "route",
+            "routing",
             "kinematics",
             "variation",
             "service",
@@ -213,6 +215,11 @@ def verdict(kind, c, r):
                 reasons.extend(s["id"] for s in r["scenarios"] if not s["passed"])
             if not reasons:
                 reasons.append("solver check failed")
+    if kind == "routing":
+        from routing import compute
+        from runcheck import exact
+
+        check(exact(compute(c), r), "inconsistent routing evidence")
     if kind == "boring":
         from boring import validate_checks
 

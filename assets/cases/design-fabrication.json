@@ -1,0 +1,294 @@
+{
+  "machine": "Cut and form an angle then weld it to a backing plate",
+  "component": "fabrication",
+  "revision": "01",
+  "component_revision": "A",
+  "configuration": "Serial production, one kit per start",
+  "basis": "Synthetic geometry, tooling, capability, rates and yields. Compare process options only. Purchased blanks are included. Excludes inspections, treatments, queue time and qualification.",
+  "parameters": {
+    "cell": [
+      "1",
+      1,
+      2,
+      3
+    ],
+    "welding": [
+      "1",
+      1,
+      2,
+      3
+    ]
+  },
+  "constants": {},
+  "loads": {
+    "shop": {}
+  },
+  "screen": {
+    "analyses": [
+      {
+        "id": "estimate",
+        "solver": "routing",
+        "case": {
+          "basis": "One prepaid stock kit. Scrap at each stage loses the entire kit. Synthetic exercise only.",
+          "currency": "INR",
+          "good_units": 60,
+          "stock_cost": 88,
+          "stages": [
+            {
+              "id": "Shell",
+              "kind": "sheet",
+              "material": "Exercise steel",
+              "basis": "Synthetic drawing A and limits for Shell",
+              "after": [],
+              "spec": {
+                "leg_a_mm": 45,
+                "leg_b_mm": 32,
+                "width_mm": 80,
+                "inner_mm": 4,
+                "angle_deg": 90,
+                "thickness_mm": 3,
+                "uts_MPa": 450,
+                "k_factor": 0.4,
+                "max_angle_error_deg": 0.6
+              },
+              "pick": {
+                "calc": "cell",
+                "unit": "1"
+              },
+              "options": [
+                {
+                  "id": "SmallPress",
+                  "method": "cut_bend",
+                  "basis": "Synthetic cell data and process limits for SmallPress",
+                  "shop": {
+                    "setup_s": 220,
+                    "handling_s": 9,
+                    "rate_per_h": 620,
+                    "consumables": 1,
+                    "yield_ratio": 0.982
+                  },
+                  "cut_mm_min": 2800,
+                  "pierce_s": 0.65,
+                  "bend_s": 3,
+                  "die_mm": 24,
+                  "force_factor": 1.4,
+                  "min_radius_mm": 3,
+                  "min_leg_mm": 18,
+                  "max_blank_mm": 100,
+                  "max_width_mm": 120,
+                  "max_thickness_mm": 4,
+                  "max_press_kN": 16,
+                  "angle_error_deg": 0.45
+                },
+                {
+                  "id": "JobShop",
+                  "method": "cut_bend",
+                  "basis": "Synthetic cell data and process limits for JobShop",
+                  "shop": {
+                    "setup_s": 320,
+                    "handling_s": 9,
+                    "rate_per_h": 950,
+                    "consumables": 1,
+                    "yield_ratio": 0.98
+                  },
+                  "cut_mm_min": 1120,
+                  "pierce_s": 0.65,
+                  "bend_s": 3,
+                  "die_mm": 24,
+                  "force_factor": 1.4,
+                  "min_radius_mm": 3,
+                  "min_leg_mm": 18,
+                  "max_blank_mm": 100,
+                  "max_width_mm": 120,
+                  "max_thickness_mm": 4,
+                  "max_press_kN": 25,
+                  "angle_error_deg": 0.45
+                },
+                {
+                  "id": "AutoCell",
+                  "method": "cut_bend",
+                  "basis": "Synthetic cell data and process limits for AutoCell",
+                  "shop": {
+                    "setup_s": 2800,
+                    "handling_s": 9,
+                    "rate_per_h": 1120,
+                    "consumables": 1,
+                    "yield_ratio": 0.995
+                  },
+                  "cut_mm_min": 3600,
+                  "pierce_s": 0.65,
+                  "bend_s": 3,
+                  "die_mm": 24,
+                  "force_factor": 1.4,
+                  "min_radius_mm": 3,
+                  "min_leg_mm": 18,
+                  "max_blank_mm": 100,
+                  "max_width_mm": 120,
+                  "max_thickness_mm": 4,
+                  "max_press_kN": 45,
+                  "angle_error_deg": 0.45
+                }
+              ]
+            },
+            {
+              "id": "Seam",
+              "kind": "fillet",
+              "material": "Exercise steel",
+              "basis": "Synthetic drawing A and limits for Seam",
+              "after": [
+                "Shell"
+              ],
+              "spec": {
+                "leg_mm": 3,
+                "length_mm": 70,
+                "seams": 2,
+                "heat_kJ_mm": [
+                  0.35,
+                  0.7
+                ],
+                "before_mm": 80,
+                "desired_mm": [
+                  79.5,
+                  80
+                ],
+                "density_kg_m3": 7850
+              },
+              "pick": {
+                "calc": "welding",
+                "unit": "1"
+              },
+              "options": [
+                {
+                  "id": "Cold",
+                  "method": "weld",
+                  "basis": "Synthetic cell data and process limits for Cold",
+                  "shop": {
+                    "setup_s": 80,
+                    "handling_s": 8,
+                    "rate_per_h": 600,
+                    "consumables": 1,
+                    "yield_ratio": 0.99
+                  },
+                  "current_A": 140,
+                  "voltage_V": 21,
+                  "travel_mm_min": 510,
+                  "efficiency": 0.8,
+                  "deposition_ratio": 0.9,
+                  "max_deposit_kg_h": 1.2,
+                  "max_current_A": 180,
+                  "filler_per_kg": 320,
+                  "shrink_mm": [
+                    0.12,
+                    0.36
+                  ],
+                  "start_s": 1.5
+                },
+                {
+                  "id": "Manual",
+                  "method": "weld",
+                  "basis": "Synthetic cell data and process limits for Manual",
+                  "shop": {
+                    "setup_s": 120,
+                    "handling_s": 14,
+                    "rate_per_h": 760,
+                    "consumables": 1,
+                    "yield_ratio": 0.974
+                  },
+                  "current_A": 140,
+                  "voltage_V": 21,
+                  "travel_mm_min": 240,
+                  "efficiency": 0.8,
+                  "deposition_ratio": 0.9,
+                  "max_deposit_kg_h": 1.2,
+                  "max_current_A": 180,
+                  "filler_per_kg": 320,
+                  "shrink_mm": [
+                    0.12,
+                    0.36
+                  ],
+                  "start_s": 1.5
+                },
+                {
+                  "id": "Fixture",
+                  "method": "weld",
+                  "basis": "Synthetic cell data and process limits for Fixture",
+                  "shop": {
+                    "setup_s": 1800,
+                    "handling_s": 6,
+                    "rate_per_h": 890,
+                    "consumables": 1,
+                    "yield_ratio": 0.996
+                  },
+                  "current_A": 140,
+                  "voltage_V": 21,
+                  "travel_mm_min": 360,
+                  "efficiency": 0.8,
+                  "deposition_ratio": 0.9,
+                  "max_deposit_kg_h": 1.2,
+                  "max_current_A": 180,
+                  "filler_per_kg": 320,
+                  "shrink_mm": [
+                    0.12,
+                    0.36
+                  ],
+                  "start_s": 1.5
+                }
+              ]
+            }
+          ]
+        },
+        "read": {
+          "price": [
+            "unit_cost",
+            "INR"
+          ],
+          "duration": [
+            "seconds_per_good_s",
+            "s"
+          ],
+          "recovery": [
+            "overall_yield_ratio",
+            "1"
+          ]
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "costLimit",
+        "expr": "price",
+        "unit": "INR",
+        "op": "<=",
+        "limit": 165
+      },
+      {
+        "id": "timeLimit",
+        "expr": "duration",
+        "unit": "s",
+        "op": "<=",
+        "limit": 140
+      },
+      {
+        "id": "yieldLimit",
+        "expr": "recovery",
+        "unit": "1",
+        "op": ">=",
+        "limit": 0.9
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "lowestCost",
+      "expr": "price",
+      "unit": "INR",
+      "sense": "min"
+    },
+    {
+      "id": "leastTime",
+      "expr": "duration",
+      "unit": "s",
+      "sense": "min"
+    }
+  ]
+}

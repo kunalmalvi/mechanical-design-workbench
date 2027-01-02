@@ -124,6 +124,7 @@ The [admission policy](../scripts/acceptance.py) covers every study adapter. Nat
 | `variation` | Bound failures and response status | Input ranges and dependencies |
 | `component` | Component demand checks and failure list | Fatigue basis, environment and supplier applicability |
 | [`boring`](boring.md) | Stock and cut bands, load, bar motion, finish, diameter budget, CAD access and cost per good workpiece | Actual stock and fixture, machine curves, runout, chatter, edge life, yield, rates and capability trials |
+| [`routing`](routing.md) | Feature limits, cutting loads, drill and tap compatibility, grinding, flat size, bending force, heat input, shrinkage and yield-adjusted cost | Drawing and material applicability, cutter and fixture access, capability, machine ratings, qualified welding procedure, time studies and quotes |
 | `route` | Process, access and yield rules | Rates, stock and measured yield |
 | `transmission` | Recorded shaft, gear, bearing and support failures | Lubrication and actual load spectrum |
 | `loadpath` | Interface and bolt utilization failures | Joint idealization, preload and support stiffness |

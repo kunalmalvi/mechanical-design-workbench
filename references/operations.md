@@ -37,7 +37,7 @@ Read checked, selected, candidates and manifest_sha256. Keep the digest in an in
 
 ## Coverage before optimization
 
-Use `python scripts/machine.py preflight CASE` to list direct metric references, rated capacities and open checks. `PLAN_FOR_REVIEW` means no calculation has been performed. The [decision guide](decision-checks.md) covers per-analysis capacities, uncertainty allowances, failure propagation and the audit of all 32 adapters. Read [requirement directions and local responses](decision-checks.md#read-a-requirement). For a selected study inspect `details.coverage` and `details.governing` together. When analyses executed, `details.evidence.solver_checks` gives the relative path to the full ledger. Resolve the earliest failure before using any downstream result.
+Use `python scripts/machine.py preflight CASE` to list direct metric references, rated capacities and open checks. `PLAN_FOR_REVIEW` means no calculation has been performed. The [decision guide](decision-checks.md) covers per-analysis capacities, uncertainty allowances, failure propagation and the audit of all 33 adapters. Read [requirement directions and local responses](decision-checks.md#read-a-requirement). For a selected study inspect `details.coverage` and `details.governing` together. When analyses executed, `details.evidence.solver_checks` gives the relative path to the full ledger. Resolve the earliest failure before using any downstream result.
 
 ## Replay a decision
 

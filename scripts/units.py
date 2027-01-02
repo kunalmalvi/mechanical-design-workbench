@@ -105,8 +105,8 @@ ALIASES = {
 
 
 def unit_of(metric, result):
-    if metric == "rate_per_h":
-        return None  # the route adapter checks declared currency per hour
+    if metric in ("rate_per_h", "filler_per_kg"):
+        return None  # the route adapters check these against the declared currency
     if metric.startswith("responses.") and "responses" in result:
         _, key, item = metric.split(".")
         return "count" if item == "outside" else result["responses"][key]["unit"]
@@ -115,6 +115,14 @@ def unit_of(metric, result):
     key = next((k for k in reversed(metric.split(".")) if not k.isdigit()), "")
     if key.endswith("_pct"):
         return "%"
+    if key in ("travel_mm_min", "cut_mm_min", "retract_mm_min", "max_feed_mm_min"):
+        return "mm/min"
+    if key == "specific_J_mm3":
+        return "J/mm^3"
+    if key == "heat_kJ_mm":
+        return "kJ/mm"
+    if key == "max_deposit_kg_h":
+        return "kg/h"
     if key == "edge_equivalents":
         return "1"
     if key == "max_finish_um":

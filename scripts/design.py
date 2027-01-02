@@ -57,6 +57,7 @@ STUDY = {
     "spur",
     "drivetrain",
     "boring",
+    "routing",
     "convergence",
 }
 GEOMETRY = {"articulation", "modal", "solid", "sweep", "service", "plate"}
@@ -203,6 +204,12 @@ def analysis_inputs(a, env, geometry):
                 if isinstance(item.get(key), dict):
                     expected = a["case"]["currency"] + ("/h" if key == "rate_per_h" else "")
                     check(unit(item[key]["unit"]) == unit(expected), "wrong route cost unit")
+    if solver == "routing":
+        import routing
+
+        routing.check_units(a["case"])
+        for path in [v[0] for v in a["read"].values()] + list(a.get("capacities", {})):
+            check(path in routing.METRICS, "use a top-level routing decision metric")
     params = resolve(a["case"], env)
     if solver == "boring":
         import boring
@@ -447,6 +454,7 @@ def evaluate(c, environment, folder, records, validation=False, geometry=None):
                 "component",
                 "variation",
                 "route",
+                "routing",
             )
             error = analysis(
                 a,
@@ -579,6 +587,11 @@ def validate(c):
             acceptance.validate_capacity(a)
             name(unique(a["id"], seen))
             check(a["solver"] in STUDY | GEOMETRY, "unregistered adapter")
+            if a["solver"] == "routing":
+                import routing
+
+                routing.validate_axes(a["case"], redesign.axes(c), c.get("definitions", {}))
+                routing.check_units(a["case"])
             if (
                 a["solver"] in GEOMETRY
                 or (a["solver"] in ("member", "rotor") and "occurrence" in a["case"])

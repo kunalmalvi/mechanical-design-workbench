@@ -155,6 +155,7 @@ def evidence_section(c, folder):
                 "spur",
                 "drivetrain",
                 "boring",
+                "routing",
             ):
                 continue
             for key in c["loads"]:
@@ -188,6 +189,20 @@ def evidence_section(c, folder):
                         )
                         if r["exclusions"]:
                             body.append("<p>Excluded interfaces</p>" + table(r["exclusions"]))
+                if method == "routing":
+                    root = f'search/{folder.name}/{phase}/{key}/{a["id"]}'
+                    body.append(
+                        f'<h4>Expected production for {r["good_units"]} good units</h4>'
+                        f'<p>{r["unit_cost"]:.6g} {fmt(r["currency"])} each · '
+                        f'{r["seconds_per_good_s"]:.6g} seconds per good unit · '
+                        f'{r["overall_yield_ratio"]:.2%} yield</p>'
+                    )
+                    body.append(table(r["operations"]))
+                    body.append(
+                        f'<p><a href="{root}/routing_process.csv">Process calculations</a> · '
+                        f'<a href="{root}/routing_limits.csv">Limits and margins</a> · '
+                        f'<a href="{root}/routing_operations.csv">Time, yield and cost per stage</a></p>'
+                    )
                 if method == "boring":
                     root = f'search/{folder.name}/{phase}/{key}/{a["id"]}'
                     body.append(f'<h4>{fmt(r["workpiece"])} · {fmt(r["material"])}</h4>')
@@ -302,6 +317,50 @@ def evidence_section(c, folder):
                     )
                     body.append(table(r["operations"]))
                 body.append("<p>" + fmt(r["scope"]) + "</p>")
+    return "".join(body)
+
+
+def routing_section(c, out, history, tables):
+    """Preserve the process comparison even for a search with no feasible route."""
+    specs = [(phase, a["id"]) for phase in ("screen", "validation")
+             for a in c.get(phase, {}).get("analyses", []) if a["solver"] == "routing"]
+    if not specs:
+        return ""
+    entries = []
+    for trial in history:
+        for phase, analysis in specs:
+            for label in c["loads"]:
+                path = f'search/{trial["id"]}/{phase}/{label}/{analysis}'
+                source = out / path / "output.json"
+                if not source.is_file():
+                    continue
+                r = load(source)
+                entries.append(dict(
+                    trial=trial["id"], status=trial["status"], load=label, phase=phase,
+                    analysis=analysis, route=" → ".join(op["choice"] for op in r["operations"]),
+                    unit_cost=r["unit_cost"], currency=r["currency"],
+                    seconds_per_good=r["seconds_per_good_s"], yield_ratio=r["overall_yield_ratio"],
+                    process_failures=", ".join(r["failed"]), decision=trial["reasons"],
+                    limits=path+"/routing_limits.csv"))
+    body = ["<h2>Which production route meets the drawing?</h2>"]
+    if not entries:
+        return body[0]+"<p>No route reached the calculation stage.</p>"
+    tables["routes.csv"] = entries
+    body.append('<p>Cost and time include setup and losses at each stage. A rejected estimate shows '
+                'the cost of the attempted route. Open a trial to inspect its process limits. '
+                'Overall decisions also include the study requirements. '
+                '<a href="routes.csv">Every evaluated route and decision</a></p>')
+    body.append("<div><table><thead><tr><th>Trial</th><th>Outcome</th><th>Load / analysis</th>"
+                "<th>Process choices</th><th>Cost/good</th><th>Seconds/good</th><th>Yield</th>"
+                "<th>Failed process checks</th></tr></thead><tbody>")
+    for row in entries[:40]:
+        values = (row["status"], row["load"]+" / "+row["analysis"], row["route"],
+                  f'{row["unit_cost"]:.6g} {row["currency"]}', row["seconds_per_good"],
+                  f'{row["yield_ratio"]:.2%}', row["process_failures"] or "None")
+        link = f'<a href="{fmt(row["limits"])}">{fmt(row["trial"])}</a>'
+        body.append("<tr><td>"+link+"</td>"+"".join(f"<td>{fmt(v)}</td>" for v in values)+"</tr>")
+    body.append("</tbody></table></div><p>Up to 40 evaluations in input order. "
+                "Process capability, tooling, fixture access and actual rates require confirmation.</p>")
     return "".join(body)
 
 
@@ -423,6 +482,7 @@ def render(c, out, result, history, base, gates, probes, model_checks, robust=No
     ]
     html.append(search_section(c, history))
     html.append(boring_section(c, out, history))
+    html.append(routing_section(c, out, history, tables))
     if any("manufacturing" in m for m in c.get("assembly", {}).get("mates", [])):
         html.append(manufacturing_section(out, history))
     integrity = result["integrity"]

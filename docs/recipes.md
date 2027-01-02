@@ -2,6 +2,35 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Choose a production route
+
+A journal needs a finished diameter of 30 mm. Its mounting pad also needs a milled face and two tapped holes. A different exercise needs a formed angle welded to a backing plate. Compare complete routes at the required quantity. The [machining case](../assets/cases/design-routing.json) and [fabrication case](../assets/cases/design-fabrication.json) use synthetic dimensions, rates, error bounds and yields. Both run in the core profile.
+
+```bash
+python scripts/machine.py preflight assets/cases/design-routing.json
+python scripts/machine.py run assets/cases/design-routing.json runs/machining --details
+python scripts/machine.py verify assets/cases/design-routing.json runs/machining --sha256 DIGEST --details
+```
+
+Inspect preflight holds before running. Keep each manifest digest separately and replace `DIGEST` with the recorded value. Repeat with `design-fabrication.json` in a fresh output folder. Open `report.html` or read `routes.csv`. Follow the limits column to the actual failure. Trial IDs restart in each study.
+
+**Why the price changes.** In a copy of each case change only `screen.analyses[0].case.good_units`. Replan and run in a different folder for each quantity. Inspect the corresponding setup charges and the expected starts for the first operation.
+
+| Study | Good units | Selected trial and choices | INR per good unit | Seconds per good unit |
+| --- | ---: | --- | ---: | ---: |
+| Machining | 30 | No route meets all requirements | — | — |
+| Machining | 120 | D0008 · FinishTurn, Wide, Controlled, SyncTap | 136.11 | 81.90 |
+| Machining | 200 | D0012 · PlungeGrind, Wide, Controlled, SyncTap | 134.40 | 79.06 |
+| Fabrication | 60 | D0005 · JobShop, Manual | 117.56 | 92.51 |
+| Fabrication | 120 | D0006 · JobShop, Fixture | 114.59 | 81.22 |
+| Fabrication | 300 | D0009 · AutoCell, Fixture | 110.69 | 66.12 |
+
+**Check the machining decision.** At 120 units, D0004 costs less than D0008 but misses the diameter and surface requirements. The standard drill passes its own drawing limit and still misses the tapping requirement. Its 5.000 mm nominal diameter has 0.060 mm of process error plus 0.002 mm gauge allowance. The resulting 4.938–5.062 mm interval exceeds the 4.960–5.040 mm tap window. The controlled drill brings the interval to 4.978–5.022 mm. Confirm both ends in `routing_limits.csv`.
+
+**Check the fabrication decision.** At 60 units, D0001 quotes INR 103.31 but needs 18.9 kN from a 16 kN press. Its weld also falls below the heat input floor. For D0005 the synthetic 21 V, 140 A, 80% efficiency and 240 mm/min give 0.588 kJ/mm. Its two 70 mm seams take 35 seconds of arc time. A 97.4% welding yield and 98% forming yield require about 62.86 prepaid kits for 60 good units. Compare `routing_process.csv` and `routing_operations.csv`.
+
+**Check a failed search.** The machining batch of 30 returns exit 3. Check the 110-second requirement in `routes.csv`. The time includes setup and stage losses. A shorter nominal cycle alone cannot make the batch feasible. See the [calculation guide](../references/routing.md) for assumptions, exclusions and physical review.
+
 ## Compare machining cost and accuracy
 
 Can a cheaper blank make the part more expensive? Try a case where the holder needs extra reach to clear a raised edge. Extra reach increases bar deflection. Changing the stock changes the load on the same bar.
