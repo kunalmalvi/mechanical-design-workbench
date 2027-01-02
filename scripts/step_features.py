@@ -49,6 +49,14 @@ def guidance(f):
     return end + " Confirm tool reach, diameter limits and any thread callout."
 
 
+def annotate(features, planes):
+    """Provide identical register fields for isolated and installed parts."""
+    for f in features + planes:
+        f["review"] = guidance(f)
+    for f in features:
+        f["span_to_size"] = f["span_mm"] / (f.get("diameter_mm") or f["width_mm"])
+
+
 def proposals(features, planes):
     """Group equal holes only between the same pair of planar faces."""
     rows = []
@@ -178,10 +186,7 @@ def solve(c, out, base):
     check(c.get("step_sha256", digest) == digest, "STEP revision changed")
     body = import_body(path)
     facts, features, planes, holds, faces = recognize(body)
-    for f in features + planes:
-        f["review"] = guidance(f)
-    for f in features:
-        f["span_to_size"] = f["span_mm"] / (f.get("diameter_mm") or f["width_mm"])
+    annotate(features, planes)
     candidates = proposals(features, planes)
     register = fingerprint(tidy([digest, features, planes, holds, candidates]))
     route = None
@@ -215,6 +220,11 @@ def solve(c, out, base):
 
 def verify(case, out, digest):
     """Reimport, recompute and reproduce the complete report in the same runtime."""
+    return verify_inspection(case, out, digest, solve)
+
+
+def verify_inspection(case, out, digest, solver):
+    """Keep the expected solver under caller control, independent of the manifest."""
     manifest = out / "manifest.json"
     check(
         not manifest.is_symlink() and sha(manifest) == digest,
@@ -222,7 +232,8 @@ def verify(case, out, digest):
     )
     m = load(manifest)
     check(
-        m["solver"] == "step_features.py" and inventory(out) == set(m["files_sha256"]),
+        m["solver"] == Path(solver.__code__.co_filename).name
+        and inventory(out) == set(m["files_sha256"]),
         "unexpected report inventory",
     )
     check(
@@ -234,7 +245,7 @@ def verify(case, out, digest):
     )
     with tempfile.TemporaryDirectory() as tmp:
         rerun = Path(tmp) / "review"
-        execute(solve, case, rerun)
+        execute(solver, case, rerun)
         repeated = load(rerun / "manifest.json")
         for field in (
             "files_sha256",
@@ -259,17 +270,17 @@ def verify(case, out, digest):
     return verified_result
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def inspection_cli(solver, description):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("case", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--verify", metavar="MANIFEST_SHA256")
     a = parser.parse_args()
     try:
         if a.verify is not None:
-            result = verify(a.case, a.out, a.verify)
+            result = verify_inspection(a.case, a.out, a.verify, solver)
         else:
-            result = load(execute(solve, a.case, a.out))
+            result = load(execute(solver, a.case, a.out))
         print(
             json.dumps(
                 dict(
@@ -283,9 +294,13 @@ def main():
                 )
             )
         )
-        return 3 if result["status"] == "DIMENSION_MISMATCH" else 0
+        return 0 if result["status"] == "REVIEW_REQUIRED" else 3
     except Exception as e:
         parser.exit(2, f"Inspection failed: {e}\n")
+
+
+def main():
+    return inspection_cli(solve, __doc__)
 
 
 if __name__ == "__main__":

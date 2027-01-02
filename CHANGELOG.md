@@ -1,5 +1,12 @@
 # Change history
 
+## 6.27.0
+
+- Inspect multi-solid STEP assemblies, including repeated parts in nested placements. Trace installed features and interference volumes to individual occurrences.
+- Find cylindrical fit candidates and opposed planar faces. Measure finite engagement, axis offset and projected area with openings removed. Flag obstructed gaps.
+- Apply sourced manufacturing limits to reviewed interfaces and retain unbound geometry. Explore, isolate and visually separate components in an offline 3D report.
+- Add 26 tests, a [four-part exercise](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.27.0/docs/recipes.md#inspect-an-installed-assembly), [inspection limits](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.27.0/references/step-assembly.md) and [upgrade notes](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.27.0/docs/release.md#upgrading-from-626).
+
 ## 6.26.0
 
 - Recognize through and blind holes, counterbores, closed pockets and windows, slots, outside cylinders and planar faces in a single imported STEP solid.

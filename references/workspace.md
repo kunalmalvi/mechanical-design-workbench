@@ -4,6 +4,8 @@ Keep a separate, trusted workspace per project. Only place inputs you intend to 
 
 Brief extraction recognizes shared dimensions such as `2.5 ±0.04 mm`, supported currency codes, trial counts and explicit sampling seeds. Treat `seed` as a sampling setting. Confirm every shared unit, quantity and limit against its source span. Suggestions never authorize a solve.
 
+For a multi-solid STEP assembly, [review installed interfaces](step-assembly.md) first. Keep the part paths, STEP and register digests, selected drawing limits and independent receipts with the study.
+
 For a STEP input, [inspect one part](step-features.md) in a separate directory using the engineering profile. Record the source, feature register and manifest digests alongside the study. Recheck the bindings after any part or route change.
 
 ## Start a study
