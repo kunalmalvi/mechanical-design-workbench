@@ -30,6 +30,14 @@ Start with a sketch, a measurement or a question in everyday words. Mechanical D
 
 The browser uses local calculations and English keyword suggestions. Your entries stay in the tab until you save or share them. CAD generation, simulations and file reviews run in your own engineering environment.
 
+## Already have a STEP file?
+
+**Open the part. Pick a surface. See what the model says.** Give your agent a solid and ask it to find the holes, pockets, slots, shoulders and flat faces. The [local inspection tool](references/step-features.md) creates an interactive 3D report you can open offline. Rotate the part, isolate a feature and trace its dimensions to the faces that define it.
+
+> “Does our machining plan match this part? Check the hole count and depth, show me anything the model leaves unclear, and keep the original file unchanged.”
+
+[Try a complete example](docs/recipes.md#inspect-a-step-part) · [Compare a machining plan](references/step-features.md#check-a-proposed-operation) · [See what needs human review](references/step-features.md#how-recognition-works)
+
 ## What can you do with the full workbench?
 
 <table>
@@ -234,7 +242,7 @@ Use a fresh output directory for each calculation. The `--details` option return
 
 ## Example studies
 
-These twenty exercises show how to ask different engineering questions. [Explore the methods](docs/index.md) or choose a case to reproduce. Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
+Choose a study by the decision you need to make or [explore the methods](docs/index.md). Run `python scripts/machine.py examples` to list the inputs. Use [engineering setup](docs/installation.md#engineering) for CAD, meshing, drawing and compiled control tests.
 
 | Study | Engineering question | Profile |
 | --- | --- | --- |
@@ -248,6 +256,7 @@ These twenty exercises show how to ask different engineering questions. [Explore
 | [Spring travel](assets/cases/design-spring.json) | Does the design still work when dimensions and material stiffness vary together? | Core |
 | [Bearing replacement](assets/cases/design-bearing.json) | Do two parts of the same size meet the same speed, seal and clearance requirements? | Core |
 | [Removable brace](assets/cases/design-brace.json) | What is the cost per good part after machining, joining, assembly and scrap? | Core |
+| [STEP inspection](references/step-features.md) | Which faces define this feature? [Check the geometry against the machining plan](docs/recipes.md#inspect-a-step-part) and keep unresolved areas visible. | Engineering |
 | [Machining routes](assets/cases/design-routing.json) | Turn or grind the journal, mill the face and drill for the tap. [Compare time, cost and guarded limits across 12 routes](docs/recipes.md#choose-a-production-route). | Core |
 | [Sheet metal and welding](assets/cases/design-fabrication.json) | Which cutting, bending and welding cells meet the same drawing? [Check press force, heat input and shrinkage](references/routing.md). | Core |
 | [Machining cost and accuracy](assets/cases/design-boring.json) | Which stock, feed and tool projection can hold the bore size? [Inspect cutting loads, available tolerance and cost per good part](references/boring.md). | Engineering |
@@ -273,7 +282,7 @@ These twenty exercises show how to ask different engineering questions. [Explore
 | [Return actuator](assets/cases/design-actuator.json) | How does compiled PLC logic respond when supply or permission is lost? | Engineering |
 | [Two-roll stand](assets/cases/design-stand.json) | Which combination meets deflection, drive and assembly constraints? | Engineering |
 
-To run another study, replace `assets/cases/design-thermal.json` in the quick start with the linked input path. Give the new run a fresh directory and use the same paths when verifying it.
+For a design case in JSON, replace `assets/cases/design-thermal.json` in the quick start with the linked input path. Give the new run a fresh directory and use the same paths when verifying it.
 
 ## Engineering handbook
 

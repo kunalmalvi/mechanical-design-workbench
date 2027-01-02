@@ -4,6 +4,8 @@ Use `routing` to compare **how to make the same workpiece**. Start with the [jou
 
 For a known station time and general stock, assembly or inspection steps, use `route`. For through boring with tool deflection and reopened STEP checks, use [boring](boring.md). The route selector works from specified feature dimensions. It does not extract features from a solid, select a supplier, issue machine code or establish capability.
 
+Use the separate [STEP inspection](step-features.md#check-a-proposed-operation) for imported geometry. Bind measured through holes, outside diameters and rectangular faces to the corresponding stages before comparing costs. Keep the complete part and drawing review with the study.
+
 ## Define one comparison
 
 1. Freeze the drawing revision, material condition, quantity, acceptable methods and shop evidence. Use a common unit and currency basis. Define every mandatory operation in `stages` in execution order. The operation sequence is an input.

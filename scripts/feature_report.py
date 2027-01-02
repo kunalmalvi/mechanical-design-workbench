@@ -1,0 +1,599 @@
+"""Single-file STEP inspection report. Keep the display mesh separate from measurements."""
+
+import json
+from caseio import check
+
+
+def render(path, result, body, faces):
+    body.mesh(0.025, 0.12)
+    mesh = {}
+    n = 0
+    for key, face in faces.items():
+        vs, ts = face.tessellate(0.025, 0.12)
+        n += len(ts)
+        check(vs and ts and n <= 500000, "missing or oversized display mesh")
+        mesh[key] = [[[round(x, 7) for x in v.toTuple()] for v in vs], ts]
+    # Never interpolate user text into markup or executable JS.
+    payload = json.dumps(
+        [result, mesh], ensure_ascii=True, allow_nan=False, separators=(",", ":")
+    )
+    path.write_text(
+        PAGE.replace("@PAYLOAD@", payload.replace("<", "\\u003c")), encoding="utf-8"
+    )
+
+
+PAGE = """<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEP inspection · Mechanical Design Workbench</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #eef2f3;
+  color: #132f3e;
+  font:
+    15px/1.48 system-ui,
+    sans-serif;
+}
+main,
+header {
+  max-width: 1360px;
+  margin: auto;
+  padding: 20px 4vw;
+}
+header,
+nav,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header {
+  font-weight: 750;
+  border-bottom: 1px solid #ced9dd;
+}
+small,
+code,
+.label {
+  font:
+    600 12px/1.6 ui-monospace,
+    monospace;
+  letter-spacing: 0.035em;
+  overflow-wrap: anywhere;
+}
+header small {
+  background: #ffe6c0;
+  color: #7b4207;
+  padding: 6px 10px;
+  border-radius: 5px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.16;
+  letter-spacing: -0.045em;
+}
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.025em;
+}
+p {
+  color: #446070;
+}
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 16px;
+  margin: 20px 0;
+  align-items: start;
+}
+article,
+aside,
+footer {
+  background: white;
+  border: 1px solid #d2dce0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+nav,
+.pad,
+footer {
+  padding: 16px 20px;
+}
+button,
+select {
+  color: #17394b;
+  border: 1px solid #c7d4d9;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+  background: white;
+}
+button:hover,
+button[aria-pressed='true'] {
+  background: #d5f4ec;
+  color: #075c51;
+  border-color: #6ab9a9;
+}
+button:focus-visible,
+canvas:focus-visible,
+select:focus-visible {
+  outline: 3px solid #ed970d;
+  outline-offset: -3px;
+}
+canvas {
+  width: 100%;
+  height: clamp(290px, 42vw, 460px);
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  background: radial-gradient(#355062, #102636);
+  border-radius: 0;
+}
+#view {
+  position: relative;
+  background: #102636;
+}
+#view small {
+  position: absolute;
+  left: 18px;
+  top: 14px;
+  color: #aff6e4;
+  pointer-events: none;
+}
+#view p {
+  position: absolute;
+  left: 18px;
+  bottom: 14px;
+  color: #cee0e8;
+  pointer-events: none;
+  font-size: 13px;
+}
+#items {
+  max-height: 570px;
+  overflow: auto;
+}
+#items button {
+  width: 100%;
+  border-radius: 0;
+  text-align: left;
+  border: 0;
+  border-top: 1px solid #e6edef;
+  padding: 12px 18px;
+  display: flex;
+  gap: 15px;
+  align-items: baseline;
+}
+#items small,
+.label {
+  color: #00775e;
+}
+#items span,
+footer div {
+  display: block;
+  font-size: 13px;
+  color: #486372;
+  font-weight: 450;
+}
+#items button[aria-pressed='true'] {
+  border-left: 4px solid #098d79;
+  padding-left: 14px;
+}
+#info p,
+#sources p {
+  margin: 6px 0;
+}
+#info code {
+  display: block;
+  letter-spacing: 0;
+  color: #406177;
+}
+footer {
+  margin: 12px 0;
+}
+details {
+  margin: 12px 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+ul {
+  padding-left: 22px;
+}
+li {
+  margin: 0.5em 0;
+}
+@media (max-width: 820px) {
+  section {
+    grid-template-columns: 100%;
+  }
+  #items {
+    max-height: 290px;
+  }
+  nav,
+  .pad,
+  footer {
+    padding: 12px;
+  }
+  canvas {
+    height: 345px;
+  }
+  header,
+  main {
+    padding: 16px;
+  }
+  button,
+  select {
+    padding: 8px 10px;
+  }
+}
+@media print {
+  section {
+    display: block;
+  }
+  #items {
+    max-height: none;
+  }
+  nav,
+  #view p {
+    display: none;
+  }
+  aside,
+  article {
+    overflow: visible;
+  }
+}
+</style>
+<header>Mechanical Design Workbench <small id="status"></small></header>
+<main><div class="row"><h1>STEP inspection</h1><p id="summary"></p></div>
+<section><article>
+<div id="view"><canvas tabindex="0" aria-label="3D part. Use the arrow keys to rotate, plus or minus to zoom, and Home to reset. Select surfaces in the register."></canvas>
+<small id="tag"></small><p>Drag to rotate · Select a face · Dimensions in mm</p></div>
+<nav><div><button id="reset">3D</button> <button id="top">Top</button> <button id="side">Side</button></div>
+<div><button id="minus" aria-label="Zoom out">−</button> <button id="plus" aria-label="Zoom in">+</button> <button id="isolate" aria-pressed="false">Isolate</button></div></nav>
+<div class="pad" id="info" aria-live="polite"></div>
+</article><aside><div class="row pad"><h2>Register</h2><select aria-label="Show records" id="filter"></select></div>
+<div id="items"></div></aside></section>
+<footer id="sources"><h2>Manufacturing review</h2><ul id="review"></ul><div id="route"></div>
+<details><summary>Part record and source fingerprint</summary><p id="part"></p><code id="hash"></code>
+<p>Measurements use the imported solid. The display uses a triangle mesh. Feature IDs apply to this inspection only.</p></details></footer>
+</main><script id="data" type="application/json">@PAYLOAD@</script>
+<script>
+'use strict';
+const [report, mesh] = JSON.parse(document.getElementById('data').textContent);
+const $ = (id) => document.getElementById(id),
+  canvas = document.querySelector('canvas'),
+  ctx = canvas.getContext('2d');
+const ids = Object.keys(mesh),
+  all = [
+    ...report.features,
+    ...report.planes,
+    ...report.unresolved.map((h, i) => ({
+      id: 'U' + (i + 1),
+      kind: 'unresolved',
+      faces: [h.face],
+      review:
+        h.reason +
+        ' on ' +
+        h.face +
+        (h.loop ? ' · Loop ' + h.loop : '') +
+        '. Review the source geometry manually.',
+    })),
+  ];
+const groups = [
+  ['Features', report.features.length],
+  ['Planes', report.planes.length],
+  ['Unresolved', report.unresolved.length],
+];
+const text = (tag, s, parent) => {
+  const e = document.createElement(tag);
+  e.textContent = s;
+  parent.append(e);
+  return e;
+};
+const fmt = (n) => Number(n.toFixed(5)),
+  vec = (v) => v.map(fmt).join(', ');
+const title = (f) =>
+  f.kind === 'outside_cylinder'
+    ? 'Outside cylinder'
+    : f.kind.charAt(0).toUpperCase() + f.kind.slice(1).replaceAll('_', ' ');
+const desc = (f) =>
+  f.kind === 'plane'
+    ? fmt(f.area_mm2) + ' mm² · ' + f.inner_loops + ' inner loops'
+    : f.kind === 'unresolved'
+      ? f.review
+      : (f.diameter_mm
+          ? 'Ø' +
+            fmt(f.diameter_mm) +
+            (f.recess_mm ? ' · Recess Ø' + fmt(f.recess_mm) + ' × ' + fmt(f.recess_depth_mm) : '')
+          : fmt(f.length_mm) + ' × ' + fmt(f.width_mm) + ' · R' + fmt(f.corner_radius_mm)) +
+        ' · ' +
+        fmt(f.span_mm) +
+        ' mm span';
+const [lo, hi] = report.part.bounds_mm,
+  extent = hi.map((x, i) => x - lo[i]),
+  center = lo.map((x, i) => (x + hi[i]) / 2);
+$('summary').textContent = groups.map(([k, n]) => n + ' ' + k.toLowerCase()).join('  ·  ');
+$('part').textContent =
+  'Envelope ' + extent.map(fmt).join(' × ') + ' mm · Volume ' + fmt(report.part.volume_mm3) + ' mm³';
+$('status').textContent = report.status.replaceAll('_', ' ');
+$('hash').textContent = 'STEP SHA-256 ' + report.step_sha256;
+for (const item of report.review) text('li', item, $('review'));
+const rt = report.routing;
+if (rt) {
+  text('h2', 'Drawing comparison', $('route'));
+  for (const c of rt.comparisons)
+    text(
+      'p',
+      [
+        c.matches ? 'Match' : 'Mismatch',
+        c.stage,
+        c.candidate,
+        c.field,
+        'STEP ' + c.step,
+        'Target ' + c.target,
+      ].join(' · '),
+      $('route'),
+    );
+  text('p', 'Unbound stages — ' + (rt.unbound_stages.join(', ') || 'none'), $('route'));
+  text('p', 'Unbound geometry candidates — ' + (rt.unbound_candidates.join(', ') || 'none'), $('route'));
+}
+const details = text('details', '', $('route'));
+text('summary', 'Operation candidates (' + report.route_candidates.length + ')', details);
+for (const c of report.route_candidates)
+  text(
+    'p',
+    c.id +
+      ' · ' +
+      c.kind +
+      ' · ' +
+      c.members.join(', ') +
+      ' · ' +
+      Object.entries(c.spec)
+        .map(([k, v]) => k + ' ' + fmt(v))
+        .join(' · '),
+    details,
+  );
+for (const [k, n] of groups) {
+  const o = text('option', k + ' (' + n + ')', $('filter'));
+  o.value = k;
+  o.disabled = !n;
+}
+let selected = all[0],
+  yaw = 0.48,
+  pitch = 0.88,
+  zoom = 1,
+  solo = false,
+  idMap,
+  queued = false;
+function group(f) {
+  return f.kind === 'plane' ? 'Planes' : f.kind === 'unresolved' ? 'Unresolved' : 'Features';
+}
+function list() {
+  const root = $('items');
+  root.replaceChildren();
+  for (const f of all.filter((x) => group(x) === $('filter').value)) {
+    const b = text('button', '', root);
+    b.id = f.id;
+    b.setAttribute('aria-pressed', String(selected === f));
+    text('small', f.id, b);
+    text('span', desc(f), text('div', title(f), b));
+    b.onclick = () => choose(f);
+  }
+}
+function choose(f, reveal = false) {
+  selected = f;
+  if ($('filter').value !== group(f)) {
+    $('filter').value = group(f);
+    list();
+  }
+  for (const b of $('items').children) b.setAttribute('aria-pressed', String(b.id === f.id));
+  if (reveal) $(f.id).scrollIntoView({ block: 'nearest' });
+  const el = $('info');
+  el.replaceChildren();
+  text('small', f.id + '  /  ' + f.faces.join(' · '), el).className = 'label';
+  text('h2', title(f), el);
+  if (f.kind !== 'unresolved') text('p', desc(f), el);
+  if (f.axis) {
+    text('code', 'Start (' + vec(f.start_mm) + ') → End (' + vec(f.end_mm) + ')', el);
+    text('code', 'Axis (' + vec(f.axis) + ') · Span / size ' + fmt(f.span_to_size), el);
+  } else if (f.normal)
+    text('code', 'Centroid (' + vec(f.center_mm) + ') · Normal (' + vec(f.normal) + ')', el);
+  const profile = f.outline || f;
+  if (profile.length_axis) text('code', 'Long edge (' + vec(profile.length_axis) + ')', el);
+  text('p', f.review, el);
+  $('tag').textContent = f.id + '  /  ' + title(f).toUpperCase();
+  request();
+}
+$('filter').onchange = () => {
+  list();
+  choose(all.find((f) => group(f) === $('filter').value));
+};
+function request() {
+  if (!queued) {
+    queued = true;
+    requestAnimationFrame(draw);
+  }
+}
+// Orthographic projection and a depth buffer keep picks attached to visible STEP faces.
+function draw() {
+  queued = false;
+  const scale = Math.min(2, devicePixelRatio || 1),
+    W = (canvas.width = Math.round(canvas.clientWidth * scale)),
+    H = (canvas.height = Math.round(canvas.clientHeight * scale));
+  if (!W || !H) return;
+  const img = ctx.createImageData(W, H),
+    buf = img.data,
+    zbuf = new Float32Array(W * H).fill(-Infinity);
+  idMap = new Int32Array(W * H).fill(-1);
+  const ca = Math.cos(yaw),
+    sa = Math.sin(yaw),
+    cb = Math.cos(pitch),
+    sb = Math.sin(pitch);
+  const project = ([x, y, z]) => {
+    x -= center[0];
+    y -= center[1];
+    z -= center[2];
+    let u = x * sa + y * ca;
+    return [x * ca - y * sa, u * sb + z * cb, z * sb - u * cb];
+  };
+  const active = new Set(selected.faces);
+  const parts = [];
+  let l = Infinity,
+    r = -Infinity,
+    b = Infinity,
+    t = -Infinity;
+  ids.forEach((id, i) => {
+    if (solo && !active.has(id)) return;
+    const [nodes, cells] = mesh[id],
+      vs = nodes.map(project);
+    for (const [x, y] of vs) {
+      l = Math.min(l, x);
+      r = Math.max(r, x);
+      t = Math.max(t, y);
+      b = Math.min(b, y);
+    }
+    parts.push([i, vs, cells]);
+  });
+  const ratio = zoom * Math.min((W * 0.87) / Math.max(r - l, 1e-8), (H * 0.74) / Math.max(t - b, 1e-8));
+  for (const [id, vs, cells] of parts) {
+    const color = active.has(ids[id]) ? [47, 245, 193] : [191, 211, 225];
+    for (const p of vs) {
+      p[0] = W / 2 + (p[0] - (l + r) / 2) * ratio;
+      p[1] = H / 2 - (p[1] - (b + t) / 2) * ratio;
+      p[2] *= ratio;
+    }
+    for (const [i, j, k] of cells) {
+      const [x, y, z] = vs[i],
+        [x1, y1, z1] = vs[j],
+        [x2, y2, z2] = vs[k];
+      const ax = x1 - x,
+        ay = y1 - y,
+        az = z1 - z,
+        bx = x2 - x,
+        by = y2 - y,
+        bz = z2 - z;
+      const nx = ay * bz - az * by,
+        ny = az * bx - ax * bz,
+        d = ax * by - ay * bx;
+      if (Math.abs(d) < 1e-8) continue;
+      const light =
+        0.51 +
+        0.48 * Math.max(0, (Math.sign(d) * (-0.36 * nx - 0.5 * ny + 0.78 * d)) / Math.hypot(nx, ny, d));
+      const x0 = Math.max(0, Math.ceil(Math.min(x, x1, x2))),
+        x3 = Math.min(W - 1, Math.floor(Math.max(x, x1, x2)));
+      const y0 = Math.max(0, Math.ceil(Math.min(y, y1, y2))),
+        y3 = Math.min(H - 1, Math.floor(Math.max(y, y1, y2)));
+      for (let v = y0; v <= y3; v++)
+        for (let u = x0; u <= x3; u++) {
+          const a = ((u - x) * by - (v - y) * bx) / d,
+            c = ((v - y) * ax - (u - x) * ay) / d;
+          if (a < 0 || c < 0 || a + c > 1) continue;
+          const index = v * W + u,
+            depth = z + a * az + c * bz;
+          if (depth <= zbuf[index]) continue;
+          zbuf[index] = depth;
+          idMap[index] = id;
+          const p = index * 4;
+          buf[p] = color[0] * light;
+          buf[p + 1] = color[1] * light;
+          buf[p + 2] = color[2] * light;
+          buf[p + 3] = 255;
+        }
+    }
+  }
+  for (let i = 0; i < idMap.length; i++)
+    if (idMap[i] >= 0 && (idMap[i] !== idMap[i - 1] || idMap[i] !== idMap[i - W])) {
+      for (let j = i * 4; j < i * 4 + 3; j++) buf[j] *= 0.54;
+    }
+  ctx.putImageData(img, 0, 0);
+}
+let drag;
+canvas.onpointerdown = (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  drag = [e.clientX, e.clientY, yaw, pitch];
+};
+canvas.onpointermove = (e) => {
+  if (!drag) return;
+  yaw = drag[2] + (e.clientX - drag[0]) * 0.01;
+  pitch = drag[3] + (e.clientY - drag[1]) * 0.01;
+  request();
+};
+canvas.onpointercancel = () => (drag = null);
+canvas.onpointerup = (e) => {
+  if (drag && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 4 && idMap) {
+    const rect = canvas.getBoundingClientRect(),
+      x = Math.floor(((e.clientX - rect.left) * canvas.width) / rect.width),
+      y = Math.floor(((e.clientY - rect.top) * canvas.height) / rect.height);
+    const key = ids[idMap[y * canvas.width + x]],
+      f = all.find((item) => item.faces.includes(key));
+    if (f) choose(f, true);
+  }
+  drag = null;
+};
+function pose(a, b) {
+  yaw = a;
+  pitch = b;
+  zoom = 1;
+  request();
+}
+function magnify(s) {
+  zoom = Math.min(5, Math.max(0.35, zoom * s));
+  request();
+}
+$('reset').onclick = () => pose(0.48, 0.88);
+$('top').onclick = () => pose(0, Math.PI / 2);
+$('side').onclick = () => pose(Math.PI / 2, 0);
+$('minus').onclick = () => magnify(0.8);
+$('plus').onclick = () => magnify(1.25);
+$('isolate').onclick = () => {
+  solo = !solo;
+  $('isolate').setAttribute('aria-pressed', String(solo));
+  request();
+};
+canvas.onkeydown = (e) => {
+  switch (e.key) {
+    case 'ArrowLeft':
+      yaw -= 0.15;
+      break;
+    case 'ArrowRight':
+      yaw += 0.15;
+      break;
+    case 'ArrowDown':
+      pitch += 0.15;
+      break;
+    case 'ArrowUp':
+      pitch -= 0.15;
+      break;
+    case '+':
+    case '=':
+      magnify(1.25);
+      break;
+    case '-':
+      magnify(0.8);
+      break;
+    case 'Home':
+      $('reset').click();
+      break;
+    default:
+      return;
+  }
+  e.preventDefault();
+  request();
+};
+$('filter').value = group(selected);
+list();
+choose(selected);
+new ResizeObserver(request).observe(canvas);
+</script></html>"""

@@ -2,6 +2,60 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Inspect a STEP part
+
+Start with an exported part and a proposed drawing. This exercise checks the mounting pad in the [production study](../assets/cases/design-routing.json). It uses the engineering environment. Use a fresh `runs/pad` folder. The first block creates a 34 × 18 × 9 mm pad with two 5 mm through holes and then reopens the STEP file.
+
+```bash
+python scripts/machine.py doctor --profile engineering
+python - <<'PY'
+from pathlib import Path
+import cadquery as cq
+root = Path('runs/pad')
+root.mkdir(parents=True)
+pad = (cq.Workplane('XY').box(34, 18, 9).faces('>Z').workplane()
+       .pushPoints([(-9, 0), (9, 0)]).hole(5))
+pad.val().exportStep(str(root / 'part.step'))
+(root / 'job.json').write_text('{"step":"part.step"}', encoding='utf-8')
+PY
+python scripts/step_features.py runs/pad/job.json runs/pad/inspection
+```
+
+Retain the printed manifest digest separately. Open `runs/pad/inspection/report.html`, select each hole, then choose **Planes** and check the top face. The openings remove 2 × π × 2.5² mm² from an area of 612 mm². Multiply the remaining area by 9 mm to check volume. Both holes should belong to the same drill group. In this exercise the STEP file represents the pad before tapping.
+
+The next block reads the register and selects the single drill group, leaving the other stages open. It prepares both the original drawing and a deliberately wrong three-hole revision. Run this after checking the first report.
+
+```bash
+python scripts/step_features.py runs/pad/job.json runs/pad/inspection --verify DIGEST
+python - <<'PY'
+from pathlib import Path
+import hashlib, json
+base = Path('runs/pad')
+report = json.loads((base / 'inspection/result.json').read_text(encoding='utf-8'))
+group, = [r for r in report['route_candidates'] if r['kind'] == 'drill']
+assert group['spec'] == {'diameter_mm': 5, 'holes': 2, 'thickness_mm': 9}
+original = Path('assets/cases/design-routing.json').read_bytes()
+for name in ('drawing', 'challenge'):
+    study = base / (name + '.json')
+    if name == 'drawing':
+        study.write_bytes(original)
+    else:
+        draft = json.loads(original)
+        stages = draft['screen']['analyses'][0]['case']['stages']
+        next(s for s in stages if s['id'] == 'Pilots')['spec']['holes'] = 3
+        study.write_text(json.dumps(draft), encoding='utf-8')
+    job = dict(step='part.step', step_sha256=report['step_sha256'],
+               register_sha256=report['register_sha256'], file=study.name,
+               file_sha256=hashlib.sha256(study.read_bytes()).hexdigest(),
+               analysis='estimate', bindings={'Pilots': group['id']})
+    (base / (name + '-job.json')).write_text(json.dumps(job), encoding='utf-8')
+PY
+python scripts/step_features.py runs/pad/drawing-job.json runs/pad/matched
+python scripts/step_features.py runs/pad/challenge-job.json runs/pad/disputed
+```
+
+The matching case returns `REVIEW_REQUIRED`. The challenge returns exit 3 and `DIMENSION_MISMATCH`. Inspect `comparison.csv` for two holes on the part versus three on the proposed drawing. Verify each run by repeating its command with `--verify` and its own saved manifest digest. The mismatch remains on replay. The journal, face and tapping stages are unbound in both comparisons. Read the [inspection limits](../references/step-features.md) before applying this to a project.
+
 ## Choose a production route
 
 A journal needs a finished diameter of 30 mm. Its mounting pad also needs a milled face and two tapped holes. A different exercise needs a formed angle welded to a backing plate. Compare complete routes at the required quantity. The [machining case](../assets/cases/design-routing.json) and [fabrication case](../assets/cases/design-fabrication.json) use synthetic dimensions, rates, error bounds and yields. Both run in the core profile.
