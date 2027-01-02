@@ -141,6 +141,7 @@ references/robust-design.md
 references/rotor.md
 references/routing.md
 references/spur.md
+references/step-features.md
 references/systems.md
 references/toolchain.md
 references/verification.md
@@ -188,6 +189,7 @@ scripts/evidence.py
 scripts/external.py
 scripts/fasteners.py
 scripts/fault.py
+scripts/feature_report.py
 scripts/features.py
 scripts/firmware.py
 scripts/flow.py
@@ -256,6 +258,8 @@ scripts/solid.py
 scripts/solver_records.py
 scripts/spur.py
 scripts/stack.py
+scripts/step_features.py
+scripts/step_geometry.py
 scripts/stepped_beam.py
 scripts/stlcheck.py
 scripts/stock.py

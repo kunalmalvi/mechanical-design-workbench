@@ -55,6 +55,8 @@ For motion, component searches, machining features and minimal changes use [Mech
 
 For a redesign preserve the starting configuration. Change only explicitly permitted variables within reviewed increments and limits. Show the smallest passing weighted edit, why earlier candidates failed, its governing margin, and any checks still due. Keep a failed study when no option qualifies. For purchased parts verify the exact variant and duty against primary evidence. Use `impact.csv` for a revision review and revisit the whole recheck list.
 
+For [STEP feature recognition](references/step-features.md), run `step_features.py` on one solid. Check IDs, axes and unresolved geometry. Replay with the manifest digest. Compare only reviewed groups to a pinned route. Verify drawing intent and capability separately.
+
 For [production route selection](references/routing.md), use `seed STUDY routing` for milling, turning, grinding, drilling and tapping or `seed STUDY fabrication` for profile cutting, bending and fillet welding. Hold drawing limits and batch size fixed per comparison. Inspect `routes.csv`, failed process limits, yield losses and setup charges. Recalculate when volume changes. Report the assumptions behind tool loads, capability, costs, unpriced work and remaining qualification.
 
 For [single-point through boring](references/boring.md), use `seed STUDY boring`. Bind material, expansion, stock, cutting data and cost to the same choice. Pair the screen with `from_screen` validation on both STEP exports. Report rejected cuts, bar motion, diameter reserve, cycle per start and estimated cost per good workpiece. Separate illustrative estimates from measured process capability and identify unpriced work.

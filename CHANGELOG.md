@@ -1,5 +1,12 @@
 # Change history
 
+## 6.26.0
+
+- Recognize through and blind holes, counterbores, closed pockets and windows, slots, outside cylinders and planar faces in a single imported STEP solid.
+- Select, rotate and isolate measured geometry in an offline 3D report. Trace each feature to source faces and replay the inspection with an independent manifest digest.
+- Compare reviewed drilling, facing and outside diameter candidates with a pinned routing study. Retain discrepancies, unbound stages and unresolved surfaces for review.
+- Add 25 tests, a [worked comparison](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.26.0/docs/recipes.md#inspect-a-step-part), [recognition limits](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.26.0/references/step-features.md) and [upgrade notes](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.26.0/docs/release.md#upgrading-from-625).
+
 ## 6.25.0
 
 - Compare complete production routes across milling, turning, through drilling, synchronous tapping, cylindrical plunge grinding, sheet profiling and air bending, and single-pass fillet welding.
