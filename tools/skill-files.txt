@@ -68,6 +68,7 @@ assets/cases/lattice.json
 assets/cases/lifecycle.json
 assets/cases/loadpath.json
 assets/cases/locator.json
+assets/cases/locator_assembly.py
 assets/cases/locator_identity.json
 assets/cases/measurement.csv
 assets/cases/mill.json
@@ -141,6 +142,7 @@ references/robust-design.md
 references/rotor.md
 references/routing.md
 references/spur.md
+references/step-assembly.md
 references/step-features.md
 references/systems.md
 references/toolchain.md
@@ -152,6 +154,7 @@ scripts/agent_server.py
 scripts/align.py
 scripts/articulation.py
 scripts/assembly.py
+scripts/assembly_geometry.py
 scripts/assembly_records.py
 scripts/batch.py
 scripts/bending.py
@@ -258,6 +261,7 @@ scripts/solid.py
 scripts/solver_records.py
 scripts/spur.py
 scripts/stack.py
+scripts/step_assembly.py
 scripts/step_features.py
 scripts/step_geometry.py
 scripts/stepped_beam.py

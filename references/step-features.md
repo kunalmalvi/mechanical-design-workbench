@@ -2,6 +2,8 @@
 
 Use this inspection when you have a solid and need to know what the geometry actually contains. It works without the original CAD history. For example, a circular wall could belong to a bore, a shoulder on a shaft, a boss or a rounded corner. Verify the surrounding faces before assigning an operation.
 
+For multiple installed parts, use [assembly inspection](step-assembly.md) first. Keep the occurrence and placement when reviewing a separate part.
+
 ## Read the geometry
 
 Use the engineering profile and a separate project folder. Set `S` to the absolute workbench directory. Preserve the original part. Export one solid at a time for assemblies, recording its occurrence and datum frame. Put `part.step` next to `job.json`.

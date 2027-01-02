@@ -5,7 +5,8 @@ from caseio import check
 
 
 def render(path, result, body, faces):
-    body.mesh(0.025, 0.12)
+    for solid in body if isinstance(body, list) else [body]:
+        solid.mesh(0.025, 0.12)
     mesh = {}
     n = 0
     for key, face in faces.items():
@@ -30,6 +31,7 @@ PAGE = """<!doctype html>
   box-sizing: border-box;
 }
 body {
+  overflow-wrap: anywhere;
   margin: 0;
   background: #eef2f3;
   color: #132f3e;
@@ -189,6 +191,16 @@ footer div {
   border-left: 4px solid #098d79;
   padding-left: 14px;
 }
+#items .flagged small, #items .flagged span {
+  color: #a52e17;
+}
+#items button.flagged {
+  background: #fff2e9;
+}
+#items button.flagged[aria-pressed='true'] {
+  border-color: #bd4319;
+  background: #ffe3d1;
+}
 #info p,
 #sources p {
   margin: 6px 0;
@@ -275,10 +287,68 @@ const [report, mesh] = JSON.parse(document.getElementById('data').textContent);
 const $ = (id) => document.getElementById(id),
   canvas = document.querySelector('canvas'),
   ctx = canvas.getContext('2d');
-const ids = Object.keys(mesh),
-  all = [
-    ...report.features,
-    ...report.planes,
+const assembly = Boolean(report.occurrences);
+const ids = Object.keys(mesh);
+const components = new Map();
+let exploded = false;
+if (assembly) {
+  document.title = 'Assembly inspection · Mechanical Design Workbench';
+  document.querySelector('h1').textContent = 'Assembly inspection';
+  document.querySelector('#sources details summary').textContent = 'Assembly and source fingerprints';
+  document.querySelector('canvas').setAttribute('aria-label', '3D assembly. Rotate with arrow keys, zoom with plus or minus, reset with Home.');
+  for (const [i, p] of report.occurrences.entries()) {
+    components.set(p.id, {...p, i, faces: ids.filter(k => k.startsWith(p.id + '.'))});
+  }
+}
+function checkLabel(r) {
+  if (!r) return 'No drawing limits supplied';
+  const value = r.margin_mm;
+  const margin = Math.abs(value) < 1e-5 && value !== 0 ? value.toExponential(3) : Number(value.toFixed(6));
+  return (r.passed ? 'Within stated limits' : 'Outside limits') + ' · ' +
+    r.limiting.replaceAll('_',' ') + ' margin ' + margin + ' mm';
+}
+function assemblyRecords() {
+  const records = [], features = [], operations = [], checks = new Map(report.checks.map(r=>[r.id,r]));
+  const mm = v => Number(v.toFixed(6));
+  for (const m of report.interfaces) {
+    const fit = m.kind === 'fit', blocked = m.blocked_by?.length;
+    const r = checks.get(m.id);
+    const issue = report.interferences.includes(m.pair) ? 'Interference in this pair. ' : '';
+    records.push({
+      ...m, section:'Interfaces',
+      label: (fit ? 'Cylindrical fit' : 'Opposed planes') + ' · ' + m.a + ' / ' + m.b,
+      description: (r && !r.passed ? 'Outside limits · ' : '') + (fit ? 'Ø' + mm(m.shaft_mm) + ' in Ø' + mm(m.bore_mm) +
+        ' · Radial gap ' + mm(m.radial_gap_mm) + ' mm' :
+        'Gap ' + mm(m.gap_mm) + ' mm · Projected area ' + mm(m.projected_area_mm2) + ' mm²'),
+      detail: fit ? 'Offset ' + mm(m.axis_offset_mm) + ' mm · Engagement ' + mm(m.overlap_mm) +
+        ' mm · Axis (' + m.axis.map(mm).join(', ') + ')' :
+        'Normal (' + m.normal.map(mm).join(', ') + ')',
+      review: issue + (blocked ? 'Obstructed by ' + m.blocked_by.join(', ') : checkLabel(r)) +
+        (r?.kind === 'fit' ? ' · Worst radial gap ' + mm(r.min_radial_gap_mm) + ' mm' : ''),
+    });
+  }
+  for (const p of components.values()) {
+    records.push({id:p.id, faces:p.faces, section:'Parts', kind:'part',
+      label:p.names.at(-1), description:mm(p.volume_mm3) + ' mm³ · ' + p.features.length + ' features',
+      detail:p.names.join(' / '),review:p.interfaces.length ? 'Interfaces · '+p.interfaces.join(', ') :
+      'No recognized mating surfaces. Check placement and function.'});
+    for (const f of p.features) features.push({...f,id:p.id+'.'+f.id,faces:f.faces.map(k=>p.id+'.'+k)});
+    for (const r of p.operations) operations.push({...r,id:p.id+'.'+r.id,members:r.members.map(k=>p.id+'.'+k)});
+  }
+  for (const p of report.pairs) records.push({id:p.id,a:p.a,b:p.b,section:'Pairs',kind:'pair',
+    faces:[...components.get(p.a).faces,...components.get(p.b).faces],
+    label:p.a+' / '+p.b+(p.interferes?' · Interference':''),
+    description:p.interferes ? 'Shared volume '+p.interference_mm3+' mm³' : 'Minimum distance '+mm(p.distance_mm)+' mm',
+    review:p.interferes ? 'Reconcile the overlapping material before using any local clearance.' :
+      'A static distance does not establish assembly access or motion clearance.'});
+  return {features:[...records,...features],planes:[],route_candidates:operations,
+    groups:[['Interfaces',report.interfaces.length],['Parts',components.size],
+      ['Pairs',report.pairs.length],['Features',features.length],['Unresolved',report.unresolved.length]]};
+}
+const view = assembly ? assemblyRecords() : report;
+const all = [
+    ...view.features,
+    ...view.planes,
     ...report.unresolved.map((h, i) => ({
       id: 'U' + (i + 1),
       kind: 'unresolved',
@@ -291,7 +361,7 @@ const ids = Object.keys(mesh),
         '. Review the source geometry manually.',
     })),
   ];
-const groups = [
+const groups = assembly ? view.groups : [
   ['Features', report.features.length],
   ['Planes', report.planes.length],
   ['Unresolved', report.unresolved.length],
@@ -304,11 +374,11 @@ const text = (tag, s, parent) => {
 };
 const fmt = (n) => Number(n.toFixed(5)),
   vec = (v) => v.map(fmt).join(', ');
-const title = (f) =>
+const title = (f) => f.label || (
   f.kind === 'outside_cylinder'
     ? 'Outside cylinder'
-    : f.kind.charAt(0).toUpperCase() + f.kind.slice(1).replaceAll('_', ' ');
-const desc = (f) =>
+    : f.kind.charAt(0).toUpperCase() + f.kind.slice(1).replaceAll('_', ' '));
+const desc = (f) => f.description || (
   f.kind === 'plane'
     ? fmt(f.area_mm2) + ' mm² · ' + f.inner_loops + ' inner loops'
     : f.kind === 'unresolved'
@@ -320,16 +390,50 @@ const desc = (f) =>
           : fmt(f.length_mm) + ' × ' + fmt(f.width_mm) + ' · R' + fmt(f.corner_radius_mm)) +
         ' · ' +
         fmt(f.span_mm) +
-        ' mm span';
-const [lo, hi] = report.part.bounds_mm,
+        ' mm span');
+const [lo, hi] = assembly ? report.bounds_mm : report.part.bounds_mm,
   extent = hi.map((x, i) => x - lo[i]),
   center = lo.map((x, i) => (x + hi[i]) / 2);
 $('summary').textContent = groups.map(([k, n]) => n + ' ' + k.toLowerCase()).join('  ·  ');
 $('part').textContent =
-  'Envelope ' + extent.map(fmt).join(' × ') + ' mm · Volume ' + fmt(report.part.volume_mm3) + ' mm³';
+  'Envelope ' + extent.map(fmt).join(' × ') + (assembly ? ' mm · Sum of solid volumes ' + fmt(report.sum_volume_mm3) : ' mm · Volume ' + fmt(report.part.volume_mm3)) + ' mm³';
 $('status').textContent = report.status.replaceAll('_', ' ');
 $('hash').textContent = 'STEP SHA-256 ' + report.step_sha256;
 for (const item of report.review) text('li', item, $('review'));
+if (assembly) {
+  $('hash').textContent += ' · Register SHA-256 ' + report.register_sha256;
+  const button = text('button', 'Explode', $('isolate').parentElement);
+  button.id = 'explode';
+  button.setAttribute('aria-pressed','false');
+  button.onclick = () => {
+    exploded = !exploded;
+    button.setAttribute('aria-pressed', String(exploded));
+    $('view').querySelector('p').textContent = exploded ?
+      'Exploded view only · All dimensions refer to installed positions' :
+      'Drag to rotate · Select a face · Dimensions in mm';
+    request();
+  };
+  const c = report.counts;
+  text('h2', 'Drawing checks', $('route'));
+  text('p', c.checked + ' checked · ' + c.failed + ' failed · ' + c.unbound +
+      ' unbound · ' + c.interferences + ' interfering pairs', $('route'));
+  for (const [label, list] of [
+    ['Interferences', report.interferences], ['Blocked gaps', report.obstructed],
+    ['Nearby pairs without a recognized mate',report.unmatched_nearby_pairs],
+    ['Interfaces without limits',report.unbound]]) {
+    if (list.length) text('p', label + ' · ' + list.join(', '), $('route'));
+  }
+  for (const row of report.checks) {
+    const detail = text('details', '', $('route'));
+    text('summary', row.id + ' · ' + checkLabel(row), detail);
+    text('p', row.source, detail);
+    const entries = Object.entries({...row.limits,...row.limits.variation});
+    for (const [k,v] of entries) {
+      if (!['basis','variation','interface'].includes(k))
+        text('p', k.replaceAll('_',' ') + ' · ' + (Array.isArray(v) ? v.join(' to ') : v), detail);
+    }
+  }
+}
 const rt = report.routing;
 if (rt) {
   text('h2', 'Drawing comparison', $('route'));
@@ -350,8 +454,8 @@ if (rt) {
   text('p', 'Unbound geometry candidates — ' + (rt.unbound_candidates.join(', ') || 'none'), $('route'));
 }
 const details = text('details', '', $('route'));
-text('summary', 'Operation candidates (' + report.route_candidates.length + ')', details);
-for (const c of report.route_candidates)
+text('summary', 'Operation candidates (' + view.route_candidates.length + ')', details);
+for (const c of view.route_candidates)
   text(
     'p',
     c.id +
@@ -370,7 +474,7 @@ for (const [k, n] of groups) {
   o.value = k;
   o.disabled = !n;
 }
-let selected = all[0],
+let selected = (assembly && all.find(f => f.id === (report.interferences[0] || report.failed[0]))) || all[0],
   yaw = 0.48,
   pitch = 0.88,
   zoom = 1,
@@ -378,7 +482,7 @@ let selected = all[0],
   idMap,
   queued = false;
 function group(f) {
-  return f.kind === 'plane' ? 'Planes' : f.kind === 'unresolved' ? 'Unresolved' : 'Features';
+  return f.section || (f.kind === 'plane' ? 'Planes' : f.kind === 'unresolved' ? 'Unresolved' : 'Features');
 }
 function list() {
   const root = $('items');
@@ -387,6 +491,7 @@ function list() {
     const b = text('button', '', root);
     b.id = f.id;
     b.setAttribute('aria-pressed', String(selected === f));
+    if (assembly && (report.failed.includes(f.id) || report.interferences.includes(f.id))) b.className = 'flagged';
     text('small', f.id, b);
     text('span', desc(f), text('div', title(f), b));
     b.onclick = () => choose(f);
@@ -405,10 +510,11 @@ function choose(f, reveal = false) {
   text('small', f.id + '  /  ' + f.faces.join(' · '), el).className = 'label';
   text('h2', title(f), el);
   if (f.kind !== 'unresolved') text('p', desc(f), el);
-  if (f.axis) {
+  if (f.detail) text('code', f.detail, el);
+  if (f.axis && f.start_mm) {
     text('code', 'Start (' + vec(f.start_mm) + ') → End (' + vec(f.end_mm) + ')', el);
     text('code', 'Axis (' + vec(f.axis) + ') · Span / size ' + fmt(f.span_to_size), el);
-  } else if (f.normal)
+  } else if (f.normal && f.center_mm)
     text('code', 'Centroid (' + vec(f.center_mm) + ') · Normal (' + vec(f.normal) + ')', el);
   const profile = f.outline || f;
   if (profile.length_axis) text('code', 'Long edge (' + vec(profile.length_axis) + ')', el);
@@ -449,6 +555,15 @@ function draw() {
     return [x * ca - y * sa, u * sb + z * cb, z * sb - u * cb];
   };
   const active = new Set(selected.faces);
+  const spread = Math.max(...extent) * 0.32;
+  const offset = new Map();
+  if (assembly && exploded) {
+    for (const p of components.values()) {
+      const v = p.center_mm.map((x, i) => x-center[i]);
+      const norm = Math.hypot(...v);
+      offset.set(p.id, norm > 1e-6 ? v.map(x=>x * spread / norm) : [0,0,0]);
+    }
+  }
   const parts = [];
   let l = Infinity,
     r = -Infinity,
@@ -456,8 +571,9 @@ function draw() {
     t = -Infinity;
   ids.forEach((id, i) => {
     if (solo && !active.has(id)) return;
-    const [nodes, cells] = mesh[id],
-      vs = nodes.map(project);
+    const [nodes, cells] = mesh[id];
+    const shift = offset.get(id.split('.')[0]);
+    const vs = shift ? nodes.map(p=>project(p.map((x,i)=>x+shift[i]))) : nodes.map(project);
     for (const [x, y] of vs) {
       l = Math.min(l, x);
       r = Math.max(r, x);
@@ -467,8 +583,12 @@ function draw() {
     parts.push([i, vs, cells]);
   });
   const ratio = zoom * Math.min((W * 0.87) / Math.max(r - l, 1e-8), (H * 0.74) / Math.max(t - b, 1e-8));
+  const palette = [[187,207,222],[255,192,114],[129,184,248],[227,172,205],[182,184,241]];
   for (const [id, vs, cells] of parts) {
-    const color = active.has(ids[id]) ? [47, 245, 193] : [191, 211, 225];
+    const owner = ids[id].split('.')[0];
+    const color = active.has(ids[id])
+      ? (selected.b === owner ? [255,199,106] : [47,245,193])
+      : (assembly ? palette[components.get(owner).i % palette.length] : [191,211,225]);
     for (const p of vs) {
       p[0] = W / 2 + (p[0] - (l + r) / 2) * ratio;
       p[1] = H / 2 - (p[1] - (b + t) / 2) * ratio;
@@ -537,7 +657,8 @@ canvas.onpointerup = (e) => {
       x = Math.floor(((e.clientX - rect.left) * canvas.width) / rect.width),
       y = Math.floor(((e.clientY - rect.top) * canvas.height) / rect.height);
     const key = ids[idMap[y * canvas.width + x]],
-      f = all.find((item) => item.faces.includes(key));
+      f = all.find(item => group(item) === $('filter').value && item.faces.includes(key)) ||
+          all.find((item) => item.faces.includes(key));
     if (f) choose(f, true);
   }
   drag = null;

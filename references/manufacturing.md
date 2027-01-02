@@ -1,5 +1,7 @@
 # Manufacturing geometry and evidence
 
+[Inspect an imported STEP assembly](step-assembly.md) to trace repeated parts to their mating surfaces, check shared volume and compare reviewed pin and face limits with installed geometry.
+
 [Inspect an imported STEP part](step-features.md) to identify supported openings, pockets, outside diameters and planar faces. Follow the measured surfaces in the offline viewer and compare a reviewed group with a proposed machining operation.
 
 [Select a production route](routing.md) for a fixed drawing and quantity. Evaluate tool loads and cycle time, check drilling against the tap requirements or compare sheet forming and weld procedures. The core profile can calculate both examples.

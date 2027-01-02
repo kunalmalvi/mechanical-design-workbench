@@ -32,6 +32,8 @@ The browser uses local calculations and English keyword suggestions. Your entrie
 
 ## Already have a STEP file?
 
+**Check how the parts fit together.** Import a STEP assembly, select a pair of parts and isolate their mating faces. Inspect interference, engagement and clearance in the installed position. [Follow two locating pins through a tolerance check](docs/recipes.md#inspect-an-installed-assembly) or [use your own assembly](references/step-assembly.md).
+
 **Open the part. Pick a surface. See what the model says.** Give your agent a solid and ask it to find the holes, pockets, slots, shoulders and flat faces. The [local inspection tool](references/step-features.md) creates an interactive 3D report you can open offline. Rotate the part, isolate a feature and trace its dimensions to the faces that define it.
 
 > “Does our machining plan match this part? Check the hole count and depth, show me anything the model leaves unclear, and keep the original file unchanged.”
@@ -256,6 +258,7 @@ Choose a study by the decision you need to make or [explore the methods](docs/in
 | [Spring travel](assets/cases/design-spring.json) | Does the design still work when dimensions and material stiffness vary together? | Core |
 | [Bearing replacement](assets/cases/design-bearing.json) | Do two parts of the same size meet the same speed, seal and clearance requirements? | Core |
 | [Removable brace](assets/cases/design-brace.json) | What is the cost per good part after machining, joining, assembly and scrap? | Core |
+| [Assembly inspection](references/step-assembly.md) | Which installed surfaces meet, and how much clearance remains when the made parts vary? [Try the four-part fixture](docs/recipes.md#inspect-an-installed-assembly). | Engineering |
 | [STEP inspection](references/step-features.md) | Which faces define this feature? [Check the geometry against the machining plan](docs/recipes.md#inspect-a-step-part) and keep unresolved areas visible. | Engineering |
 | [Machining routes](assets/cases/design-routing.json) | Turn or grind the journal, mill the face and drill for the tap. [Compare time, cost and guarded limits across 12 routes](docs/recipes.md#choose-a-production-route). | Core |
 | [Sheet metal and welding](assets/cases/design-fabrication.json) | Which cutting, bending and welding cells meet the same drawing? [Check press force, heat input and shrinkage](references/routing.md). | Core |

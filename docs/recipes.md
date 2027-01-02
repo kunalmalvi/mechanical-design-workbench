@@ -2,6 +2,51 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Inspect an installed assembly
+
+Two nominally identical pins locate a plate. Both enter their bores in the CAD model. Does the same clearance allowance work for both installed positions? This synthetic [four-part fixture](../assets/cases/locator_assembly.py) uses two locating pins, one guide bush and one plate. Use the engineering profile and start with an empty project output path.
+
+```bash
+python assets/cases/locator_assembly.py runs/offset
+python scripts/step_assembly.py runs/offset/job.json runs/offset/inspection
+```
+
+Keep the printed manifest digest independently. Open `runs/offset/inspection/report.html`. Check the left and right pin IDs under **Parts**. Isolate each fit and shoulder. Use **Explode** to inspect the assembly layout. Confirm four occurrences, six pairs, three cylindrical fits and three planar seats. The four rounded exterior corners stay open for interpretation. Each pin shoulder projects an annulus of area π × (9² − 6²) mm² over the plate.
+
+Only after reviewing the two Ø12 mm holes, bind their pin interfaces. In this fixture the right pin is 0.015 mm off the bore axis. The synthetic limits allow ±0.008 mm on each diameter and 0.005 mm of additional radial shift. All distances below use mm.
+
+```bash
+python scripts/step_assembly.py runs/offset/job.json runs/offset/inspection --verify DIGEST
+python - <<'PY'
+from pathlib import Path
+import json
+folder = Path('runs/offset')
+record = json.loads((folder / 'inspection/result.json').read_text(encoding='utf-8'))
+pins = [m for m in record['interfaces'] if m['kind'] == 'fit' and m['bore_mm'] == 12]
+assert len(pins) == 2 and all(m['shaft_mm'] == 11.94 for m in pins)
+checks = [dict(interface=m['id'], basis='Illustrative pin drawing A',
+               clearance_mm=[0.03, 0.10], max_offset_mm=0.03, min_overlap_mm=13.9,
+               variation=dict(shaft_pm_mm=0.008, bore_pm_mm=0.008, radial_shift_mm=0.005,
+                              axial_shift_mm=0.05, min_radial_gap_mm=0.01))
+          for m in pins]
+job = dict(step='fixture.step', step_sha256=record['step_sha256'],
+           register_sha256=record['register_sha256'], checks=checks)
+(folder / 'limits.json').write_text(json.dumps(job), encoding='utf-8')
+PY
+python scripts/step_assembly.py runs/offset/limits.json runs/offset/bounded
+```
+
+Expect exit 3 and `LIMIT_MISMATCH`. Retain the new manifest digest. Repeat the final command with `--verify` and that digest. A successful replay still returns exit 3. Check `checks.csv` for both pins.
+
+| Position | Nominal radial gap | Worst radial gap | Margin above 0.010 mm |
+| --- | --- | --- | --- |
+| Left | 0.030 mm | 0.017 mm | +0.007 mm |
+| Right | 0.015 mm | 0.002 mm | −0.008 mm |
+
+For the right pin, (12 − 11.94 − 0.008 − 0.008) / 2 − 0.015 − 0.005 = 0.002 mm. The remaining four interfaces have no supplied limits.
+
+For a separate centered variant, run `python assets/cases/locator_assembly.py runs/centered --centered`. Repeat the inspection and comparison blocks using `runs/centered` throughout, starting from the inspection command and retaining new digests. Both worst gaps become 0.017 mm. The status stays `REVIEW_REQUIRED`. Before changing a real design, resolve the [remaining checks](../references/step-assembly.md) against actual locating datums, process evidence and drawing limits.
+
 ## Inspect a STEP part
 
 Start with an exported part and a proposed drawing. This exercise checks the mounting pad in the [production study](../assets/cases/design-routing.json). It uses the engineering environment. Use a fresh `runs/pad` folder. The first block creates a 34 × 18 × 9 mm pad with two 5 mm through holes and then reopens the STEP file.
