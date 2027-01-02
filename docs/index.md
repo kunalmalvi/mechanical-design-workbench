@@ -13,6 +13,7 @@
 | Automate calculations | [Operations](../references/operations.md) | Separate outcomes for selection, infeasibility, execution failure and evidence failure |
 | Solve motion and improve a design | [Mechanisms and redesign](../references/mechanisms.md) | Joint closure, effort, STEP clearance, machining features and approved adjustments |
 | Design a new product or mechanism | [General design](../references/general-design.md) | Model limits, alternatives and verification plan |
+| Replace a component | [STEP service planning](../references/service-plan.md) | [Removal and installation paths](recipes.md#plan-a-cartridge-replacement) |
 | Inspect an assembly | [Measure installed fits and opposed faces](../references/step-assembly.md) | [Review two locating pins](recipes.md#inspect-an-installed-assembly) |
 | Inspect a STEP part | [Recognize features and review geometry](../references/step-features.md) | [Compare the part with a proposed operation](recipes.md#inspect-a-step-part) |
 | Choose a production route | [Process calculations and stage costs](../references/routing.md) | [When batch size changes the best route](recipes.md#choose-a-production-route) |

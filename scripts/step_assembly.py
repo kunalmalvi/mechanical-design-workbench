@@ -1,4 +1,4 @@
-"""Recognize installed STEP solids and check explicitly reviewed fit and gap budgets."""
+"""Inspect STEP occurrences, check fits and gaps and plan reversible service motions."""
 
 from math import fsum
 
@@ -23,10 +23,14 @@ def evaluate(requests, mates):
     for req in rows(requests):
         check(isinstance(req, dict), "expected an interface check")
         key = req.get("interface")
-        check(isinstance(key, str) and key in available, "unknown or repeated interface")
+        check(
+            isinstance(key, str) and key in available, "unknown or repeated interface"
+        )
         m = available.pop(key)
         fit = m["kind"] == "fit"
-        required = "clearance_mm max_offset_mm min_overlap_mm" if fit else "min_mm max_mm"
+        required = (
+            "clearance_mm max_offset_mm min_overlap_mm" if fit else "min_mm max_mm"
+        )
         fields(req, "interface basis variation " + required)
         basis = txt(req["basis"])
         check(not m.get("blocked_by"), "cannot bind an obstructed plane gap")
@@ -65,31 +69,36 @@ def verify(case, out, digest):
 
 
 def solve(c, out, base):
-    from assembly_geometry import inspect
-    from feature_report import render
-
     fields(
         c,
-        "step" + (" step_sha256 register_sha256 checks" if "checks" in c else ""),
-        "step_sha256 search_mm",
+        "step"
+        + (" step_sha256 register_sha256" if "checks" in c or "service" in c else ""),
+        "step_sha256 search_mm checks service",
     )
     source = base / c["step"]
     digest = sha(source)
     check(c.get("step_sha256", digest) == digest, "STEP revision changed")
     search = scalar(c.get("search_mm", 0.5), 0)
+
+    from assembly_geometry import inspect
+    from feature_report import render
+
     parts, pairs, mates, unresolved, bodies, faces = inspect(source, search)
     register = fingerprint(
         dict(step=digest, search_mm=search, geometry=tidy([parts, pairs, mates]))
     )
     results = []
     unbound = [m["id"] for m in mates]
-    if "checks" in c:
+    if "checks" in c or "service" in c:
         check(c["register_sha256"] == register, "assembly register changed")
+    if "checks" in c:
         results, unbound = evaluate(c["checks"], mates)
     collisions = [pair["id"] for pair in pairs if pair["interferes"]]
     failed = [r["id"] for r in results if not r["passed"]]
     blocked = [m["id"] for m in mates if m.get("blocked_by")]
-    unmatched = [p["id"] for p in pairs if not p["interfaces"] and p["distance_mm"] <= search]
+    unmatched = [
+        p["id"] for p in pairs if not p["interfaces"] and p["distance_mm"] <= search
+    ]
     for part in parts:
         part["interfaces"] = [m["id"] for m in mates if part["id"] in (m["a"], m["b"])]
     counts = dict(
@@ -103,7 +112,13 @@ def solve(c, out, base):
         unbound=len(unbound),
         blocked=len(blocked),
     )
-    status = "INTERFERENCE" if collisions else "LIMIT_MISMATCH" if failed else "REVIEW_REQUIRED"
+    status = (
+        "INTERFERENCE"
+        if collisions
+        else "LIMIT_MISMATCH"
+        if failed
+        else "REVIEW_REQUIRED"
+    )
     bounds = [
         [pick(p["bounds_mm"][j][i] for p in parts) for i in range(3)]
         for j, pick in enumerate((min, max))
@@ -157,6 +172,25 @@ def solve(c, out, base):
             out / "checks.csv",
             [{k: v for k, v in row.items() if k != "source"} for row in results],
         )
+    if "service" in c:
+        from service_plan import evaluate as plan
+
+        service, tools = plan(c["service"], bodies, collisions, out)
+        report["service"] = service
+        report["counts"].update(
+            routes=len(service["routes"]),
+            removals=len(service["removals"]),
+            tool_envelopes=len(tools),
+        )
+        if status == "REVIEW_REQUIRED" and service["status"] != "SEQUENCE_FOUND":
+            report["status"] = service["status"]
+        report["review"] = REVIEW[:-1] + [
+            "Check the removal and installation sequence, required supports, fasteners and tool engagement separately.",
+            "The model covers reversible rigid translations and declared tools. Review starting seats, allowances, access outside the envelope and physical feasibility before work.",
+        ]
+        for key, tool in tools.items():
+            bodies[key] = tool
+            faces.update({f"{key}.{i}": face for i, face in enumerate(tool.Faces())})
     render(out / "report.html", report, list(bodies.values()), faces)
     return report
 

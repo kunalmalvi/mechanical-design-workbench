@@ -23,6 +23,10 @@ Substitute the separate `manifest_sha256` value from the first run. Replay impor
 3. **Inspect the proposed mates.** Open `report.html` offline. Choose Interfaces to see both surfaces, Parts to identify repeated components, or Pairs to examine a possible collision. Select **Isolate** for the selected faces. **Explode** shifts components for viewing only. It can leave concentric parts superimposed and has no relation to an installation path. Measurements always use the assembled positions.
 4. **Follow the IDs.** `P002.F0003` means face F0003 on occurrence P002. Match `interfaces.csv` to the local IDs under that occurrence in `features.csv`. Review `result.json` for all features, corresponding surfaces, unresolved items, operation candidates and the original STEP digest. Use the [production route](routing.md) workflow separately to evaluate machining options.
 
+## Plan removal and installation
+
+Use the same register and search distance to [plan service access](service-plan.md). Choose permitted exits, tool envelopes and clearance requirements from the maintenance procedure. Static fit checks and service checks can share a job. Review each result independently.
+
 ## Apply drawing limits
 
 After verifying the intended surfaces, use a second job in a fresh run. Keep the exact part file and search distance. Copy the original `step_sha256` and `register_sha256`. Each `interface` must identify a different measured candidate. Substitute actual drawing references and reviewed values. The example numbers below are illustrative.

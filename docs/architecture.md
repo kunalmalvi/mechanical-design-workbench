@@ -37,6 +37,7 @@ flowchart TD
 | Joint motion | [kinematics.py](../scripts/kinematics.py) and [articulation.py](../scripts/articulation.py) | Scaled constraint solve, virtual work, STEP distance bounds and replay |
 | Revision impact | [impact.py](../scripts/impact.py) | Compares the selected design inputs and records by domain and stable ID |
 | Search domain | [redesign.py](../scripts/redesign.py) and [catalogue.py](../scripts/catalogue.py) | Baseline edits, source checks and quantity filters |
+| STEP service access | [service_plan.py](../scripts/service_plan.py) and [sweep.py](../scripts/sweep.py) | Pinned placed solids, adaptive interval checks, removal order search and reverse installation |
 | Geometry | [assembly.py](../scripts/assembly.py) | Configured articles, assembly checks and exchange evidence |
 | Evidence | [identity.py](../scripts/identity.py) and [runcheck.py](../scripts/runcheck.py) | Compare inputs, output inventory and reported decisions with recorded checks |
 | Revision and measurement | [design_audit.py](../scripts/design_audit.py) | Review changes or compare observations with predictions |

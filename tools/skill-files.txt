@@ -83,6 +83,7 @@ assets/cases/production.json
 assets/cases/quality.json
 assets/cases/robot.json
 assets/cases/rs274.json
+assets/cases/service_bay.py
 assets/cases/stage-catalog.json
 assets/cases/stock.json
 assets/cases/studio.json
@@ -141,6 +142,7 @@ references/project.md
 references/robust-design.md
 references/rotor.md
 references/routing.md
+references/service-plan.md
 references/spur.md
 references/step-assembly.md
 references/step-features.md
@@ -253,6 +255,7 @@ scripts/routing.py
 scripts/runcheck.py
 scripts/selected_checks.py
 scripts/service.py
+scripts/service_plan.py
 scripts/servo.py
 scripts/sheet.py
 scripts/shop_process.py

@@ -2,6 +2,40 @@
 
 Run from the repository root after [installation](installation.md). Keep separate output paths for each attempt. These exercises test methods with illustrative inputs. Replace assumptions and criteria for project work.
 
+## Plan a cartridge replacement
+
+A service tool needs space above a cartridge. Can the front stop stay on? Compare two ways out, then remove access to the preferred direction. Use the engineering profile and the [six-solid bay](../assets/cases/service_bay.py). Its illustrative dimensions isolate access from support and fastening design.
+
+```bash
+python assets/cases/service_bay.py runs/bay
+python scripts/step_assembly.py runs/bay/job.json runs/bay/inspection
+```
+
+Keep the printed manifest digest. Open `runs/bay/inspection/report.html` and confirm the bed, both rails, the cartridge P004, the front stop P005 and the cover P006. Inspect the three static seats. The following command creates two source-pinned jobs using the occurrence names in this fixture.
+
+```bash
+python assets/cases/service_bay.py runs/bay --plan
+python scripts/step_assembly.py runs/bay/service.json runs/bay/access
+```
+
+Open `runs/bay/access/report.html`. In **Routes** inspect R001. Pulling forward would require removal of the front stop. The tool also needs the cover off. Switch to **Disassembly**. The selected route lifts the cover, brings in the tool, withdraws it and lifts the cartridge 32 mm. The front stop stays fitted. **Installation** reverses the actions. Drag the slider to inspect each motion.
+
+**Check the numbers.** The cartridge bottom starts 2 mm above the bed. It must pass the 32 mm rail tops by the 1 mm running clearance plus 1 mm extra travel. The final bottom is 34 mm and the lift is 32 mm. The lowest running bound is 2 mm, leaving 1 mm above the requested clearance before the numerical guard. The tool starts seated on the cartridge, so its opening segment against that surface is reported separately.
+
+```bash
+python scripts/step_assembly.py runs/bay/blocked.json runs/bay/hold
+```
+
+Expect exit 3 and `NO_SEQUENCE`. The only cover route now goes toward the right rail P003. Check R004 in **Routes**. No installation file should exist. Keep both blocked and successful evidence. Substitute each run's own recorded manifest digest below.
+
+```bash
+python scripts/step_assembly.py runs/bay/job.json runs/bay/inspection --verify INSPECTION_DIGEST
+python scripts/step_assembly.py runs/bay/service.json runs/bay/access --verify ACCESS_DIGEST
+python scripts/step_assembly.py runs/bay/blocked.json runs/bay/hold --verify HOLD_DIGEST
+```
+
+The last verification preserves exit 3 with `verified` true. See [service planning](../references/service-plan.md) for paths, conditions and model limits.
+
 ## Inspect an installed assembly
 
 Two nominally identical pins locate a plate. Both enter their bores in the CAD model. Does the same clearance allowance work for both installed positions? This synthetic [four-part fixture](../assets/cases/locator_assembly.py) uses two locating pins, one guide bush and one plate. Use the engineering profile and start with an empty project output path.

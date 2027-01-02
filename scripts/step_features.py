@@ -286,6 +286,13 @@ def inspection_cli(solver, description):
                 dict(
                     status=result["status"],
                     verified=a.verify is not None,
+                    **(
+                        dict(
+                            service_status=result["service"]["status"],
+                            removals=result["service"]["removals"],
+                        )
+                        if "service" in result else {}
+                    ),
                     step_sha256=result["step_sha256"],
                     register_sha256=result["register_sha256"],
                     counts=result["counts"],

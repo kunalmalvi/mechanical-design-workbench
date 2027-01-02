@@ -1,5 +1,12 @@
 # Change history
 
+## 6.28.0
+
+- Search for a service sequence among user-specified paths on a pinned STEP assembly. Identify the fewest removals with bounded routes and show the surrounding parts at each step.
+- Check swept clearance, permitted seat release, tool reach, complete exits and explicit prerequisites. Keep blocked and unresolved trials. Reverse every selected action for installation.
+- Inspect travel, rejected routes and installation in an offline 3D report. Replay the STEP measurements, segment evidence and both operation lists.
+- Add 26 tests, a [six-part service exercise](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.28.0/docs/recipes.md#plan-a-cartridge-replacement), [model limits](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.28.0/references/service-plan.md) and [upgrade notes](https://github.com/kunalmalvi/mechanical-design-workbench/blob/v6.28.0/docs/release.md#upgrading-from-627).
+
 ## 6.27.0
 
 - Inspect multi-solid STEP assemblies, including repeated parts in nested placements. Trace installed features and interference volumes to individual occurrences.
